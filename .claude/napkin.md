@@ -14,6 +14,11 @@
 3. **[2026-12-25] EditableMesh/EditableImage não replicam do servidor**
    Do instead: criar no cliente, em `pcall`, com plano B em Parts; publicado exige "Allow Mesh / Image APIs".
 
+4. **[2026-12-25] Olhar imagem acha o que teste não acha (chave infinita, móvel flutuando, legenda sobre papel)**
+   Do instead: depois de mudar visual, rodar `tools/visual/batch.sh`, `tools/visual/ui_sheets.sh` e abrir a folha.
+5. **[2026-12-25] Suítes grandes passam de 1 min**
+   Do instead: `tools/ptest.sh suite filtro1 filtro2 …` (paralelo) e imagens em segundo plano.
+
 ## Shell & Command Reliability
 1. **[2026-12-25] GitHub Releases, crates.io/api e setup.rbxcdn.com são bloqueados; index.crates.io e git clone público funcionam**
    Do instead: `cargo install --root /opt/rbxtools lune rojo selene stylua`; compilar luau-lsp do código-fonte; `source tools/env.sh`.
@@ -31,8 +36,8 @@
 ## User Directives
 1. **[2026-12-25] Usuário é leigo em Studio e fala português; quer o jogo inteiro pronto para abrir quando conectar o Studio**
    Do instead: entregar `.rbxl` pronto, passos curtos em português, sem jargão.
-2. **[2026-12-25] Teto de modelo: Opus 5.6 Max com ultracode; modelos menores só no trivial**
-   Do instead: escolher modelo/esforço por tarefa; nunca acima do teto.
+2. **[2026-12-25] Teto de modelo: Opus 5.6 High (última ordem); ultracode desligado**
+   Do instead: trabalhar direto, sem Workflow, até nova ordem.
 3. **[2026-12-25] Notas honestas com evidência; nunca 10 sem prova; não inventar teste**
    Do instead: classificar cada sistema em testado / não testado / parcial / bloqueado.
 4. **[2026-12-25] Só recursos grátis; nada de geração paga; Sketchfab apenas CC0/CC-BY com crédito**
