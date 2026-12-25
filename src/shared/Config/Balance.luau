@@ -39,6 +39,9 @@ local Balance = {
 	},
 
 	Presence = 3,
+	-- Mortes em que o corpo se desfaz como casca oca (sem sangue). Se a classificação etária do Roblox sair mais alta que o desejado,
+	-- trocar para false: todas as mortes voltam à versão leve.
+	Dismantle = true,
 	RescuesPerPlayer = 3, -- resgates possíveis por pessoa por expedição
 	HoldPenalty = 0.8, -- cada captura seguinte encurta o tempo de resgate
 

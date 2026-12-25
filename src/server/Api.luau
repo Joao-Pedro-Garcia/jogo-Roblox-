@@ -258,6 +258,7 @@ export type CaptureSpec = {
 	grabData: { [string]: any }?, -- vai no evento "grab" para as cinemáticas
 	-- depois da cinemática de captura: posicionar a vítima e criar a condição de resgate. Pode definir state.data.
 	onHold: (state: CaptureState) -> (),
+	onDeath: ((state: CaptureState) -> ())?, -- a cinemática de morte começou
 	onEnd: ((state: CaptureState, outcome: string) -> ())?, -- "rescued" | "death" | "cancelled"
 	hold: number?, -- sobrepõe Config.Creatures[kind].hold
 }

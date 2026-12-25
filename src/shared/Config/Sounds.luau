@@ -189,7 +189,17 @@ Sounds.Names = {
 		"inquilino_po",
 		"inquilino_devolve",
 	},
-	body = { "coracao_loop", "respiracao_loop", "respiracao_cansada", "zumbido_ouvido", "captura_golpe", "resgate_ok", "ausente" },
+	body = {
+		"coracao_loop",
+		"respiracao_loop",
+		"respiracao_cansada",
+		"zumbido_ouvido",
+		"captura_golpe",
+		"casca_quebra",
+		"casca_cai",
+		"resgate_ok",
+		"ausente",
+	},
 	music = { "mus_menu_loop", "mus_descida", "mus_tensao_loop", "mus_extracao_loop", "mus_resultado", "mus_final" },
 }
 -- fim dos nomes (tools/audio/analyze.py lê a lista acima)
@@ -651,6 +661,14 @@ creature("captura_golpe", 0.9, 10, 100, {
 	layer(BOOM, 0.75, 1, { from = 0, to = 1.8, eq = eq(6, -6, -24), reverb = 2 }),
 	layer(OOF, 0.55, 0.5, { reverb = 2 }),
 }, "Captura")
+creature("casca_quebra", 0.8, 8, 90, {
+	layer(TICK, 0.42, 1, { eq = eq(4, 4, 2), reverb = 2 }),
+	layer(BOOM, 1.7, 0.45, { from = 0, to = 0.5, eq = eq(-10, 4, 0) }),
+}, "Estalo de louça")
+creature("casca_cai", 0.6, 7, 70, {
+	layer(LAND, 1.35, 0.9, { eq = eq(-6, 5, -2), reverb = 2 }),
+	layer(TICK, 0.6, 0.4, { reverb = 3 }),
+}, "Algo oco bate no chão")
 creature("resgate_ok", 0.55, 10, 80, { layer(RISE, 1.35, 0.7, { reverb = 2 }), layer(TICK, 2.15, 0.6, { reverb = 3 }) }, "Resgate")
 creature("ausente", 0.7, 10, 100, {
 	layer(BOOM, 0.24, 0.7, { from = 0, to = 1.2, eq = MUFFLED, reverb = 8 }),

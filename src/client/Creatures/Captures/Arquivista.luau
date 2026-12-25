@@ -201,6 +201,19 @@ return {
 				end,
 			},
 		},
+		-- o que não cabe na ficha é devolvido
+		body = function(ctx: any)
+			return drawer(ctx) * CFrame.new(0, 0, -0.6), P.folded, 0.3
+		end,
+		pieces = {
+			{ at = 0.6, limb = "LeftShoulder", toss = Vector3.new(-3, 5, -8) },
+			{ at = 1.1, limb = "RightHip", toss = Vector3.new(2, 4, -9) },
+			{ at = 1.5, limb = "RightShoulder", toss = Vector3.new(4, 6, -7) },
+			{ at = 2.6, limb = "LeftHip", toss = Vector3.new(-1, 3, -6) },
+		},
+		fadeShell = function()
+			return 1
+		end,
 		fadeBody = function()
 			return 1
 		end,

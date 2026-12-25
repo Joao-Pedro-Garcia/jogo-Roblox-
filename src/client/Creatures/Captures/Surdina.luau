@@ -124,10 +124,29 @@ return {
 				end,
 			},
 			{
+				0.15,
+				function(ctx: any)
+					if ctx.shell and ctx.me then
+						C.UI:caption(nil, "Ela quer saber o que faz barulho dentro de você.", 3)
+					end
+				end,
+			},
+			{
 				1.6,
 				function(ctx: any)
-					C.Lights:suppress(ctx.base.Position, 30, 3)
-					ctx.fade(1, 1.6)
+					if not ctx.shell then
+						C.Lights:suppress(ctx.base.Position, 30, 3)
+						ctx.fade(1, 1.6)
+					end
+				end,
+			},
+			{
+				3.1,
+				function(ctx: any)
+					if ctx.shell then
+						ctx.fade(1, 1)
+						ctx.muffle(0, 0.05) -- o som volta de uma vez, na hora do tombo
+					end
 				end,
 			},
 			{
@@ -145,8 +164,24 @@ return {
 			},
 		},
 		body = function(ctx: any, t: number)
-			return held(ctx), P.hang, 1 - 0.12 * ramp(t, 1, 3)
+			if not ctx.shell then
+				return held(ctx), P.hang, 1 - 0.12 * ramp(t, 1, 3)
+			end
+			-- cada puxão a sacode; no fim ela abre as mãos e o tronco vazio cai
+			local jolt = 0
+			for _, at in { 0.7, 1.4, 2, 2.4 } do
+				jolt += 0.3 * math.exp(-6 * math.max(0, t - at)) * (if t >= at then 1 else 0)
+			end
+			local drop = math.clamp((t - 3) / 0.38, 0, 1)
+			local lying = Kit.up(ctx.base, 0.75) * CFrame.Angles(math.rad(-84), 0, math.rad(12))
+			return (held(ctx) * CFrame.Angles(jolt, 0, jolt * 0.7)):Lerp(lying, drop * drop), P.hang
 		end,
+		pieces = {
+			{ at = 0.7, limb = "LeftShoulder", toss = Vector3.new(-7, 7, 4) },
+			{ at = 1.4, limb = "RightShoulder", toss = Vector3.new(8, 8, 3) },
+			{ at = 2, limb = "LeftHip", toss = Vector3.new(-3, 1, 5) },
+			{ at = 2.4, limb = "RightHip", toss = Vector3.new(4, 1, 3) },
+		},
 		fadeBody = function(t: number)
 			return ramp(t, 1.2, 3.2)
 		end,

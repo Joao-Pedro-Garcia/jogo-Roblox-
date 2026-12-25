@@ -72,6 +72,13 @@ Settings.Defs = {
 		kind = "boolean",
 		default = false,
 	},
+	lightScenes = {
+		id = "lightScenes",
+		name = "Cenas mais leves",
+		desc = "Nas mortes, o corpo apenas some, em vez de se partir como louça. Nunca há sangue.",
+		kind = "boolean",
+		default = false,
+	},
 	quality = {
 		id = "quality",
 		name = "Qualidade das luzes",
@@ -88,7 +95,7 @@ Settings.Defs = {
 } :: { [string]: Setting }
 
 -- ordem na tela
-Settings.Order = { "sensitivity", "fov", "headBob", "volume", "captions", "reduceFlashes", "quality" }
+Settings.Order = { "sensitivity", "fov", "headBob", "volume", "captions", "reduceFlashes", "lightScenes", "quality" }
 
 -- Devolve o valor aceito (preso aos limites e arredondado ao passo) ou nil se a chave ou o tipo não servem.
 function Settings.normalize(key: string, value: any): any

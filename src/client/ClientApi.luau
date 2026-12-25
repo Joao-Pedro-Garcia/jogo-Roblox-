@@ -23,7 +23,7 @@ export type State = {
 		headBob: number,
 		captions: boolean,
 		quality: string,
-		reduceFlashes: boolean,
+		reduceFlashes: boolean, lightScenes: boolean,
 		volume: number,
 		fov: number,
 	},

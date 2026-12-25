@@ -161,6 +161,12 @@ return {
 			end
 			return onWall(ctx), P.portrait, 1, 1
 		end,
+		-- os membros se soltam da fotografia e caem na sala, de volta ao tamanho de verdade
+		pieces = {
+			{ at = 1, limb = "RightShoulder", toss = Vector3.new(1.5, 1, -5) },
+			{ at = 1.9, limb = "LeftHip", toss = Vector3.new(-1, 0, -6) },
+			{ at = 2.6, limb = "LeftShoulder", toss = Vector3.new(-2, 1, -4) },
+		},
 		keepBody = true,
 		eye = function(ctx: any)
 			local out = ctx.data.wall or ctx.base

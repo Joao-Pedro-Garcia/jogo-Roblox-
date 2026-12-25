@@ -6,6 +6,7 @@
 	Nomes usados pelas cenas são os do R15; no R6 os equivalentes são traduzidos e o que não existe é ignorado.
 ]]
 local Workspace = game:GetService("Workspace")
+local Shell = require(script.Parent.Shell)
 
 local Victim = {}
 Victim.__index = Victim
@@ -311,6 +312,85 @@ function Victim:pose(root: CFrame, pose: Pose, scale: number?, flat: number?)
 	Workspace:BulkMoveTo(parts, targets, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
+--[[ Arranca um membro ("LeftShoulder", "RightHip"...) inteiro, do encaixe para baixo. Devolve a peça solta (Shell), já com o vão nas duas pontas,
+	ou nil se este corpo não tem esse encaixe. Precisa de ao menos uma pose antes. ]]
+function Victim:detach(name: string, toss: Vector3, born: number, floor: number): any?
+	local frames = self.frames
+	if not self.alive or not frames then
+		return nil
+	end
+	local first: Limb? = nil
+	for _, limb in self.order :: { Limb } do
+		if limb.name == name or limb.name == R6[name] then
+			first = limb
+			break
+		end
+	end
+	if not first then
+		return nil
+	end
+	local top = first.part
+	local taken: { [BasePart]: boolean } = { [top] = true }
+	local order, extras = {}, {}
+	for _, limb in self.order :: { Limb } do -- a ordem é pai -> filho
+		if taken[limb.parent] or limb == first then
+			taken[limb.part] = true
+		else
+			table.insert(order, limb)
+		end
+	end
+	local parts, start = {}, top.CFrame
+	local function give(part: BasePart, offset: CFrame)
+		part.Size = self.size[part] -- de dentro do retrato ou da gaveta, volta ao tamanho de verdade
+		part.LocalTransparencyModifier = 0
+		self.size[part] = nil
+		if self.colors then
+			self.colors[part] = nil
+		end
+		table.insert(parts, { part = part, offset = offset })
+	end
+	local long = 0
+	for part in taken do
+		local offset = frames[top]:ToObjectSpace(frames[part])
+		long = math.min(long, offset.Y)
+		give(part, offset)
+	end
+	for _, extra in self.extras do
+		if taken[extra.to] then
+			give(extra.part, frames[top]:ToObjectSpace(frames[extra.to] * extra.offset))
+		else
+			table.insert(extras, extra)
+		end
+	end
+	self.order, self.extras = order, extras
+	local radius = math.clamp(math.min(top.Size.X, top.Size.Z) * 0.47, 0.2, 0.7)
+	-- na peça: o vão fica na ponta de cima dela
+	for _, item in Shell.socket(radius, self.model) do
+		table.insert(parts, { part = item.part, offset = CFrame.new(0, top.Size.Y / 2, 0) * item.offset })
+	end
+	-- no corpo: na altura do encaixe, virado para fora
+	local parent = first.parent
+	local joint = first.joint.C0.Position
+	local side = if string.find(name, "Shoulder")
+		then Vector3.new(math.sign(joint.X) * parent.Size.X / 2, joint.Y, 0)
+		else Vector3.new(joint.X, -parent.Size.Y / 2, 0)
+	local face = if string.find(name, "Shoulder") then CFrame.new(side) * CFrame.Angles(0, 0, math.rad(90)) else CFrame.new(side)
+	for _, item in Shell.socket(radius, self.model) do
+		self.size[item.part] = item.part.Size
+		item.part.LocalTransparencyModifier = self.faded or 0
+		table.insert(self.extras, { part = item.part, to = parent, offset = face * item.offset })
+	end
+	-- centro da peça no meio do membro: gira como coisa oca, não como pêndulo
+	local middle = CFrame.new(0, long / 2, 0)
+	for _, item in parts do
+		item.offset = middle:Inverse() * item.offset
+	end
+	self.pieces = self.pieces or {}
+	local piece = Shell.new(parts, start * middle, toss, born, floor, math.min(top.Size.X, top.Size.Z), #self.pieces + 1)
+	table.insert(self.pieces, piece)
+	return piece
+end
+
 function Victim:tint(color: Color3, amount: number)
 	if not self.colors then
 		self.colors = {}
@@ -330,6 +410,7 @@ function Victim:tint(color: Color3, amount: number)
 end
 
 function Victim:fade(transparency: number)
+	self.faded = transparency
 	for part in self.size do
 		part.LocalTransparencyModifier = transparency
 	end
@@ -352,7 +433,12 @@ function Victim:destroy(keep: boolean?)
 		end
 	end
 	table.clear(self.hidden)
-	if not keep then
+	if not keep and self.pieces then
+		-- ficam só os membros no chão; as roupas da cópia continuam valendo para eles
+		for part in self.size do
+			part:Destroy()
+		end
+	elseif not keep then
 		self.model:Destroy()
 	end
 end

@@ -206,6 +206,16 @@ return {
 		body = function(ctx: any)
 			return rest(ctx), P.lying
 		end,
+		-- "amputações de rotina": saem de baixo do lençol, limpas, uma de cada vez
+		pieces = {
+			{ at = 0.7, limb = "RightHip", toss = Vector3.new(8, 5, 1) },
+			{ at = 1.3, limb = "LeftShoulder", toss = Vector3.new(-8, 6, -2) },
+			{ at = 1.8, limb = "LeftHip", toss = Vector3.new(-6, 4, 3) },
+			{ at = 2.3, limb = "RightShoulder", toss = Vector3.new(7, 6, -3) },
+		},
+		fadeShell = function(t: number)
+			return if t > 2.6 then 1 else 0
+		end,
 		-- debaixo do lençol, deixa de haver alguém
 		fadeBody = function(t: number)
 			return if t > 2.6 then 1 else 0

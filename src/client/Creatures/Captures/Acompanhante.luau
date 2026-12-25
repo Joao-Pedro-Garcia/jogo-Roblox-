@@ -137,9 +137,9 @@ return {
 				end,
 			},
 			{
-				3,
+				3.2,
 				function(ctx: any)
-					ctx.fade(1, 1.6)
+					ctx.fade(1, 1.4)
 				end,
 			},
 			{
@@ -170,9 +170,36 @@ return {
 				end,
 			},
 		},
-		body = function(ctx: any)
-			return Kit.up(ctx.base, Kit.HIP), P.led
+		body = function(ctx: any, t: number)
+			local stand = Kit.up(ctx.base, Kit.HIP)
+			if not ctx.shell then
+				return stand, P.led
+			end
+			-- puxado, soltou; fica um instante de pé sem entender; desmonta
+			local tug = 0.25 * math.exp(-4 * math.max(0, t - 0.9)) * (if t >= 0.9 then 1 else 0)
+			local drop = math.clamp((t - 2.7) / 0.42, 0, 1)
+			local lying = Kit.up(ctx.base, 0.75) * CFrame.Angles(math.rad(-86), 0, math.rad(-9))
+			return (stand * CFrame.Angles(0, 0, tug)):Lerp(lying, drop * drop), P.led
 		end,
+		pieces = {
+			-- a mão continua de mãos dadas com ele, sem o resto
+			{
+				at = 0.9,
+				limb = "LeftShoulder",
+				straight = true,
+				toss = Vector3.zero,
+				follow = function(ctx: any, t: number): CFrame?
+					if not ctx.creatureAlive() or t > 4.3 then
+						return nil
+					end
+					local hand: Vector3 = ctx.joint("handR").Position
+					return CFrame.new(hand - Vector3.new(0, 1.1, 0)) * CFrame.Angles(math.rad(8 * math.sin(t * 2.6)), 0, math.rad(180))
+				end,
+			},
+			{ at = 2.7, limb = "RightHip", toss = Vector3.new(3, 1, 2) },
+			{ at = 2.8, limb = "LeftHip", toss = Vector3.new(-4, 1, 1) },
+			{ at = 3, limb = "RightShoulder", toss = Vector3.new(5, 3, -2) },
+		},
 		fadeBody = function(t: number)
 			return ramp(t, 3, 4.6)
 		end,

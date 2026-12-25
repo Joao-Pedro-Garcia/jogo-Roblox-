@@ -61,6 +61,16 @@ local function underEye(ctx: any, t: number): CFrame
 	return place(ctx) * CFrame.new(-0.2, 1.25 + 0.03 * Kit.wave(t, 3.6), 0.4) * CFrame.Angles(math.rad(5), 0, math.rad(17))
 end
 
+-- a partir do instante em que a poltrona existe, a peça descansa no braço dela, palma para baixo, dedos para a porta
+local function armrest(x: number): (ctx: any, t: number) -> CFrame?
+	return function(ctx: any, t: number): CFrame?
+		if t < 4 then
+			return nil
+		end
+		return place(ctx) * CFrame.new(x, 2.62, -0.35) * CFrame.Angles(math.rad(90), 0, 0)
+	end
+end
+
 return {
 	grab = {
 		beats = {
@@ -179,9 +189,28 @@ return {
 					ctx.fade(1, 2)
 				end,
 			},
+			{
+				3.75,
+				function(ctx: any)
+					-- a luz falha por meio segundo; quando volta, há um móvel a mais
+					if ctx.shell then
+						C.Lights:suppress(place(ctx).Position, 24, 0.7)
+					end
+				end,
+			},
 		},
 		body = function(ctx: any, t: number)
 			return under(ctx) * CFrame.new(0, 0, 0.6 * ramp(t, 0, 2.5)), P.folded, 1 - 0.3 * ramp(t, 0.5, 2.5)
+		end,
+		pieces = {
+			{ at = 0.5, limb = "RightHip", toss = Vector3.new(7, 3, -6) },
+			{ at = 0.95, limb = "LeftHip", toss = Vector3.new(-8, 3, -4) },
+			-- os braços ficam: são os da poltrona
+			{ at = 1.6, limb = "LeftShoulder", toss = Vector3.new(-6, 4, -7), straight = true, follow = armrest(-1.5) },
+			{ at = 2, limb = "RightShoulder", toss = Vector3.new(6, 4, -7), straight = true, follow = armrest(1.5) },
+		},
+		fadeShell = function(t: number)
+			return ramp(t, 2.2, 2.8)
 		end,
 		fadeBody = function(t: number)
 			return ramp(t, 1.4, 2.6)

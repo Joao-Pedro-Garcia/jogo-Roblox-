@@ -129,4 +129,48 @@ return function(outer)
 		t.ok((bots[1]:position() - goal).Magnitude > 5, "ficou na sala trancada")
 		local _ = before
 	end)
+	-- ===== casca: o que o amigo vê quando alguém não volta =====
+	for _, kind in { "surdina", "plantonista", "observado", "arquivista", "acompanhante", "inquilino" } do
+		t.test("casca " .. kind .. ": membros ocos caem, ficam no chão e a vítima original não reaparece", function()
+			local sim, S, bots = base(2, 2)
+			local exp = descend(sim, S, bots, 5)
+			local me, friend = bots[1], bots[2]
+			sim:asClient(friend, function() friend.C.State:setSetting("lightScenes", false) end)
+			sim:asClient(me, function() me.C.State:setSetting("lightScenes", true) end) -- cada um vê do seu jeito
+			local at = me:position()
+			sim:spawnServer(function() S.Creatures:spawn(kind, at + Vector3.new(5, -3, 0)) end)
+			sim:run(1)
+			local brain = S.Creatures._list[1].brain
+			local member = S.Crew:member(me.player)
+			if kind == "inquilino" then brain.room = member.roomId end
+			local method = ({ surdina = "_seize", plantonista = "_admit", observado = "_develop", arquivista = "_file", acompanhante = "_lead", inquilino = "_pull" })[kind]
+			sim:spawnServer(function() brain[method](brain, member) end)
+			t.ok(sim:runUntil(function() local s = S.Capture:of(me.player) return s and s.phase == "hold" end, 14), "não segurou")
+			sim:run(1)
+			sim:spawnServer(function() S.Capture:kill(me.player) end)
+			sim:run(8)
+			t.eq(S.Crew:member(me.player).status, "absent")
+			local function remains(bot)
+				return sim:asClient(bot, function()
+					local shells, sockets, low = 0, 0, 0
+					for _, item in sim.K.workspace:GetDescendants() do
+						if item.Name == "Casca" then shells += 1 end
+						if item.Name == "Oco" then
+							sockets += 1
+							local c = item.Color
+							local red = c.R > 0.35 and c.R > c.G * 1.6 and c.R > c.B * 1.6
+							t.ok(not red, "nada de vermelho por dentro")
+							if item.Position.Y < exp.world:toWorld(Vector3.new(0, 0, 0)).Y - 20 then low += 1 end
+						end
+					end
+					return { shells, sockets, low }
+				end)
+			end
+			local seen, light = remains(friend), remains(me)
+			t.ok(seen[1] == 1 and seen[2] >= 6, `o amigo devia ver os membros: {seen[1]} corpos, {seen[2]} vãos`)
+			t.eq(seen[3], 0, "peça caiu para fora do mundo")
+			t.eq(light[2], 0, "cenas leves não podem ter membro solto")
+			clean(t, sim)
+		end)
+	end
 end

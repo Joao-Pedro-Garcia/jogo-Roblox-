@@ -325,6 +325,14 @@ function Capture:kill(player: Player)
 	state.phase = "death"
 	local duration = CreaturesConfig[state.spec.creature].death
 	send(state, "death", duration)
+	if state.spec.onDeath then
+		task.spawn(function()
+			local ok, err = pcall(state.spec.onDeath, state)
+			if not ok then
+				S.Log:error("Capture", `morte de {state.spec.creature}: {err}`)
+			end
+		end)
+	end
 	state.trove:delay(duration, function()
 		if self._states[player] ~= state then
 			return

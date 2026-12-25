@@ -18,9 +18,12 @@ local C = require(Client.Registry)
 local Glance = require(Client.Senses.Glance)
 local Screen = require(Client.Senses.Screen)
 local Victim = require(Client.Creatures.Victim)
+local Shell = require(Client.Creatures.Shell)
+local Balance = require(Shared.Config.Balance)
 
 local player = Players.LocalPlayer
 local WITNESS = 120 -- studs: além disso a cena não é montada
+local REMAINS = 6 -- corpos desfeitos que ficam no mapa; o mais velho some
 local LATE = 1.2 -- acontecimentos mais velhos que isto não tocam (quem entrou no meio)
 local FILES = {
 	surdina = "Surdina",
@@ -92,6 +95,7 @@ function CaptureView:_begin(event: any): any
 		keep = keepFolder(),
 		mem = {},
 		cloth = cosmetic.color,
+		shell = Balance.Dismantle and C.State.settings.lightScenes ~= true, -- o corpo se desfaz em peças ocas
 	}
 	function ctx.creatureAlive(): boolean
 		return C.CreatureView:frame(event.creatureId) ~= nil
@@ -142,9 +146,30 @@ function CaptureView:_begin(event: any): any
 	run.scene = (require :: any)(Client.Creatures.Captures[FILES[event.kind]])
 	run.trove:add(function()
 		if ctx.victim then
+			local remains = run.phase == "death" and ctx.victim.pieces ~= nil
+			for _, piece in ctx.victim.pieces or {} do
+				if piece.hold and run.event.kind == "acompanhante" then
+					piece:release(0, ctx.base.Position.Y, 0.8)
+				end
+				piece:step(math.huge)
+			end
 			ctx.victim:destroy(run.leaveBody)
-			if run.leaveBody and ctx.victim.model.Parent then
+			if (run.leaveBody or remains) and ctx.victim.model.Parent then
 				ctx.victim.model.Parent = ctx.keep
+				if remains then
+					ctx.victim.model.Name = "Casca"
+					local old = {}
+					for _, item in ctx.keep:GetChildren() do
+						if item.Name == "Casca" then
+							table.insert(old, item)
+						end
+					end
+					for index = 1, #old - REMAINS do
+						old[index]:Destroy()
+					end
+				end
+			elseif not remains and not run.leaveBody then
+				ctx.victim.model:Destroy()
 			end
 			ctx.victim = nil
 		end
@@ -224,7 +249,7 @@ function CaptureView:_event(event: any)
 	ctx.mem.from, ctx.mem.eye = run.bodyRoot, run.eye
 	run.part = run.scene[event.phase]
 	run.t0, run.t = event.t0, 0
-	run.fired = {}
+	run.fired, run.broken = {}, {}
 	run.leaveBody = event.phase == "death" and run.part.keepBody == true
 	if event.phase == "rescue" and run.me then
 		run.curtain = false
@@ -237,6 +262,51 @@ function CaptureView:_finish(userId: number)
 	if run then
 		self._runs[userId] = nil
 		run.trove:clean()
+	end
+end
+
+-- arranca cada membro na sua hora e leva as peças soltas
+function CaptureView:_break(run: any, list: { any }, t: number)
+	local ctx = run.ctx
+	local floor = ctx.base.Position.Y
+	for index, item in list do
+		if not run.broken[index] and t >= item.at then
+			run.broken[index] = true
+			local root, pose, scale, flat = run.part.body(ctx, t)
+			ctx.victim:pose(root, if item.straight then {} else pose, scale, flat)
+			local toss = ctx.base:VectorToWorldSpace(item.toss)
+			local piece = ctx.victim:detach(item.limb, toss, item.at, floor)
+			ctx.victim:pose(root, pose, scale, flat)
+			if piece then
+				piece.follow = item.follow
+				run.shards = run.shards or {}
+				for _, shard in Shell.shards(piece.start, item.at, floor, ctx.props) do
+					table.insert(run.shards, shard)
+				end
+				if t - item.at < LATE then
+					C.Audio:play("casca_quebra", piece.start.Position)
+					C.Fx:emit("dust", CFrame.new(piece.start.Position), nil)
+					ctx.shake(0.5, 0.3)
+				end
+			end
+		end
+	end
+	for index, piece in ctx.victim.pieces or {} do
+		if piece.follow then
+			local at = piece.follow(ctx, t)
+			if at then
+				piece.hold = at
+			elseif piece.hold then
+				piece:release(t, floor, 0.8)
+				piece.follow = nil
+			end
+		end
+		if piece:step(t) and t - piece.born - piece.fall < 0.6 then
+			C.Audio:play("casca_cai", piece.at.Position, { speed = 0.92 + index * 0.05 })
+		end
+	end
+	for _, shard in run.shards or {} do
+		shard:step(t)
 	end
 end
 
@@ -261,8 +331,12 @@ function CaptureView:_run(run: any, dt: number)
 	if part.step then
 		part.step(ctx, t, dt)
 	end
+	if ctx.shell and part.pieces and ctx.victim then
+		self:_break(run, part.pieces, t)
+	end
 	if ctx.victim then
-		local fade = if part.fadeBody then part.fadeBody(t) else 0
+		local fading = if ctx.shell and part.pieces then part.fadeShell else part.fadeBody
+		local fade = if fading then fading(t) else 0
 		-- em primeira pessoa o próprio corpo não aparece
 		if run.me then
 			fade = 1

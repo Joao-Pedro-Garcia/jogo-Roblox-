@@ -26,6 +26,7 @@ local RUN_SPEED = 13
 local GRIP_STEP = 0.12 -- correr de mão dada: ele aperta
 local BORED = 150 -- segundos sem ninguém de mão vazia até começar a imitar
 local MIMIC_TIME = 22
+local DEATH_TUG = 1.1 -- depois do puxão que solta o braço
 local SIDE = 2.1
 local SOLO_FREE = 2
 local DECAY = 0.4
@@ -272,6 +273,24 @@ function Acompanhante:_lead(member: Api.CrewMember)
 		grabData = { route = route, speed = self.def.walk, corner = corner },
 		onHold = function(state: any)
 			self:_walkAway(state, route, corner)
+		end,
+		-- ele volta pelo caminho que veio, sem pressa, de mãos dadas com o que sobrou (a cena no cliente põe o braço na mão dele)
+		onDeath = function(state: any)
+			task.wait(DEATH_TUG)
+			local back = table.create(#route) :: { Vector3 }
+			for index = #route, 1, -1 do
+				table.insert(back, route[index])
+			end
+			local walked = SIDE
+			while state.phase == "death" and self.c.alive do
+				walked += self.def.walk * task.wait(0.1)
+				local at, direction, finished = Navigator.along(back, walked)
+				local flatDirection = Brain.flat(direction)
+				if finished or flatDirection.Magnitude < 0.01 then
+					return
+				end
+				self.nav:place(at, flatDirection.Unit)
+			end
 		end,
 		onEnd = function(state: any, outcome: string)
 			self.empty[state.member.userId] = 0

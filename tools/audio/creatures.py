@@ -665,6 +665,29 @@ def capture_hit(rng):
     return saturate(reverb(rng, buf, 1.8, 0.24, tail=False), 1.7)
 
 
+def shell_crack(rng):
+    """Louça grossa partindo: estalo seco, lascas, e o oco respondendo por dentro."""
+    buf = zeros(1.6)
+    place(buf, burst(rng, 0.03, 900, 11000, 0.006), 0.01, 1.0)
+    for i, hz in enumerate((612.0, 947.0, 1433.0, 2210.0)):
+        place(buf, modal(rng, hz * rng.uniform(0.97, 1.03), 0.34, "bell", 0.09, 0.5, 0.001), 0.012 + 0.004 * i, 0.3 / (1 + 0.4 * i))
+    place(buf, thump(rng, 150, 0.35, 0.4, 0.4), 0.015, 0.55)
+    for _ in range(11):
+        place(buf, burst(rng, 0.02, 2500, 12000, 0.005), rng.uniform(0.05, 0.6), rng.uniform(0.04, 0.2))
+    return reverb(rng, buf, 0.9, 0.18, tail=False)
+
+
+def shell_drop(rng):
+    """Um membro oco no piso: bate, quica uma vez, rola um pouco."""
+    buf = zeros(1.5)
+    for at, level in ((0.01, 1.0), (0.24, 0.42), (0.36, 0.18)):
+        place(buf, thump(rng, 210, 0.22, 0.35, 0.5), at, level * 0.7)
+        for hz in (388.0, 655.0, 1010.0):
+            place(buf, modal(rng, hz * rng.uniform(0.98, 1.02), 0.3, "bell", 0.07, 0.5, 0.001), at, level * 0.24)
+        place(buf, burst(rng, 0.02, 800, 7000, 0.006), at, level * 0.5)
+    return reverb(rng, buf, 0.9, 0.16, tail=False)
+
+
 def rescue_ok(rng):
     buf = zeros(2.4)
     place(buf, breathe(rng, 0.7, True, 1200), 0.0, 0.3)
@@ -707,5 +730,5 @@ SOUNDS = {
     "porta_longe": far_door, "objeto_cai": object_fall, "estrutura_range": structure_creak,
     "vacancia_sobe": vacancy_rise,
     "coracao_loop": heartbeat, "respiracao_loop": breathing, "respiracao_cansada": tired_breathing,
-    "zumbido_ouvido": tinnitus, "captura_golpe": capture_hit, "resgate_ok": rescue_ok, "ausente": absent,
+    "zumbido_ouvido": tinnitus, "captura_golpe": capture_hit, "casca_quebra": shell_crack, "casca_cai": shell_drop, "resgate_ok": rescue_ok, "ausente": absent,
 }

@@ -36,6 +36,7 @@ local SETTINGS: { [string]: { default: any, min: number?, max: number?, options:
 	captions = { default = true },
 	quality = { default = "medium", options = { "low", "medium", "high" } },
 	reduceFlashes = { default = false },
+	lightScenes = { default = false },
 	volume = { default = 0.8, min = 0, max = 1 },
 	fov = { default = 72, min = 60, max = 95 },
 }
