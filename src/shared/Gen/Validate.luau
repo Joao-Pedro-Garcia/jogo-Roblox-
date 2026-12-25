@@ -187,11 +187,13 @@ function Validate.check(layout: Types.Layout, nav: any): (boolean, { string })
 		end
 		return out
 	end
-	for _, question in {
-		{ "who", case.candidates, "excludesWho" },
-		{ "where", case.places, "excludesWhere" },
-		{ "what", case.entities, "excludesWhat" },
-	} :: { { any } } do
+	for _, question in
+		{
+			{ "who", case.candidates, "excludesWho" },
+			{ "where", case.places, "excludesWhere" },
+			{ "what", case.entities, "excludesWhat" },
+		} :: { { any } }
+	do
 		local options = left(question[2], question[3])
 		if #options ~= 1 or options[1] ~= (case.answer :: any)[question[1]] then
 			bad(`lacuna "{question[1]}" com {#options} respostas possíveis`)

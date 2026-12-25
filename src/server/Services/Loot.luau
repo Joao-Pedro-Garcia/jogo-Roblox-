@@ -515,6 +515,43 @@ function Loot:keyText(stack: ItemStack): string?
 	return nil
 end
 
+local function keyFor(player: Player, doorId: number): ItemStack?
+	local exp = S.Session.exp
+	local door = exp and exp.layout.doors[doorId]
+	if not exp or not door then
+		return nil
+	end
+	for _, stack in S.Inventory:items(player) do
+		if stack.placement then
+			for _, placement in exp.layout.placements do
+				if
+					placement.id == stack.placement
+					and placement.category == "key"
+					and placement.data
+					and placement.data.doorId == doorId
+				then
+					return stack
+				end
+			end
+		end
+	end
+	return nil
+end
+
+function Loot:keyFits(player: Player, doorId: number): boolean
+	return keyFor(player, doorId) ~= nil
+end
+
+function Loot:useKey(player: Player, doorId: number): boolean
+	local stack = keyFor(player, doorId)
+	return stack ~= nil and S.Inventory:remove(player, stack.uid) ~= nil
+end
+
+-- objeto recolhido nesta expedição: o Inquilino aceita de volta
+function Loot:returnable(stack: ItemStack): boolean
+	return self._origins[stack.uid] ~= nil
+end
+
 -- ===== ciclo de vida =====
 function Loot:_reset()
 	for _, map in { self._entries, self._origins, self._remaining, self._taken, self._vacant } :: { any } do

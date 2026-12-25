@@ -26,13 +26,14 @@ function Sim.new(options)
 	K.services = K.services or {}
 	K.datastore = options.datastores or { data = {}, failing = 0, latency = 0.05, calls = 0, history = {} }
 	function K.datastore:failNext(count) self.failing = count end
-	K.game = K.create("DataModel")
-	K.game.__root = K.game
 	local env = Values.environment(K, options)
 	require("./Base")(K)
 	require("./Spatial")(K, Values)
 	require("./Services")(K, Values, options)
 	require("./People")(K, Values, options)
+	-- só depois dos métodos registrados: a classe é fechada na primeira criação
+	K.game = K.create("DataModel")
+	K.game.__root = K.game
 	local self = setmetatable({ K = K, env = env, options = options, game = K.game, datastore = K.datastore, bots = {}, clock = 0, log = K.log, server = {}, serial = 0 }, Sim)
 	for _, name in { "Workspace", "Players", "Lighting", "ReplicatedStorage", "ReplicatedFirst", "ServerScriptService", "ServerStorage", "StarterGui", "StarterPlayer", "SoundService", "RunService", "TextChatService" } do
 		K.addService(name)
@@ -53,6 +54,7 @@ function Sim:_script(class, name, path, owner)
 	local inst = self.K.create(class, owner)
 	inst.__name = name
 	inst.__state = { file = path }
+	read(path) -- fs.readFile suspende a thread do Lune: lê já, na principal, e nunca dentro do jogo
 	return inst
 end
 
