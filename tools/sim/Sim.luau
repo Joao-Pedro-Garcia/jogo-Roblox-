@@ -410,6 +410,11 @@ function Bot:_walk(dt)
 	root.AssemblyLinearVelocity = moved / dt
 	local flat = Vector3.new(moved.X, 0, moved.Z)
 	root.CFrame = if flat.Magnitude > 1e-3 then CFrame.lookAlong(at, flat.Unit) else CFrame.new(at) * root.CFrame.Rotation
+	-- quem anda olha para onde vai
+	if flat.Magnitude > 1e-3 and self.K.now >= (self.lookAt or 0) then
+		self.lookAt = self.K.now + 0.3
+		self:look(flat.Unit)
+	end
 	if route.index > #route.points then self:stop() end
 end
 function Bot:reaches(prompt)
@@ -432,7 +437,7 @@ function Bot:prompts(radius)
 	local out, at = {}, self:position()
 	if not at then return out end
 	local list = self.sim._promptCache
-	if not list or self.sim._promptAt ~= self.K.now then
+	if not list or self.K.now - self.sim._promptAt > 0.4 then
 		list = self.sim:allPrompts()
 		self.sim._promptCache, self.sim._promptAt = list, self.K.now
 	end

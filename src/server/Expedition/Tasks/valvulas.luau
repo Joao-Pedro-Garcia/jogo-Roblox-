@@ -34,6 +34,7 @@ return function(ctx: TaskContext.Context): TaskContext.Run
 		local color: string = data.colors[index]
 		handles[index] = ctx:interact(point, {
 			action = "ABRIR",
+			freeHands = true,
 			object = "Registro " .. color,
 			hold = TURN_TIME,
 			can = function()

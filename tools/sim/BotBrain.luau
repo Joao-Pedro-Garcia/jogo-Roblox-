@@ -231,7 +231,7 @@ end
 function BotBrain:usePrompt(filter, radius, quiet)
 	local best, bestDistance
 	for _, prompt in self.bot:prompts(radius or 9) do
-		if filter(prompt) then
+		if prompt.ActionText ~= "ESCONDER-SE" and filter(prompt) then
 			local parent = prompt.Parent
 			local where = if parent:IsA("Attachment")
 				then parent.WorldPosition
@@ -247,7 +247,10 @@ function BotBrain:usePrompt(filter, radius, quiet)
 		return false, "nenhum prompt"
 	end
 	local ok, reason
-	if best.HoldDuration > 0 then
+	if best:GetAttribute("Sustain") then
+		ok, reason = self.bot:hold(best, 10)
+		self:wait(10.2)
+	elseif best.HoldDuration > 0 then
 		ok, reason = self.bot:hold(best, best.HoldDuration + 0.1)
 		self:wait(best.HoldDuration + 0.2)
 	else
@@ -412,13 +415,20 @@ function BotBrain:live()
 			self:wait(0.5)
 			continue
 		end
-		self:holdSomething()
+		-- distraído esquece a mão vazia por um tempo: é o que o Acompanhante espera
+		if self:cool("mao", 5) and self.rng:chance(self.crew.options.skill or 0.8) then
+			self:holdSomething()
+		end
 		if self:react() then
 			continue
 		end
-		local acted = self:rescueSomeone() or self:leaveIfTime() or self:workOnTask() or self:collectSomething() or self:fillReport()
+		if self:player():GetAttribute("Hidden") then
+			self.bot:send("Stance", "walk")
+		end
+		local acted = self:rescueSomeone() or self:deliver() or self:leaveIfTime() or self:workOnTask() or self:collectSomething() or self:fillReport()
 		if not acted then
-			if self:leave() then
+			local elapsed = exp:elapsed()
+			if elapsed > (self.crew.options.minStay or 240) and self:tasksLeft() == 0 and self:leave() then
 				continue
 			end
 			self:wander()
@@ -649,6 +659,34 @@ function BotBrain:claimTask(plan)
 	return false
 end
 
+-- Quem achou a peça leva até onde ela serve.
+function BotBrain:deliver()
+	local player = self:player()
+	if self.S.Inventory:has(player, "fusivel") then
+		for _, plan in self:exp().layout.tasks do
+			if plan.id == "energia" and not self.S.Tasks:isDone("energia") then
+				for _, point in plan.points do
+					if point.role == "fusebox" and self:cool("fusivel", 5) then
+						self.state = "levando fusível"
+						self:atPoint(point)
+						return true
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
+function BotBrain:taskProgress(id)
+	for _, task in self.S.Tasks:list() do
+		if task.id == id then
+			return task.progress
+		end
+	end
+	return ""
+end
+
 function BotBrain:task_energia(plan)
 	local player = self:player()
 	if self.S.Inventory:has(player, "fusivel") then
@@ -664,6 +702,9 @@ function BotBrain:task_energia(plan)
 		if placement.category == "fuse" and not self:placementDone(placement) then
 			return self:collectSomething()
 		end
+	end
+	if self:taskProgress("energia"):find("fus") then
+		return self:collectSomething() or self:wander() -- espera quem está trazendo
 	end
 	local breakers = {}
 	for _, point in plan.points do
@@ -932,12 +973,20 @@ function BotBrain:leave()
 	end
 	if exit.state == "open" or exit.state == "departing" or exit.state == "calling" then
 		self:holdSomething()
+		if exit.id == "escada" then
+			for slot = 6, 1, -1 do
+				if self.S.Inventory:weight(self:player()) > 9 and slot ~= self.S.Inventory:snapshot(self:player()).selected then
+					self.bot:send("DropItem", if slot == 6 then 0 else slot)
+					self:wait(0.3)
+				end
+			end
+		end
 		if self:goto(world(spots.zone), { arrive = 4, run = true, timeout = 60 }) then
 			self:wait(1)
 			if exit.state == "open" then
 				self:usePrompt(function(prompt)
-					return prompt:IsDescendantOf(exp.world.root)
-				end, 9, true)
+					return prompt.ActionText == "SUBIR" or prompt.ActionText == "PARTIR"
+				end, 14, true)
 			end
 			self:wait(1)
 		end
@@ -953,21 +1002,27 @@ function BotBrain:leave()
 			self.crew:note("saída " .. exit.id .. " não abriu em 150 s; tentando a outra")
 		end
 	end
-	for _, tag in { "crank", "switch", "panel" } do
+	local steps = { { "crank", "GIRAR A MANIVELA" }, { "switch", "VIRAR A AGULHA" }, { "panel", nil } }
+	for _, step in steps do
+		local tag, verb = step[1], step[2]
 		local spot = spots[tag]
+		-- com energia ninguém precisa da manivela do elevador
+		if tag == "crank" and exit.id == "elevador" and self.S.Power:isOn("B") then
+			spot = nil
+		end
 		if spot and self:claim("x" .. exit.id .. tag) then
 			local position = world(spot)
 			if self:goto(position, { arrive = 5, run = true, timeout = 60 }) then
 				self:usePrompt(function(prompt)
-					local parent = prompt.Parent
-					local where = if parent:IsA("Attachment")
-						then parent.WorldPosition
-						elseif parent:IsA("Model") then parent:GetPivot().Position
-						else parent.Position
-					return (where - position).Magnitude < 7
-				end, 11, true)
+					local text = prompt.ActionText
+					if verb then
+						return text == verb
+					end
+					return text == "CHAMAR O ELEVADOR" or text == "USAR A CHAVE" or text == "DAR PARTIDA" or text == "SOLTAR O FREIO" or text == "FORÇAR A CORRENTE"
+				end, 14, true)
 			end
 			self.crew.claimed["x" .. exit.id .. tag] = nil
+			self.blocked["x" .. exit.id .. tag] = self:clock() + 2
 			return true
 		end
 	end

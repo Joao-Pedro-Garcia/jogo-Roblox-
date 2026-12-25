@@ -178,6 +178,8 @@ function Distribute.run(layout: Types.Layout, _nav: any, rng: Rng.Rng, options: 
 					layout.props[propId].data = { color = colors[index] }
 				end
 			end
+		elseif id == "relogios" then
+			data = {} -- a hora certa só existe depois do caso; ver abaixo
 		elseif id == "amostra" then
 			data = { artifact = rng:pick({ "pedra_morna", "vela_escura", "pote_silencio", "relogio_atrasado", "fita_ontem" }) }
 		elseif id == "inventario" then
@@ -238,6 +240,26 @@ function Distribute.run(layout: Types.Layout, _nav: any, rng: Rng.Rng, options: 
 	end
 	table.sort(present)
 	layout.case = CaseMaker.make(rng:fork("caso"), layout.facility, present, facility.creatures)
+
+	for _, plan in layout.tasks do
+		if plan.id == "relogios" then
+			local target = layout.case.time
+			local wrong = {}
+			while #wrong < 3 do
+				local hour = string.format("%02d:%02d", rng:int(0, 23), rng:int(0, 11) * 5 + rng:int(0, 4))
+				if hour ~= target and not table.find(wrong, hour) then
+					table.insert(wrong, hour)
+				end
+			end
+			plan.data = { target = target, start = table.clone(wrong), options = rng:shuffle({ target, wrong[1], wrong[2], wrong[3] }) }
+			for index, point in plan.points do
+				local propId = layout.spots[point.spotId].propId
+				if propId then
+					layout.props[propId].data = { hora = wrong[index] }
+				end
+			end
+		end
+	end
 
 	local papersIn: { [number]: number } = {}
 	local function paper(minDepth: number, maxDepthWanted: number, avoid: { [number]: boolean }?): Spot?

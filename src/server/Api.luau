@@ -137,6 +137,7 @@ export type InteractSpec = {
 	run: ((player: Player) -> ())?,
 	holding: ((player: Player, isHolding: boolean) -> ())?, -- pedal, manivela, correias
 	enabled: boolean?,
+	freeHands: boolean?, -- precisa das mãos: o item volta sozinho para o bolso (e a mão fica vazia depois)
 }
 export type InteractHandle = {
 	prompt: ProximityPrompt,

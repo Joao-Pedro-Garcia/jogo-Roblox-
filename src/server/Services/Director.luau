@@ -143,7 +143,7 @@ local Events: { [string]: Event } = {
 		band = 1,
 		weight = 2,
 		run = function(exp, member)
-			S.Radio:loudspeaker(string.format(exp.rng:pick(Lines.Loudspeaker), member.name))
+			S.Radio:loudspeaker((string.gsub(exp.rng:pick(Lines.Loudspeaker), "%%s", (string.gsub(member.name, "%%", "%%%%")))))
 			return true
 		end,
 	},

@@ -141,6 +141,13 @@ function Interact:add(target: Instance, spec: Api.InteractSpec): Api.InteractHan
 	end
 
 	local function allowed(player: Player): boolean
+		if spec.freeHands then
+			if S.Inventory:snapshot(player).carry then
+				self:_refuse(player, "Precisa das duas mãos. Largue o que está carregando.")
+				return false
+			end
+			(S.Inventory :: any):_select(player, 0)
+		end
 		if spec.can then
 			local ok, reason = spec.can(player)
 			if not ok then

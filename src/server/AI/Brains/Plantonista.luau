@@ -407,6 +407,7 @@ function Plantonista:_strap(state: any, bed: CFrame)
 		local handle: Api.InteractHandle
 		handle = Anchor.add(state, (bed * CFrame.new(0, 0.8, along)).Position, {
 			action = "SOLTAR CORREIA",
+			freeHands = true,
 			object = if index == 1 then "dos ombros" else "das pernas",
 			hold = self.p.strapTime,
 			holdFor = self:rescueTime(self.p.strapTime),

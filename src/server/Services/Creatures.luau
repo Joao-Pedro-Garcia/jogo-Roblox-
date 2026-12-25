@@ -25,7 +25,7 @@ local MODULES: { [string]: ModuleScript } = {
 	inquilino = Brains.Inquilino,
 }
 local MAX_ALIVE = 3
-local CULPRIT_AT = 150 -- a criatura do caso aparece até aqui, mesmo com Vacância baixa
+local CULPRIT_AT = 100 -- a criatura do caso aparece até aqui, mesmo com Vacância baixa
 local CULPRIT_EARLY = 45 -- ou antes, se a faixa já subiu
 local GRACE = 60 -- nada surge na chegada
 local THINK_EVERY = 6
@@ -193,7 +193,7 @@ end
 function Creatures:_room(): number
 	local band = S.Vacancy:band()
 	local crew = #S.Crew:active()
-	return math.min(MAX_ALIVE, 1 + (if band >= 2 then 1 else 0) + (if band >= 3 or (band >= 2 and crew >= 5) then 1 else 0))
+	return math.min(MAX_ALIVE, 1 + (if band >= 1 then 1 else 0) + (if band >= 3 or (band >= 2 and crew >= 4) then 1 else 0))
 end
 
 function Creatures:_populate(exp: Api.Expedition)

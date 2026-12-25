@@ -1021,19 +1021,18 @@ return function(K, Values, options)
 	-- ================= conteúdo =================
 	local missing = {}
 	-- rbxasset:// só vale para o que está em docs/EMBUTIDOS.md; id numérico inventado também é apontado.
-	local builtin
+	local builtin = {}
+	do -- lido já: dentro de uma escrita de propriedade a leitura de arquivo não poderia suspender
+		local path = require("./Load").root .. "/docs/EMBUTIDOS.md"
+		if fs.isFile(path) then
+			for name in fs.readFile(path):gmatch("`([%w_%-]+%.%w+)`") do
+				builtin[name] = true
+			end
+		end
+	end
 	function K.checkAsset(inst, key, uri)
 		if type(uri) ~= "string" or uri == "" or missing[uri] then
 			return
-		end
-		if not builtin then
-			builtin = {}
-			local path = require("./Load").root .. "/docs/EMBUTIDOS.md"
-			if fs.isFile(path) then
-				for name in fs.readFile(path):gmatch("`([%w_%-]+%.%w+)`") do
-					builtin[name] = true
-				end
-			end
 		end
 		if uri:match("^rbxasset://fonts/") or uri:match("^rbxassetid://%d+$") or uri:match("^https?://") or uri:match("^rbxthumb://") then
 			return

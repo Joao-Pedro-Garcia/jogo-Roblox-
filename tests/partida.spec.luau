@@ -8,7 +8,7 @@ local Sim = require("../tools/sim/Sim")
 local BotBrain = require("../tools/sim/BotBrain")
 
 local NAMES = { "Ana", "Bento", "Clara", "Davi", "Elis", "Fábio" }
-local FACILITIES = { "barro_preto", "morro_do_eco", "poco_zero" }
+local FACILITIES = if process.env.ONLY then { process.env.ONLY } else { "barro_preto", "morro_do_eco", "poco_zero" }
 local LIMIT = 1500 -- segundos virtuais: além do limite rígido da expedição
 
 local function play(facility, seed, crewSize, skill)
@@ -63,6 +63,9 @@ return function(t)
 				t.test(`{facility}: partida inteira com {size} (seed {seed})`, function()
 					local run = play(facility, seed, tonumber(size))
 					local errors = run.sim:errors()
+					for index = 1, math.min(#errors, tonumber(process.env.SHOW or "3")) do
+						print("      ERRO " .. errors[index].text:sub(1, 600))
+					end
 					print(string.format("      %.0f s virtuais, fim: %s, %s", run.duration, tostring(run.exp and run.exp.reason), describe(run)))
 					if process.env.VERBOSE then
 						for _, line in run.crew.log do

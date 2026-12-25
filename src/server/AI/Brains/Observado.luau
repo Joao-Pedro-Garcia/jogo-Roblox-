@@ -282,6 +282,7 @@ function Observado:_develop(member: Api.CrewMember)
 			S.Capture:hold(state.player, wall, { wall = wall })
 			Anchor.add(state, (wall * CFrame.new(0, 3.2, -0.6)).Position, {
 				action = "PUXAR PARA FORA",
+				freeHands = true,
 				object = "a pessoa na fotografia",
 				hold = self.p.pullTime,
 				holdFor = self:rescueTime(self.p.pullTime),

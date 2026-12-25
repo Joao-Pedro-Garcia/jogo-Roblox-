@@ -277,6 +277,7 @@ function Arquivista:_file(member: Api.CrewMember)
 				local at = self.exp.world:spotCFrame(spot.id).Position
 				Anchor.add(state, at + Vector3.new(0, 2.8, 0), {
 					action = "ABRIR A GAVETA",
+					freeHands = true,
 					object = if spot == answer
 						then `{initial}. ▇▇▇▇▇`
 						else RANGES[(index * 2 + self.rng:int(0, 2)) % #RANGES + 1],
