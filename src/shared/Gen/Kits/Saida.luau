@@ -219,6 +219,37 @@ local function boarding(site: Site, kind: string, u: number, v: number)
 	facing(site, paint, "zone", u, 0, v)
 end
 
+-- ===== O que ficou para trás =====
+-- Diante de toda catraca há o que as pessoas tiveram de largar para mostrar as mãos. O arranjo muda; o motivo, não.
+type Piece = { kind: string, sides: { string }, chance: number? }
+
+local function dress(site: Site, pieces: { Piece }, loose: { string }, gate: number)
+	local k = site.k
+	local rng = k.rng
+	for _, piece in pieces do
+		if rng:chance(piece.chance or 1) then
+			for _, relative in piece.sides do
+				if k:wall(piece.kind, site:named(relative) :: any, rng:range(0.08, 0.92)) then
+					break
+				end
+			end
+		end
+	end
+	-- largado no chão, do lado de fora da catraca, longe da passagem dela
+	local placed = 0
+	for _ = 1, 30 do
+		if placed >= #loose then
+			break
+		end
+		local u = rng:pick({ -1, 1 }) * rng:range(GATE_HALF + 1.6, math.max(GATE_HALF + 1.7, site.L / 2 - 1.6))
+		local v = rng:range(gate + 1.7, math.max(gate + 1.8, site.P - 1.6))
+		local x, z = site:xz(u, v)
+		if k:place(loose[placed + 1], x, z, rng:int(0, 3) * 90, { gap = 0.4 }) then
+			placed += 1
+		end
+	end
+end
+
 local Saida: { [string]: any } = { Site = Site }
 
 --[[
@@ -274,6 +305,14 @@ function Saida.elevador(k: Kit)
 	site:light("cage", u, 7, { y = 10.5, brightness = 1.1, range = 18 })
 	site:light("industrial", u, math.min(site.P - 4, 20), { brightness = 1, range = 24 })
 	emergency(site, u + 5.5, FRONT + 0.3)
+	dress(site, {
+		{ kind = "circ_cadeiras", sides = { "left", "right", "front" } },
+		{ kind = "palete_caixas", sides = { "right", "left", "front" } },
+		{ kind = "estante_metal", sides = { "front", "right", "left" }, chance = 0.8 },
+		{ kind = "carrinho_carga", sides = { "left", "right", "front" } },
+		{ kind = "malas_empilhadas", sides = { "front", "left", "right" } },
+		{ kind = "armario_aco", sides = { "right", "front", "left" }, chance = 0.7 },
+	}, { "mala", "engradado", "mala" }, GATE_V)
 	site.k:spot("ambush", 2.5, 0, k.D - 2.5, 0)
 end
 
@@ -329,6 +368,15 @@ function Saida.doca(k: Kit)
 	site:light("industrial", zoneU, zoneV, { brightness = 1, range = 26 })
 	site:light("industrial", at, REAR + 2.5, { brightness = 0.8, range = 20, mode = "flicker" })
 	emergency(site, crankU)
+	dress(site, {
+		{ kind = "maca_rodas", sides = { "front", "left", "right" } },
+		{ kind = "armario_remedios", sides = { "left", "right", "front" } },
+		{ kind = "circ_cadeiras", sides = { "front", "right", "left" } },
+		{ kind = "estante_metal", sides = { "right", "left", "front" } },
+		{ kind = "carrinho_roupa", sides = { "left", "front", "right" }, chance = 0.7 },
+		{ kind = "bancada_morsa", sides = { "right", "left" } },
+		{ kind = "malas_empilhadas", sides = { "front", "right", "left" } },
+	}, { "cadeira_rodas", "mala", "trouxa_lencois" }, gate)
 	k:spot("ambush", 2.5, 0, k.D - 2.5, 0)
 end
 
@@ -379,6 +427,15 @@ function Saida.trilhos(k: Kit)
 	site:light("industrial", zoneU, (EDGE + gate) / 2, { brightness = 1, range = 26 })
 	site:light("cage", toward * (half - 7), RAIL_V, { brightness = 0.7, range = 16, mode = "flicker" })
 	emergency(site, toward * (half - 0.3), RAIL_V, if toward > 0 then 90 else 270)
+	dress(site, {
+		{ kind = "bancada_morsa", sides = { "front", "left", "right" } },
+		{ kind = "cavalete_tabuas", sides = { "left", "right", "front" } },
+		{ kind = "banco_madeira", sides = { "front", "right", "left" } },
+		{ kind = "bobina_cabo", sides = { "right", "left", "front" } },
+		{ kind = "engradado", sides = { "left", "right" } },
+		{ kind = "malas_empilhadas", sides = { "front", "left", "right" }, chance = 0.7 },
+		{ kind = "tambor_oleo", sides = { "right", "left" } },
+	}, { "engradado", "entulho", "mala" }, gate)
 	k:spot("ambush", 2.5, 0, k.D - 2.5, 0)
 end
 
@@ -417,6 +474,11 @@ function Saida.escada(k: Kit)
 	site:light("bulb", doorU - toward * 12, 1.9, { y = k.H - 1, brightness = 0.9, range = 20, color = { 150, 178, 214 }, circuit = "E" })
 	site:light("industrial", 0, math.min(gate - 3, zoneV + 1), { brightness = 0.9, range = 22 })
 	emergency(site, doorU, CAGE + 0.4)
+	dress(site, {
+		{ kind = "circ_cadeiras", sides = { "front", "left", "right" } },
+		{ kind = "malas_empilhadas", sides = { "left", "right", "front" } },
+		{ kind = "armario_aco", sides = { "right", "left", "front" }, chance = 0.6 },
+	}, { "mala", "caixa_papelao" }, gate)
 	k:spot("ambush", 2.5, 0, k.D - 2.5, 0)
 end
 

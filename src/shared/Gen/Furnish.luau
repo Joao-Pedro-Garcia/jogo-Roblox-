@@ -4,15 +4,18 @@
 	Sala ruim é refeita com outra semente; na última tentativa os pontos que faltam ganham um apoio simples.
 ]]
 local Shared = script.Parent.Parent
+local Balance = require(Shared.Config.Balance)
 local Facilities = require(Shared.Config.Facilities)
 local RoomTypes = require(Shared.Config.RoomTypes)
 local Types = require(Shared.Types)
 local Rng = require(Shared.Util.Rng)
 local Kit = require(script.Parent.Kit)
+local PropDefs: any = require(script.Parent.PropDefs)
 local Nav = require(script.Parent.Nav)
 
 local Furnish = {}
-local TRIES = 5
+local TRIES = 8
+local EMPTY = 0.13 -- fração do piso com móveis; abaixo disto a sala parece esquecida pelo cenógrafo
 -- apoio improvisado para cada tipo de ponto (o que a sala deveria ter tido)
 local STAND: { [string]: string } =
 	{ paper = "caixa_papelao", loot = "caixa_papelao", supply = "caixa_papelao", artifact = "pedestal_peca" }
@@ -26,6 +29,19 @@ local function truncate(list: { any }, size: number)
 	for index = #list, size + 1, -1 do
 		list[index] = nil
 	end
+end
+
+local function density(layout: Types.Layout, room: Types.Room, firstProp: number): number
+	local used = 0
+	for index = firstProp, #layout.props do
+		local prop = layout.props[index]
+		local def = PropDefs[prop.kind]
+		if def.solid and prop.y - room.floorY < 6 then
+			used += def.w * def.d
+		end
+	end
+	local rect = room.rect
+	return used / ((rect.x1 - rect.x0 + 1) * (rect.z1 - rect.z0 + 1) * Balance.TILE ^ 2)
 end
 
 -- As portas da sala se alcançam umas às outras?
@@ -153,6 +169,8 @@ function Furnish.run(layout: Types.Layout, rng: Rng.Rng, warnings: { string }): 
 				why = "falta " .. table.concat(names, ",")
 			elseif #room.doors > 0 and not linked(layout, room, props + 1) then
 				why = "passagem bloqueada"
+			elseif room.kind == "room" and room.sector ~= "saida" and attempt < TRIES and density(layout, room, props + 1) < EMPTY then
+				why = "sala vazia demais"
 			else
 				good = true
 				break

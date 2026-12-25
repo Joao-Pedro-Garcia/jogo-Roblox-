@@ -70,11 +70,18 @@ local function requestFor(rng: Rng.Rng, facility: Facilities.Facility, finale: b
 	elseif rng:chance(facility.secretChance) then
 		secret = rng:pick(facility.secrets)
 	end
+	local official = rng:pick(facility.exits.official)
+	local others = {}
+	for _, id in facility.exits.emergency do
+		if id ~= official then
+			table.insert(others, id)
+		end
+	end
 	return {
 		tasks = tasks,
 		basementRooms = basementRooms,
-		official = rng:pick(facility.exits.official),
-		emergency = rng:pick(facility.exits.emergency),
+		official = official,
+		emergency = rng:pick(others),
 		secret = secret,
 		secretRequired = secret == FINALE_SECRET and finale,
 	}

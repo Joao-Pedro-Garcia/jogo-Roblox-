@@ -187,7 +187,7 @@ return function(t)
 				local rooms, problems, count = 0, {}, 0
 				local low, high, sum = math.huge, 0, 0
 				local arrangements = {}
-				local function report(text)
+				local function problem(text)
 					count += 1
 					if #problems < 8 then
 						table.insert(problems, text)
@@ -201,7 +201,11 @@ return function(t)
 								local doors = (seed - 1) % 3 + 1
 								local full = seed * 7919 + w * 131 + d * 17 + turn * 5
 								local where = `{tw}x{td} portas={doors} seed={full}`
-								local k, layout = build(type, tw, td, doors, full)
+								-- como o jogo faz (Gen/Furnish): sala ruim é refeita com outra semente; só conta se nenhuma servir
+								for attempt = 1, 8 do
+								local bad = {}
+								local function report(text) table.insert(bad, text) end
+								local k, layout = build(type, tw, td, doors, full + (attempt - 1) * 104729)
 								rooms += 1
 								for need, minimum in type.provides do
 									if k:count(need) < minimum then
@@ -240,6 +244,9 @@ return function(t)
 											report(`{where}: {spot.kind}:{spot.tag or ""} inalcançável`)
 										end
 									end
+								end
+								if #bad == 0 then break end
+								if attempt == 8 then for _, text in bad do problem(text) end end
 								end
 							end
 						end
