@@ -69,6 +69,11 @@ for _, name in Services.Order do
 	end
 end
 
+-- bancada de testes: nunca existe fora do Studio
+if RunService:IsStudio() then
+	(require :: any)(script.Parent.Bench).start()
+end
+
 local known: { [Player]: boolean } = {}
 local function added(player: Player)
 	if known[player] then

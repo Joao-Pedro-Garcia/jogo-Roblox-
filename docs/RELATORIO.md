@@ -4,7 +4,7 @@
 não há Studio. Tudo que depende do motor de verdade (física, aparência final da luz, som, celular, seis pessoas reais) está marcado como não testado.
 
 ## A. Estado do projeto
-- `NaoSaiaComAsMaosVazias.rbxl`: 247 scripts, cerca de 70 mil linhas (parte são dados de malha), mais uma prévia do mapa para ver no modo de edição.
+- `NaoSaiaComAsMaosVazias.rbxl`: 248 scripts, cerca de 70 mil linhas (parte são dados de malha), mais uma prévia do mapa para ver no modo de edição.
 - Ciclo inteiro: base → descida → mapa gerado → investigação e tarefas → criaturas → captura e resgate → extração → resultados → progressão.
 
 ## B e C. Sistemas e provas

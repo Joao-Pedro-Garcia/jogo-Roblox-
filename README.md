@@ -40,6 +40,7 @@ Passo a passo em [`docs/ENVIO_DE_ASSETS.md`](docs/ENVIO_DE_ASSETS.md).
 
 | Pasta | O que tem |
 |---|---|
+| `docs/PASSAGEM.md` | por onde começar no Studio, roteiro de testes e suspeitos |
 | `docs/RELATORIO.md` | o que foi testado, o que não foi, notas honestas e o que falta |
 | `docs/GDD.md` | história, criaturas, regras do jogo |
 | `docs/ARQUITETURA.md` | como o código se organiza |
