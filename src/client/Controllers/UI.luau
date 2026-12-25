@@ -445,6 +445,11 @@ function UI:caption(speaker: string?, text: string, seconds: number?)
 	if not speaker and C.State and C.State.settings.captions == false then
 		return
 	end
+	-- a mesma frase duas vezes seguidas não informa nada
+	if self._lastCaption == text and os.clock() - (self._lastCaptionAt or 0) < 12 then
+		return
+	end
+	self._lastCaption, self._lastCaptionAt = text, os.clock()
 	self:_layers()
 	local label = Components.text({
 		Name = "Fala",
@@ -653,6 +658,10 @@ function UI:render(dt: number)
 		end
 	end
 	local top = self:_top()
+	-- lendo um papel, a fala não passa por cima dele: fica no registro do rádio
+	if self._captionBox then
+		self._captionBox.Visible = top == nil or top.name == "Deploy"
+	end
 	if top and top.handle.render then
 		top.handle.render(dt)
 	end

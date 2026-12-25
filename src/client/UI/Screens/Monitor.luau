@@ -23,7 +23,7 @@ return {
 			local function line(order: number, value: string, size: number?, color: Color3?): any
 				return text({ style = "terminal", size = size or Text.body, color = color or Color.amber, text = value, LayoutOrder = order, Parent = list })
 			end
-			line(1, string.upper(facility.name), Text.lead)
+			line(1, Components.upper(facility.name), Text.lead)
 			local clock = line(2, "")
 			local band = line(3, "")
 			if not info.active then

@@ -34,17 +34,17 @@ local function inside(ctx: any): any
 	wall(Vector3.new(3, 2.4, 0.2), Vector3.new(0, 0, 3.9))
 	wall(Vector3.new(3, 1.7, 0.2), Vector3.new(0, -0.32, -3.9))
 	wall(Vector3.new(3, 0.42, 0.2), Vector3.new(0, 0.95, -3.9))
-	local slit = Kit.part(ctx.props, Vector3.new(2.6, 0.17, 0.1), base * CFrame.new(0, 0.62, -3.95), "Neon", { 232, 206, 150 })
+	local slit = Kit.part(ctx.props, Vector3.new(2.6, 0.17, 0.1), base * CFrame.new(0, 0.62, -3.95), "Neon", { 150, 122, 74 })
 	local light = Instance.new("SurfaceLight")
 	light.Face = Enum.NormalId.Back
 	light.Angle = 70
 	light.Range = 11
-	light.Brightness = 1.6
+	light.Brightness = 0.7
 	light.Color = Color3.fromRGB(240, 214, 160)
 	light.Parent = slit
 	local cards = {}
 	for index = 1, 11 do
-		local tall = 1 + 0.35 * math.abs(math.sin(index * 2.7))
+		local tall = 0.8 + 0.3 * math.abs(math.sin(index * 2.7))
 		table.insert(
 			cards,
 			Kit.part(
@@ -129,7 +129,7 @@ return {
 			local stage = inside(ctx)
 			-- alguém passa lá fora: a fresta escurece por um instante
 			local shade = if (t % 11) > 9.6 then math.abs(Kit.wave(t % 11 - 9.6, 2.8)) else 0
-			stage.light.Brightness = 1.6 * (1 - 0.85 * shade)
+			stage.light.Brightness = 0.7 * (1 - 0.85 * shade)
 			for index, card in stage.cards do
 				card.CFrame *= CFrame.Angles(0.0006 * Kit.wave(t, 6 + index), 0, 0)
 			end
@@ -178,7 +178,7 @@ return {
 		eye = insideEye,
 		step = function(ctx, t)
 			if ctx.me then
-				inside(ctx).light.Brightness = 1.6 * (1 - ramp(t, 1.8, 2.2))
+				inside(ctx).light.Brightness = 0.7 * (1 - ramp(t, 1.8, 2.2))
 			end
 		end,
 	},

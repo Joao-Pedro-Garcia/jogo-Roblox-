@@ -58,7 +58,33 @@ def ball(u=12, w=8):
     return v, f
 WEDGE = ([(-.5, -.5, -.5), (.5, -.5, -.5), (.5, -.5, .5), (-.5, -.5, .5), (-.5, .5, .5), (.5, .5, .5)], [(0, 1, 2, 3), (3, 2, 5, 4), (0, 4, 5, 1), (0, 3, 4), (1, 5, 2)])
 SH = {"Block": (CUBE, CF), "Cylinder": cyl(), "Ball": ball(), "Wedge": WEDGE}
+import re, base64
+import numpy as np
+SCULPT = {}
+def sculpt(kind):
+    if kind not in SCULPT:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/client/Creatures/Meshes", kind + ".luau"); SCULPT[kind] = {}
+        if os.path.exists(path):
+            for name, sc_, p_, c_, i_ in re.findall(r'\["([^"]+)"\] = \{.*?scale = ([\d.e-]+),.*?positions = "([^"]*)".*?colors = "([^"]*)".*?indices = "([^"]*)"', open(path).read(), re.S):
+                v = np.frombuffer(base64.b64decode(p_), "<i2").reshape(-1, 3) * (float(sc_) / 32767); v = v - (v.min(0) + v.max(0)) / 2
+                SCULPT[kind][name] = (v, np.frombuffer(base64.b64decode(c_), "u1").reshape(-1, 3) / 255, np.frombuffer(base64.b64decode(i_), "<u2").reshape(-1, 3))
+    return SCULPT[kind]
+SKIN = None
+def creature(p):
+    global SKIN
+    if ".CriaturasVisiveis." not in p["path"] or p["c"] != "MeshPart": return False
+    piece = sculpt(p["path"].split(".")[-1]).get(p["name"])
+    if not piece: return False
+    v, c, f = piece; span = np.maximum(v.max(0) - v.min(0), .05); v = v * (np.array(p["size"]) / span)
+    me = bpy.data.meshes.new("k"); me.from_pydata(v.tolist(), [], f.tolist()); me.polygons.foreach_set("use_smooth", [True] * len(f))
+    lin_ = np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); a_ = me.color_attributes.new("Cor", "FLOAT_COLOR", "POINT"); a_.data.foreach_set("color", np.c_[lin_, np.ones(len(c))].astype(np.float32).ravel())
+    if not SKIN:
+        SKIN = bpy.data.materials.new("k"); SKIN.use_nodes = True; nt = SKIN.node_tree; at = nt.nodes.new("ShaderNodeVertexColor"); at.layer_name = "Cor"; nt.links.new(at.outputs[0], nt.nodes["Principled BSDF"].inputs["Base Color"]); nt.nodes["Principled BSDF"].inputs["Roughness"].default_value = .75
+    me.materials.append(SKIN); ob = bpy.data.objects.new("k", me); ob.matrix_world = mat(p["cf"]); sc.collection.objects.link(ob); return True
 def build(parts, name, coll=None):
+    parts = [p for p in parts if not creature(p)]
+    for p in parts:
+        if p.get("ltm"): p["tr"] = 1 - (1 - p["tr"]) * (1 - p["ltm"])
     groups = {}
     for p in parts: groups.setdefault(id(material(p)), (material(p), []))[1].append(p)
     for m, ps in groups.values():
@@ -84,7 +110,7 @@ def texts(near):
         m = bpy.data.materials.new("t"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = [lin(x) for x in t["col"]] + [1]; cu.materials.append(m)
         ob = bpy.data.objects.new("t", cu); ob.matrix_world = mat(c) @ Matrix.Translation(off) @ rot; sc.collection.objects.link(ob)
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = samples; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 2; sc.cycles.transparent_max_bounces = 8
-sc.render.resolution_x, sc.render.resolution_y = 960, 540
+sc.render.resolution_x, sc.render.resolution_y = [int(x) for x in os.environ.get("RES", "960x540").split("x")]
 sc.view_settings.view_transform = "AgX"
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]
 cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.sensor_fit = "VERTICAL"
@@ -101,9 +127,11 @@ for i in pick:
     v = data["views"][i]
     for o in list(sc.collection.objects):
         if o is not cam: bpy.data.objects.remove(o)
-    eye = Vector(v["eye"]); E = AX @ eye.to_4d(); T = AX @ Vector(v["target"]).to_4d()
+    eye = Vector(v["eye"]); E = AX @ eye.to_4d(); T = AX @ Vector(v.get("target", (0, 0, 0))).to_4d()
     build([p for p in parts if (Vector(p["cf"][:3]) - eye).length - max(p["size"]) / 2 < 75], "m"); texts(eye)
-    cam.location = E.to_3d(); cam.rotation_euler = (T.to_3d() - E.to_3d()).to_track_quat("-Z", "Y").to_euler(); cam.data.angle = math.radians(v.get("fov", 72)); cam.data.clip_end = 400; cam.data.clip_start = 0.05
+    if v.get("cam"): cam.matrix_world = mat(v["cam"])
+    else: cam.location = E.to_3d(); cam.rotation_euler = (T.to_3d() - E.to_3d()).to_track_quat("-Z", "Y").to_euler()
+    cam.data.angle = math.radians(v.get("fov", 72)); cam.data.clip_end = 400; cam.data.clip_start = 0.05
     am = v["ambient"]; bg.inputs[0].default_value = (0, 0, 0, 1); bg.inputs[1].default_value = 0
     # o ambiente do Roblox atravessa parede: aqui é uma luz sem sombra junto da câmera
     f = bpy.data.objects.new("amb", bpy.data.lights.new("amb", "SUN")); f.data.use_shadow = False

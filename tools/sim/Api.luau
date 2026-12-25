@@ -94,7 +94,12 @@ local function zero(descriptor)
 		end
 		return 0
 	elseif cat == "E" then
-		return roblox.Enum[typeName]:GetEnumItems()[1]
+		-- o padrão do motor é o item de menor valor; a ordem de GetEnumItems não é garantida
+		local best
+		for _, item in roblox.Enum[typeName]:GetEnumItems() do
+			if not best or item.Value < best.Value then best = item end
+		end
+		return best
 	elseif cat == "C" then
 		return nil
 	end
@@ -136,6 +141,10 @@ end
 
 -- Diferenças conhecidas entre a base de reflexão e o que Instance.new devolve no motor.
 local OVERRIDES = {
+	UIListLayout = { VerticalAlignment = roblox.Enum.VerticalAlignment.Top, HorizontalAlignment = roblox.Enum.HorizontalAlignment.Left, FillDirection = roblox.Enum.FillDirection.Vertical },
+	UIGridLayout = { VerticalAlignment = roblox.Enum.VerticalAlignment.Top, HorizontalAlignment = roblox.Enum.HorizontalAlignment.Left },
+	TextLabel = { TextXAlignment = roblox.Enum.TextXAlignment.Center, TextYAlignment = roblox.Enum.TextYAlignment.Center },
+	TextButton = { TextXAlignment = roblox.Enum.TextXAlignment.Center, TextYAlignment = roblox.Enum.TextYAlignment.Center },
 	Sound = { TimeLength = 1.5, IsLoaded = true },
 	Humanoid = { Health = 100, FloorMaterial = roblox.Enum.Material.Air },
 	Camera = { ViewportSize = roblox.Vector2.new(1280, 720) },

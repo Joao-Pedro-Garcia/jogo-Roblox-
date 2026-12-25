@@ -81,6 +81,7 @@ async function main() {
 		process.exit(options.help ? 0 : 2)
 	}
 	const tree = JSON.parse(readFileSync(input, 'utf8'))
+	;(function fix(n) { if (!Array.isArray(n.children)) n.children = []; n.children.forEach(fix) })(tree) // tabela vazia do Luau vira {}
 	const [width, height] = options.viewport
 	const browser = await loadPlaywright().chromium.launch()
 	try {

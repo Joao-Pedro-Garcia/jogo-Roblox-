@@ -321,6 +321,17 @@ function Loot:_vacancyOf(stack: ItemStack, category: string): number
 	return Balance.Vacancy.perValuable * math.clamp(scale, VALUE_SCALE[1], VALUE_SCALE[2])
 end
 
+-- quantos destes ainda estão no mundo (no lugar, largados ou reservados)
+function Loot:countOf(id: string): number
+	local total = 0
+	for _, entry in self._entries do
+		if entry.stack.id == id then
+			total += entry.stack.count or 1
+		end
+	end
+	return total
+end
+
 function Loot:_pick(player: Player, uid: string)
 	local exp = S.Session.exp
 	local entry = self._entries[uid]

@@ -581,13 +581,13 @@ function Sim:exportWorld(root, path, ctx)
 		for _, kid in K.kidsOf(inst) do
 			local is = kid.__info.is
 			if is.BasePart then
-				if kid.Transparency < 0.99 then
+				if kid.Transparency < 0.99 and kid.LocalTransparencyModifier < 0.99 then
 					local mesh = kid:FindFirstChildOfClass("SpecialMesh")
 					table.insert(parts, {
 						c = kid.ClassName, s = if is.WedgePart then "Wedge" elseif is.Part then kid.Shape.Name else "Block",
 						size = { round(kid.Size.X), round(kid.Size.Y), round(kid.Size.Z) }, cf = components(kid.CFrame), col = rgb(kid.Color),
 						mat = kid.Material.Name, tr = round(kid.Transparency), refl = round(kid.Reflectance), mesh = mesh and mesh.MeshType.Name or nil,
-						name = kid.Name, path = K.fullName(kid.__parent or kid), shadow = kid.CastShadow,
+						name = kid.Name, path = K.fullName(kid.__parent or kid), shadow = kid.CastShadow, ltm = if kid.LocalTransparencyModifier > 0 then round(kid.LocalTransparencyModifier) else nil,
 					})
 				end
 			elseif is.Light then

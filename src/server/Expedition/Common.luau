@@ -203,15 +203,7 @@ end
 
 -- Quantas unidades de uma peça ainda estão ao alcance da equipe (chão, vitrine ou bolso).
 function Common.countItem(exp: Api.Expedition, id: string): number
-	local total = 0
-	local folder = exp.world.root:FindFirstChild(ITEMS_FOLDER)
-	if folder then
-		for _, model in folder:GetChildren() do
-			if model:GetAttribute("ItemId") == id then
-				total += 1
-			end
-		end
-	end
+	local total: number = (S.Loot :: any):countOf(id)
 	for _, member in S.Crew:all() do
 		if member.status == "active" or member.status == "captured" then
 			for _, stack in S.Inventory:items(member.player) do
@@ -226,7 +218,7 @@ end
 
 -- Peça levada embora por quem saiu: a Curadoria manda outra para a recepção, para a tarefa nunca morrer.
 function Common.ensureItem(exp: Api.Expedition, id: string, needed: number, message: string): boolean
-	if not exp.world.root:FindFirstChild(ITEMS_FOLDER) or Common.countItem(exp, id) >= needed then
+	if not exp.world.root.Parent or Common.countItem(exp, id) >= needed then
 		return false
 	end
 	local spawns = Common.spotsIn(exp, exp.layout.entranceRoomId, "spawn")
