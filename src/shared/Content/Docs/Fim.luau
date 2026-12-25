@@ -2,7 +2,14 @@
 -- A Desocupação minuto a minuto, a Curadoria e os documentos das salas que não constam na planta.
 local D, K, S = "A Desocupação", "A Curadoria", "Não consta"
 return {
-	{ id = "des_ordem", title = "Ordem de abandono", chapter = D, order = 20, style = "memo", category = "lore", sectors = { "administracao", "escritorio", "contencao" },
+	{
+		id = "des_ordem",
+		title = "Ordem de abandono",
+		chapter = D,
+		order = 20,
+		style = "memo",
+		category = "lore",
+		sectors = { "administracao", "escritorio", "contencao" },
 		body = [[17 de agosto de 1983, 3h09
 A todos os setores
 
@@ -16,8 +23,16 @@ Na catraca, mostrem as mãos.
 
 São onze minutos. Não é uma estimativa: é quanto tempo leva.
 
-Ondina Teles]] },
-	{ id = "des_catraca", title = "Livro da catraca, última página", chapter = D, order = 29, style = "form", category = "lore", sectors = { "administracao", "manutencao", "escritorio" },
+Ondina Teles]],
+	},
+	{
+		id = "des_catraca",
+		title = "Livro da catraca, última página",
+		chapter = D,
+		order = 29,
+		style = "form",
+		category = "lore",
+		sectors = { "administracao", "manutencao", "escritorio" },
 		body = [[SAÍDA — 17/08/1983
 
 03h10  Dalva, com um rádio
@@ -33,8 +48,16 @@ Total de assinaturas nesta página: 44
 
 A última assinatura está em cima da minha. Não vi ninguém. A caneta estava quente.
 
-José, vigia]] },
-	{ id = "des_relogio", title = "Memorando não distribuído", chapter = D, order = 36, style = "memo", category = "lore", sectors = { "maquinas", "laboratorio", "manutencao" },
+José, vigia]],
+	},
+	{
+		id = "des_relogio",
+		title = "Memorando não distribuído",
+		chapter = D,
+		order = 36,
+		style = "memo",
+		category = "lore",
+		sectors = { "maquinas", "laboratorio", "manutencao" },
 		body = [[Ao pessoal da manutenção
 
 Todos os relógios do Instituto pararam às 3h17, com exceção do que está no meu pulso, que parou às 3h17 e continuou.
@@ -45,16 +68,32 @@ E no entanto alguém bateu o ponto de saída às 3h20, com um cartão sem nome, 
 
 Peço que nunca acertem esses relógios. Enquanto estiverem parados, a hora em que faltou alguém fica guardada num lugar só.
 
-L. Quirino]] },
-	{ id = "des_foto", title = "Fotografia: o ônibus da madrugada", chapter = D, order = 40, style = "photo", category = "photo", sectors = { "administracao", "observacao", "arquivo" },
+L. Quirino]],
+	},
+	{
+		id = "des_foto",
+		title = "Fotografia: o ônibus da madrugada",
+		chapter = D,
+		order = 40,
+		style = "photo",
+		category = "photo",
+		sectors = { "administracao", "observacao", "arquivo" },
 		body = [[Preto e branco, tremida. Um ônibus de linha parado na estrada de terra, faróis acesos, chuva.
 
 Pelas janelas contam-se quarenta e três rostos. Ninguém fala. Cada pessoa segura alguma coisa no colo: um telefone, uma gaveta, um vaso.
 
 Na última poltrona, junto ao corredor, um lugar vago. As duas pessoas ao lado se apertam contra a janela, como se o lugar estivesse cheio.
 
-O motorista cobrou quarenta e quatro passagens. Ninguém reclamou.]] },
-	{ id = "cur_contrato", title = "Minuta de contrato, cláusula 9", chapter = K, order = 21, style = "memo", category = "lore", sectors = { "administracao", "arquivo" },
+O motorista cobrou quarenta e quatro passagens. Ninguém reclamou.]],
+	},
+	{
+		id = "cur_contrato",
+		title = "Minuta de contrato, cláusula 9",
+		chapter = K,
+		order = 21,
+		style = "memo",
+		category = "lore",
+		sectors = { "administracao", "arquivo" },
 		body = [[ENTRE o Instituto Nonada, representado por sua diretora, E ________________, doravante denominada A CURADORIA,
 
 9. A Curadoria arcará com metade das despesas.
@@ -68,8 +107,17 @@ O motorista cobrou quarenta e quatro passagens. Ninguém reclamou.]] },
 Assinaturas:
 
 Ondina Teles
-[carimbo: uma mão aberta, sem linhas na palma]] .. "]" },
-	{ id = "cur_primeira", title = "Recibo nº 1", chapter = K, order = 30, style = "form", category = "lore", facility = "poco_zero", sectors = { "administracao", "contencao", "subsolo" },
+[carimbo: uma mão aberta, sem linhas na palma]] .. "]",
+	},
+	{
+		id = "cur_primeira",
+		title = "Recibo nº 1",
+		chapter = K,
+		order = 30,
+		style = "form",
+		category = "lore",
+		facility = "poco_zero",
+		sectors = { "administracao", "contencao", "subsolo" },
 		body = [[POÇO ZERO, 2 de setembro de 1961
 
 Recebemos do Sr. Lázaro Quirino:
@@ -86,8 +134,16 @@ Perguntado sobre o que segurava, respondeu: “o resto”.
 
 Dividida em três para transporte, a pedido da Curadoria.
 
-[carimbo de RECEBIDO, com a tinta escorrendo para cima]] .. "]" },
-	{ id = "cur_selecao", title = "Edital de contratação, 1997", chapter = K, order = 37, style = "memo", category = "lore", sectors = { "escritorio", "administracao" },
+[carimbo de RECEBIDO, com a tinta escorrendo para cima]] .. "]",
+	},
+	{
+		id = "cur_selecao",
+		title = "Edital de contratação, 1997",
+		chapter = K,
+		order = 37,
+		style = "memo",
+		category = "lore",
+		sectors = { "escritorio", "administracao" },
 		body = [[CONTRATAM-SE RECOLHEDORES
 
 Para recuperação de acervo em prédios desativados. Não é necessária experiência. É necessário voltar.
@@ -101,8 +157,16 @@ Tratar no Depósito 9. Não há placa de número 8 nem de número 10.
 
 O candidato não verá o contratante. Isso não é grosseria: o contratante também gostaria de se ver.
 
-A Curadoria]] },
-	{ id = "cur_voz", title = "Fita: teste de rádio do Depósito", chapter = K, order = 41, style = "tape", category = "recording", sectors = { "maquinas", "escritorio", "laboratorio" },
+A Curadoria]],
+	},
+	{
+		id = "cur_voz",
+		title = "Fita: teste de rádio do Depósito",
+		chapter = K,
+		order = 41,
+		style = "tape",
+		category = "recording",
+		sectors = { "maquinas", "escritorio", "laboratorio" },
 		body = [[VOZ: Um, dois, três. Depósito 9 chamando. Câmbio.
 
 [chiado]
@@ -119,8 +183,16 @@ VOZ: Eram quarenta e três quando saí. Eu fui o último a assinar. Ninguém seg
 
 VOZ: Não adianta. Cabe sempre mais.
 
-VOZ: Apagar esta fita. Câmbio. Câmbio. É assim que termina, não é? Câmbio.]] },
-	{ id = "nor_rascunho", title = "Rascunho das Normas, folha 2", chapter = K, order = 45, style = "handwritten", category = "lore", sectors = { "administracao", "contencao", "arquivo" },
+VOZ: Apagar esta fita. Câmbio. Câmbio. É assim que termina, não é? Câmbio.]],
+	},
+	{
+		id = "nor_rascunho",
+		title = "Rascunho das Normas, folha 2",
+		chapter = K,
+		order = 45,
+		style = "handwritten",
+		category = "lore",
+		sectors = { "administracao", "contencao", "arquivo" },
 		body = [[8. Toda mensagem termina com câmbio.
 9. Conte as pessoas. Conte de novo.
 10. Quando tudo estiver no lugar, saia de m
@@ -133,9 +205,16 @@ mãe se todo mundo sai segurando uma coisa então as coisas nunca voltam
 
 Ela tem nove anos e entendeu antes de mim. A Norma 1 não protege ninguém. Só paga a prestação.
 
-Mandaram raspar a décima dos cartazes. Alguém que assina com carimbo prefere que a gente continue levando.]] },
+Mandaram raspar a décima dos cartazes. Alguém que assina com carimbo prefere que a gente continue levando.]],
+	},
 	-- documentos exclusivos das salas secretas (Config/Secrets.doc)
-	{ id = "sec_quarto44", title = "Regulamento do Quarto 44", chapter = S, order = 50, style = "form", category = "lore",
+	{
+		id = "sec_quarto44",
+		title = "Regulamento do Quarto 44",
+		chapter = S,
+		order = 50,
+		style = "form",
+		category = "lore",
 		body = [[1. Há uma cama para cada pessoa que saiu.
 2. Há uma cama a mais.
 3. As camas são arrumadas todas as manhãs, às 3h20.
@@ -146,8 +225,15 @@ Mandaram raspar a décima dos cartazes. Alguém que assina com carimbo prefere q
 Plantão da noite: assinar abaixo.
 
 [quarenta e três assinaturas, todas diferentes]
-[uma quadragésima quarta, igual à sua]] .. "]" },
-	{ id = "sec_jantar", title = "Bilhete embaixo do sexto prato", chapter = S, order = 51, style = "handwritten", category = "lore",
+[uma quadragésima quarta, igual à sua]] .. "]",
+	},
+	{
+		id = "sec_jantar",
+		title = "Bilhete embaixo do sexto prato",
+		chapter = S,
+		order = 51,
+		style = "handwritten",
+		category = "lore",
 		body = [[Íris,
 
 Pus o seu prato. Ponho todo dia. O Instituto me deu esta sala e eu pedi que fizessem a nossa casa, com a cortina e tudo. A cadeira eu tirei, porque não aguentava vê-la vazia.
@@ -159,8 +245,15 @@ Descobri para que servia a primeira coisa que tiramos do Poço. Ela não estava 
 Escondi um pedaço aqui, na nossa cristaleira. Se alguém bom de coração o encontrar, que leve de volta. E que não peça nada em troca.
 
 O arroz está na panela.
-Mamãe]] },
-	{ id = "sec_deposito1983", title = "Ata da primeira equipe do Depósito 9", chapter = S, order = 52, style = "memo", category = "lore",
+Mamãe]],
+	},
+	{
+		id = "sec_deposito1983",
+		title = "Ata da primeira equipe do Depósito 9",
+		chapter = S,
+		order = 52,
+		style = "memo",
+		category = "lore",
 		body = [[17 de agosto de 1983, à noite
 
 Presentes: os nomes no quadro.
@@ -173,8 +266,15 @@ Trouxemos tudo que nos pediram. As prateleiras não enchem. Ontem o Ari contou a
 
 Se estiverem lendo isto, já sabem quem são os nomes no quadro. Fiquem com o pedaço que está na mesa do mapa: nós o recolhemos e não entregamos. Foi a única coisa certa que fizemos.
 
-Não voltem para o guichê sem as outras duas.]] },
-	{ id = "sec_maquete", title = "Caderno do modelista", chapter = S, order = 53, style = "handwritten", category = "lore",
+Não voltem para o guichê sem as outras duas.]],
+	},
+	{
+		id = "sec_maquete",
+		title = "Caderno do modelista",
+		chapter = S,
+		order = 53,
+		style = "handwritten",
+		category = "lore",
 		body = [[Encomenda: uma maquete exata do prédio, para a Diretoria.
 
 Dia 4. As paredes ficaram boas. Esculpi quarenta e três bonecos, um para cada pessoa do turno.
@@ -187,8 +287,15 @@ Dia 12. Ele nunca está onde estão os outros. Está sempre a caminho.
 
 Dia 13. Fiz um boneco de mim, nesta sala, debruçado na maquete. Ficou parecido. Atrás de mim, na porta, o que eu não esculpi.
 
-Se você está vendo isto, conte os bonecos.]] },
-	{ id = "sec_vao", title = "O que se lê na beirada", chapter = S, order = 54, style = "handwritten", category = "lore",
+Se você está vendo isto, conte os bonecos.]],
+	},
+	{
+		id = "sec_vao",
+		title = "O que se lê na beirada",
+		chapter = S,
+		order = 54,
+		style = "handwritten",
+		category = "lore",
 		body = [[Desci 212 metros amarrado numa corda e encontrei uma sala.
 
 Não tinha fundo, não tinha parede, e tinha educação: esperou que eu me acostumasse. No meio, apoiada em nada, uma coisa do tamanho de uma mão.
@@ -201,5 +308,6 @@ Trouxe para cima o que segurava o mundo pela mão. Deram-me um recibo.
 
 Se um dia juntarem os três pedaços, o lugar é este. É só pôr de volta. E depois ir embora sem levar nada, nem lembrança.
 
-Lázaro Quirino]] },
+Lázaro Quirino]],
+	},
 }

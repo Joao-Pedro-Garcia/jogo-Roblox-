@@ -27,20 +27,60 @@ local function compose(host: any, ctx: any, trove: any): any
 		Parent = desk.body,
 	})
 	local height = Components.tap(40) + 8
-	local list = Components.list({ gap = 7, Position = UDim2.fromOffset(0, height), Size = UDim2.new(1, 0, 1, -height), Parent = desk.body })
+	local list =
+		Components.list({ gap = 7, Position = UDim2.fromOffset(0, height), Size = UDim2.new(1, 0, 1, -height), Parent = desk.body })
 
-	local function row(index: number, name: string, desc: string, after: string, button: { text: string, on: boolean, run: () -> () }, level: { number }?)
+	local function row(
+		index: number,
+		name: string,
+		desc: string,
+		after: string,
+		button: { text: string, on: boolean, run: () -> () },
+		level: { number }?
+	)
 		local tall = if desk.compact then 74 else 82
-		local box = create("Frame", { BackgroundColor3 = Color.paperLight, BackgroundTransparency = 0.4, Size = UDim2.new(1, -Space.s, 0, tall), LayoutOrder = index, Parent = list }, {
+		local box = create("Frame", {
+			BackgroundColor3 = Color.paperLight,
+			BackgroundTransparency = 0.4,
+			Size = UDim2.new(1, -Space.s, 0, tall),
+			LayoutOrder = index,
+			Parent = list,
+		}, {
 			Components.stroke(Color.line, 1),
 		})
-		text({ style = "title", size = 21, text = name, auto = false, TextWrapped = false, Position = UDim2.fromOffset(12, 6), Size = UDim2.new(0.4, -12, 0, 26), Parent = box })
+		text({
+			style = "title",
+			size = 21,
+			text = name,
+			auto = false,
+			TextWrapped = false,
+			Position = UDim2.fromOffset(12, 6),
+			Size = UDim2.new(0.4, -12, 0, 26),
+			Parent = box,
+		})
 		if level then
 			local pips = Parts.pips(level[1], level[2], { Parent = box, Position = UDim2.fromOffset(12, 38) })
 			local _ = pips
 		end
-		text({ size = Text.body - 2, text = desc, auto = false, Position = UDim2.new(0.4, 0, 0, 5), Size = UDim2.new(0.34, 0, 0, tall - 34), Parent = box })
-		text({ style = "label", size = Text.small, color = Color.green, text = after, auto = false, TextWrapped = false, Position = UDim2.new(0.4, 0, 1, -26), Size = UDim2.new(0.34, 0, 0, 20), Parent = box })
+		text({
+			size = Text.body - 2,
+			text = desc,
+			auto = false,
+			Position = UDim2.new(0.4, 0, 0, 5),
+			Size = UDim2.new(0.34, 0, 0, tall - 34),
+			Parent = box,
+		})
+		text({
+			style = "label",
+			size = Text.small,
+			color = Color.green,
+			text = after,
+			auto = false,
+			TextWrapped = false,
+			Position = UDim2.new(0.4, 0, 1, -26),
+			Size = UDim2.new(0.34, 0, 0, 20),
+			Parent = box,
+		})
 		local buy = Components.button({
 			text = button.text,
 			style = "plate",
@@ -69,13 +109,22 @@ local function compose(host: any, ctx: any, trove: any): any
 					local full = level >= def.max
 					local price = if full then 0 else def.cost[level + 1]
 					local offer = Logic.offer(full, price, 0, profile)
-					row(index, def.name, def.desc, if full then `agora: {Logic.upgradeEffect(id, level)}` else `{Logic.upgradeEffect(id, level)}  →  {Logic.upgradeEffect(id, level + 1)}`, {
-						text = if full then "Completo" elseif offer.state == "buy" then Logic.vales(price) else `Faltam {offer.missing}`,
-						on = offer.state == "buy",
-						run = function()
-							desk:request("upgrade", id)
-						end,
-					}, { level, def.max })
+					row(
+						index,
+						def.name,
+						def.desc,
+						if full
+							then `agora: {Logic.upgradeEffect(id, level)}`
+							else `{Logic.upgradeEffect(id, level)}  →  {Logic.upgradeEffect(id, level + 1)}`,
+						{
+							text = if full then "Completo" elseif offer.state == "buy" then Logic.vales(price) else `Faltam {offer.missing}`,
+							on = offer.state == "buy",
+							run = function()
+								desk:request("upgrade", id)
+							end,
+						},
+						{ level, def.max }
+					)
 				end
 			end
 		else

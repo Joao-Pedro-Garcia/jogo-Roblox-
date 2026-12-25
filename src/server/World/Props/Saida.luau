@@ -11,7 +11,12 @@ local Props: { [string]: (b: B) -> () } = {}
 
 local function sign(b: B, size: { number }, at: { number }, text: string, glow: boolean?): Part
 	local plate = b:box(size, at, "SmoothPlastic", if glow then { 34, 74, 50 } else INK, QUIET)
-	local label = b:label(plate, "Front", text, { color = if glow then { 212, 240, 214 } else Kit.AMBER, lightInfluence = if glow then 0.1 else 0.25, brightness = if glow then 1.6 else 1.1, maxDistance = 110 })
+	local label = b:label(plate, "Front", text, {
+		color = if glow then { 212, 240, 214 } else Kit.AMBER,
+		lightInfluence = if glow then 0.1 else 0.25,
+		brightness = if glow then 1.6 else 1.1,
+		maxDistance = 110,
+	})
 	label.Name = "Estado"
 	return plate
 end
@@ -34,7 +39,14 @@ function Props.catraca_saida(b)
 	local small = b:box({ 5.6, 0.6, 0.05 }, { 0, 10.4, -0.38 }, "SmoothPlastic", IVORY, QUIET)
 	b:label(small, "Front", "MOSTRE AS MÃOS", {})
 	for index = 0, 2 do
-		local arm = b:cyl(0.16, 1.5, { -0.75, 2.7, 0 }, "Metal", b.palette.metal, { axis = "x", rot = { index * 120, 0, 0 }, name = "Braco", shadow = false })
+		local arm = b:cyl(
+			0.16,
+			1.5,
+			{ -0.75, 2.7, 0 },
+			"Metal",
+			b.palette.metal,
+			{ axis = "x", rot = { index * 120, 0, 0 }, name = "Braco", shadow = false }
+		)
 		arm:SetAttribute("Turn", Vector3.new(120, 0, 0))
 		arm:SetAttribute("Time", 0.45)
 	end
@@ -71,7 +83,13 @@ local function zone(b: B, w: number, d: number)
 		b:box({ 0.3, 0.03, d }, { side * (w / 2 - 0.15), 0.03, 0 }, "SmoothPlastic", HAZARD, QUIET)
 	end
 	for index = 0, 5 do
-		b:box({ 0.5, 0.025, 1.1 }, { -w / 2 + 1.3 + index * (w - 2.6) / 5, 0.03, 0 }, "SmoothPlastic", HAZARD, { rot = { 0, 35, 0 }, transparency = 0.35, shadow = false })
+		b:box(
+			{ 0.5, 0.025, 1.1 },
+			{ -w / 2 + 1.3 + index * (w - 2.6) / 5, 0.03, 0 },
+			"SmoothPlastic",
+			HAZARD,
+			{ rot = { 0, 35, 0 }, transparency = 0.35, shadow = false }
+		)
 	end
 end
 function Props.zona_embarque(b)
@@ -112,19 +130,37 @@ function Props.elev_frente(b)
 	b:collider()
 	b:box({ 3.9, 11, 0.4 }, { 0, 5.5, 0 }, "Metal", b:wear({ 118, 104, 72 }))
 	for index = 0, 3 do
-		b:box({ 3.4, 0.5, 0.1 }, { 0, 0.6 + index * 0.9, -0.24 }, "SmoothPlastic", if index % 2 == 0 then HAZARD else INK, { rot = { 0, 0, 0 }, shadow = false })
+		b:box(
+			{ 3.4, 0.5, 0.1 },
+			{ 0, 0.6 + index * 0.9, -0.24 },
+			"SmoothPlastic",
+			if index % 2 == 0 then HAZARD else INK,
+			{ rot = { 0, 0, 0 }, shadow = false }
+		)
 	end
 end
 function Props.elev_porta(b)
 	-- pantográfica em duas folhas que se recolhem para os lados
 	for _, side in { -1, 1 } do
-		local leaf = b:box({ 3.4, 9.6, 0.12 }, { side * 1.75, 4.9, 0 }, "Metal", GATE, { transparency = 0.75, collide = true, name = "Folha", shadow = false })
+		local leaf = b:box(
+			{ 3.4, 9.6, 0.12 },
+			{ side * 1.75, 4.9, 0 },
+			"Metal",
+			GATE,
+			{ transparency = 0.75, collide = true, name = "Folha", shadow = false }
+		)
 		moving(leaf, Vector3.new(side * 3, 0, 0), 1.4, true)
 		for index = 0, 3 do
 			local bar = b:box({ 0.14, 9.6, 0.2 }, { side * (0.25 + index * 1), 4.9, 0 }, "Metal", b:wear(GATE), { name = "Folha" })
 			moving(bar, Vector3.new(side * (3 - index * 0.85), 0, 0), 1.4)
 			if index < 3 then
-				local cross = b:box({ 0.09, 3.3, 0.1 }, { side * (0.75 + index * 1), 3 + index * 1.6, 0 }, "Metal", GATE, { rot = { 0, 0, 18 }, name = "Folha", shadow = false })
+				local cross = b:box(
+					{ 0.09, 3.3, 0.1 },
+					{ side * (0.75 + index * 1), 3 + index * 1.6, 0 },
+					"Metal",
+					GATE,
+					{ rot = { 0, 0, 18 }, name = "Folha", shadow = false }
+				)
 				moving(cross, Vector3.new(side * (2.6 - index * 0.85), 0, 0), 1.4)
 			end
 		end
@@ -137,13 +173,26 @@ function Props.elev_painel(b)
 	b:box({ 1.7, 2.6, 0.24 }, { 0, 1.3, 0.05 }, "Metal", b.palette.metal)
 	sign(b, { 1.4, 0.6, 0.05 }, { 0, 2.15, -0.09 }, "NO FUNDO")
 	for index = 0, 1 do
-		b:cyl(0.5, 0.14, { 0, 1.35 - index * 0.7, -0.12 }, "SmoothPlastic", if index == 0 then { 64, 128, 84 } else RED, { axis = "z", query = true, shadow = false })
+		b:cyl(
+			0.5,
+			0.14,
+			{ 0, 1.35 - index * 0.7, -0.12 },
+			"SmoothPlastic",
+			if index == 0 then { 64, 128, 84 } else RED,
+			{ axis = "z", query = true, shadow = false }
+		)
 	end
 end
 local function crankWheel(b: B, y: number, z: number, radius: number)
 	b:cyl(0.26, 0.8, { 0, y, z + 0.3 }, "Metal", b.palette.metal, { axis = "z", shadow = false })
 	for index = 0, 2 do
-		local arm = b:box({ radius * 2, 0.16, 0.12 }, { 0, y, z }, "Metal", b.palette.metalDark, { rot = { 0, 0, index * 60 }, name = "Manivela", query = true, shadow = false })
+		local arm = b:box(
+			{ radius * 2, 0.16, 0.12 },
+			{ 0, y, z },
+			"Metal",
+			b.palette.metalDark,
+			{ rot = { 0, 0, index * 60 }, name = "Manivela", query = true, shadow = false }
+		)
 		arm:SetAttribute("Turn", Vector3.new(0, 0, 1080))
 		arm:SetAttribute("Time", 6)
 	end
@@ -201,7 +250,13 @@ function Props.portao_doca(b)
 	b:box({ 12, 1.4, 0.7 }, { 0, 11.9, 0 }, "Metal", b:wear(GATE))
 	sign(b, { 5, 0.9, 0.05 }, { 0, 11.9, -0.39 }, "DOCA")
 	for index = 0, 6 do
-		local slat = b:box({ 11.4, 1.5, 0.18 }, { 0, 0.85 + index * 1.55, 0.1 }, "CorrodedMetal", b:wear({ 118, 122, 112 }, 0.2), { collide = true, name = "Folha", shadow = index % 3 == 0 })
+		local slat = b:box(
+			{ 11.4, 1.5, 0.18 },
+			{ 0, 0.85 + index * 1.55, 0.1 },
+			"CorrodedMetal",
+			b:wear({ 118, 122, 112 }, 0.2),
+			{ collide = true, name = "Folha", shadow = index % 3 == 0 }
+		)
 		moving(slat, Vector3.new(0, 10.6 - index * 1.45, 0), 7, true)
 	end
 	b.model:SetAttribute("Active", false)
@@ -237,7 +292,13 @@ function Props.boca_tunel(b)
 	end
 	for index = 0, 4 do
 		local r = math.rad(18 + index * 36)
-		b:box({ 2.3, 1, 1.2 }, { math.cos(r) * 3.1, 8 + math.sin(r) * 1.4, 0 }, "Concrete", b:wear({ 118, 112, 100 }), { rot = { 0, 0, math.deg(r) - 90 } })
+		b:box(
+			{ 2.3, 1, 1.2 },
+			{ math.cos(r) * 3.1, 8 + math.sin(r) * 1.4, 0 },
+			"Concrete",
+			b:wear({ 118, 112, 100 }),
+			{ rot = { 0, 0, math.deg(r) - 90 } }
+		)
 	end
 	local plate = b:box({ 2.4, 0.7, 0.06 }, { 0, 8.7, -0.66 }, "SmoothPlastic", IVORY, QUIET)
 	b:label(plate, "Front", "212 m", {})
@@ -257,12 +318,24 @@ function Props.agulha_saida(b)
 	track(b, 5)
 	local dir = (b.prop.data and b.prop.data.dir) or 1
 	for _, z in { -0.9, 0.9 } do
-		local blade = b:box({ 4.4, 0.22, 0.16 }, { 0, 0.35, z }, "Metal", b.palette.metal, { rot = { 0, dir * 9, 0 }, name = "Agulha", shadow = false })
+		local blade = b:box(
+			{ 4.4, 0.22, 0.16 },
+			{ 0, 0.35, z },
+			"Metal",
+			b.palette.metal,
+			{ rot = { 0, dir * 9, 0 }, name = "Agulha", shadow = false }
+		)
 		blade:SetAttribute("Turn", Vector3.new(0, dir * -9, 0))
 		blade:SetAttribute("Time", 0.8)
 	end
 	b:box({ 0.9, 0.5, 0.9 }, { 0, 0.25, 2.7 }, "Metal", b.palette.metalDark)
-	local lever = b:box({ 0.18, 3, 0.18 }, { 0, 1.9, 2.7 }, "Metal", b.palette.metal, { rot = { 0, 0, dir * 26 }, name = "Alavanca", query = true })
+	local lever = b:box(
+		{ 0.18, 3, 0.18 },
+		{ 0, 1.9, 2.7 },
+		"Metal",
+		b.palette.metal,
+		{ rot = { 0, 0, dir * 26 }, name = "Alavanca", query = true }
+	)
 	lever:SetAttribute("Pivot", Vector3.new(0, -1.5, 0))
 	lever:SetAttribute("Turn", Vector3.new(0, 0, dir * -52))
 	lever:SetAttribute("Time", 0.8)
@@ -289,14 +362,24 @@ function Props.vagonete_saida(b)
 	end
 	local dir = (b.prop.data and b.prop.data.dir) or 1
 	local lamp = b:cyl(0.7, 0.3, { dir * 3.3, 3.3, 0 }, "Glass", { 255, 226, 160 }, { axis = "x", neon = true, shadow = false })
-	b:light(lamp, "SpotLight", { face = if dir > 0 then "Right" else "Left", brightness = 1.4, range = 34, angle = 50, color = { 255, 222, 160 } })
+	b:light(
+		lamp,
+		"SpotLight",
+		{ face = if dir > 0 then "Right" else "Left", brightness = 1.4, range = 34, angle = 50, color = { 255, 222, 160 } }
+	)
 	b:cyl(0.14, 1, { dir * 3.1, 3, 0 }, "Metal", b.palette.metalDark, QUIET)
 	sign(b, { 2.4, 0.5, 0.05 }, { 0, 2.2, -1.82 }, "LINHA MORTA")
 end
 function Props.freio_saida(b)
 	b:collider({ 1.2, 2, 1.2 })
 	b:box({ 1.2, 0.6, 1.2 }, { 0, 0.3, 0 }, "Metal", b.palette.metalDark)
-	local lever = b:box({ 0.2, 3.2, 0.2 }, { 0, 2.1, 0 }, "Metal", b:wear({ 184, 144, 42 }), { rot = { -20, 0, 0 }, name = "Alavanca", query = true })
+	local lever = b:box(
+		{ 0.2, 3.2, 0.2 },
+		{ 0, 2.1, 0 },
+		"Metal",
+		b:wear({ 184, 144, 42 }),
+		{ rot = { -20, 0, 0 }, name = "Alavanca", query = true }
+	)
 	lever:SetAttribute("Pivot", Vector3.new(0, -1.6, 0))
 	lever:SetAttribute("Turn", Vector3.new(44, 0, 0))
 	b:ball({ 0.42, 0.42, 0.42 }, { 0, 3.65, -0.56 }, "SmoothPlastic", RED, QUIET)

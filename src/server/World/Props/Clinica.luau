@@ -66,10 +66,16 @@ function Props.jardineira(b)
 		local height = 1 + 1.7 * math.abs(math.sin(index * 2.1))
 		local dead = b:chance(0.5)
 		local lean = if dead then 34 else 10
-		b:wedge({ 0.07, height, 0.3 }, { -3 + index * 0.4, 1.5 + height / 2 * (if dead then 0.86 else 0.98), 0.75 * math.sin(index * 4.3) }, "Grass", if dead then { 122, 104, 62 } else b:wear({ 62, 92, 56 }, 0.25), {
-			rot = { lean * math.sin(index * 3), index * 67, lean * math.cos(index * 1.7) },
-			shadow = index % 3 == 0,
-		})
+		b:wedge(
+			{ 0.07, height, 0.3 },
+			{ -3 + index * 0.4, 1.5 + height / 2 * (if dead then 0.86 else 0.98), 0.75 * math.sin(index * 4.3) },
+			"Grass",
+			if dead then { 122, 104, 62 } else b:wear({ 62, 92, 56 }, 0.25),
+			{
+				rot = { lean * math.sin(index * 3), index * 67, lean * math.cos(index * 1.7) },
+				shadow = index % 3 == 0,
+			}
+		)
 	end
 end
 function Props.pilar_curvo(b)
@@ -102,12 +108,22 @@ function Props.tapete_norma(b)
 	local rug = b:box({ 7, 0.06, 4.2 }, { 0, 0.04, 0 }, "Fabric", { 84, 46, 40 }, QUIET)
 	b:box({ 6.5, 0.07, 3.7 }, { 0, 0.045, 0 }, "Fabric", { 64, 78, 66 }, QUIET)
 	local field = b:box({ 5.8, 0.02, 2.4 }, { 0, 0.09, 0 }, "Fabric", { 64, 78, 66 }, QUIET)
-	b:label(field, "Top", b.prop.text or "NÃO SAIA COM AS MÃOS VAZIAS", { color = { 206, 190, 148 }, rotation = 180, transparency = 0.15 })
+	b:label(
+		field,
+		"Top",
+		b.prop.text or "NÃO SAIA COM AS MÃOS VAZIAS",
+		{ color = { 206, 190, 148 }, rotation = 180, transparency = 0.15 }
+	)
 	local _ = rug
 end
 function Props.letreiro_instituto(b)
 	local back = b:box({ 14, 2.8, 0.12 }, { 0, 1.4, 0.1 }, "Wood", b.palette.woodDark)
-	b:label(back, "Front", b.prop.text or "INSTITUTO NONADA\nDE FÍSICA DO VAZIO", { color = { 206, 176, 112 }, pixels = 40, maxDistance = 120 })
+	b:label(
+		back,
+		"Front",
+		b.prop.text or "INSTITUTO NONADA\nDE FÍSICA DO VAZIO",
+		{ color = { 206, 176, 112 }, pixels = 40, maxDistance = 120 }
+	)
 	b:box({ 13.4, 0.07, 0.1 }, { 0, 0.2, -0.02 }, "Metal", b.palette.brass, QUIET)
 	b:box({ 13.4, 0.07, 0.1 }, { 0, 2.6, -0.02 }, "Metal", b.palette.brass, QUIET)
 end
@@ -118,7 +134,13 @@ function Props.quadro_chaves(b)
 		local x, y = -1.25 + (index % 4) * 0.83, 2.05 - math.floor(index / 4) * 0.72
 		b:box({ 0.06, 0.06, 0.16 }, { x, y, -0.1 }, "Metal", b.palette.brass, QUIET)
 		if b:chance(0.4) then
-			b:box({ 0.12, 0.42, 0.05 }, { x, y - 0.24, -0.15 }, "Metal", b:wear(b.palette.brass, 0.3), { rot = { 0, 0, 6 }, shadow = false })
+			b:box(
+				{ 0.12, 0.42, 0.05 },
+				{ x, y - 0.24, -0.15 },
+				"Metal",
+				b:wear(b.palette.brass, 0.3),
+				{ rot = { 0, 0, 6 }, shadow = false }
+			)
 		end
 	end
 end
@@ -134,12 +156,17 @@ function Props.livro_saida(b)
 	b:box({ 1.5, 0.08, 1.1 }, { 0, 0.04, 0 }, "Leather", b.palette.leather, QUIET)
 	for _, side in { -1, 1 } do
 		local page = b:box({ 0.7, 0.1, 1 }, { side * 0.36, 0.13, 0 }, "SmoothPlastic", IVORY, { rot = { 0, 0, side * -4 }, shadow = false })
-		b:label(page, "Top", if side < 0 then "SAÍDA\nDalva · 3h10\nOsvaldo · 3h11\nNelson · 3h11" else "________\n________\n________\n________", {
-			font = "Kalam",
-			rotation = 180,
-			maxDistance = 12,
-			color = { 38, 54, 104 },
-		})
+		b:label(
+			page,
+			"Top",
+			if side < 0 then "SAÍDA\nDalva · 3h10\nOsvaldo · 3h11\nNelson · 3h11" else "________\n________\n________\n________",
+			{
+				font = "Kalam",
+				rotation = 180,
+				maxDistance = 12,
+				color = { 38, 54, 104 },
+			}
+		)
 	end
 	b:cyl(0.05, 0.8, { 0.6, 0.23, 0.1 }, "SmoothPlastic", INK, { axis = "x", rot = { 0, 40, 0 }, shadow = false })
 end
@@ -200,7 +227,14 @@ function Props.armario_remedios(b)
 	for _, y in { 0.16, 2.15, 4.25, 5.25 } do
 		for index = 0, 4 do
 			if b:chance(0.62) then
-				Kit.bottle(b, -1.3 + index * 0.65, y, 0.1, b.rng:range(0.42, 0.66), b.rng:pick({ { 110, 66, 30 }, { 170, 186, 176 }, { 60, 84, 62 } }))
+				Kit.bottle(
+					b,
+					-1.3 + index * 0.65,
+					y,
+					0.1,
+					b.rng:range(0.42, 0.66),
+					b.rng:pick({ { 110, 66, 30 }, { 170, 186, 176 }, { 60, 84, 62 } })
+				)
 			end
 		end
 	end
@@ -266,10 +300,17 @@ function Props.foco_cirurgico(b)
 	for index = 0, 5 do
 		local angle = index * math.pi / 3
 		local lit = index == 2
-		local lens = b:cyl(0.9, 0.16, { math.cos(angle) * 1.2, 1.42, math.sin(angle) * 1.2 }, "Glass", if lit then { 255, 240, 206 } else { 70, 74, 70 }, {
-			neon = lit,
-			shadow = false,
-		})
+		local lens = b:cyl(
+			0.9,
+			0.16,
+			{ math.cos(angle) * 1.2, 1.42, math.sin(angle) * 1.2 },
+			"Glass",
+			if lit then { 255, 240, 206 } else { 70, 74, 70 },
+			{
+				neon = lit,
+				shadow = false,
+			}
+		)
 		if lit then
 			b:light(lens, "SpotLight", { brightness = 1.6, range = 16, angle = 60, face = "Left", color = { 236, 240, 222 } })
 		end
@@ -296,7 +337,13 @@ function Props.mesa_instrumental(b)
 	Kit.legs(b, 2.7, 1.6, 2.95, 0.12, "Metal", b.palette.metal)
 	b:box({ 2.4, 0.04, 1.3 }, { 0, 3.02, 0 }, "Fabric", { 96, 122, 112 }, QUIET)
 	for index = 0, 4 do
-		b:box({ 0.08, 0.05, 0.9 - index * 0.08 }, { -0.9 + index * 0.42, 3.07, 0 }, "Metal", { 188, 192, 190 }, { rot = { 0, index * 3 - 6, 0 }, shadow = false })
+		b:box(
+			{ 0.08, 0.05, 0.9 - index * 0.08 },
+			{ -0.9 + index * 0.42, 3.07, 0 },
+			"Metal",
+			{ 188, 192, 190 },
+			{ rot = { 0, index * 3 - 6, 0 }, shadow = false }
+		)
 	end
 end
 function Props.balanca_clinica(b)
@@ -312,7 +359,13 @@ function Props.negatoscopio(b)
 	b:box({ 3.4, 2.2, 0.3 }, { 0, 1.1, 0.04 }, "Metal", b.palette.enamel)
 	for _, x in { -0.8, 0.8 } do
 		local lit = x > 0 or b:chance(0.5)
-		local pane = b:box({ 1.5, 1.8, 0.05 }, { x, 1.1, -0.13 }, "SmoothPlastic", if lit then { 206, 224, 216 } else { 98, 104, 100 }, { neon = lit, shadow = false })
+		local pane = b:box(
+			{ 1.5, 1.8, 0.05 },
+			{ x, 1.1, -0.13 },
+			"SmoothPlastic",
+			if lit then { 206, 224, 216 } else { 98, 104, 100 },
+			{ neon = lit, shadow = false }
+		)
 		if x > 0 then
 			b:light(pane, "SurfaceLight", { face = "Front", brightness = 0.7, range = 9, angle = 100, color = { 206, 228, 220 } })
 		end
@@ -321,7 +374,13 @@ function Props.negatoscopio(b)
 	b:box({ 1.2, 1.5, 0.03 }, { 0.8, 1.1, -0.17 }, "SmoothPlastic", { 24, 32, 34 }, { transparency = 0.18, shadow = false })
 	b:ball({ 0.55, 0.5, 0.03 }, { 0.8, 0.85, -0.19 }, "SmoothPlastic", { 170, 190, 188 }, QUIET)
 	for index = 0, 4 do
-		b:box({ 0.08, 0.55, 0.02 }, { 0.56 + index * 0.12, 1.32 - math.abs(index - 2) * 0.05, -0.19 }, "SmoothPlastic", { 170, 190, 188 }, { rot = { 0, 0, 16 - index * 8 }, shadow = false })
+		b:box(
+			{ 0.08, 0.55, 0.02 },
+			{ 0.56 + index * 0.12, 1.32 - math.abs(index - 2) * 0.05, -0.19 },
+			"SmoothPlastic",
+			{ 170, 190, 188 },
+			{ rot = { 0, 0, 16 - index * 8 }, shadow = false }
+		)
 	end
 end
 function Props.quadro_anatomia(b)
@@ -359,7 +418,15 @@ function Props.prateleira_frascos(b)
 	for row, y in heights do
 		for index = 0, 5 do
 			if row ~= 4 and b:chance(density) then
-				Kit.bottle(b, -1.75 + index * 0.7, y, 0.15, b.rng:range(0.42, 0.72), b.rng:pick({ { 116, 70, 32 }, { 172, 188, 178 }, { 58, 84, 64 }, { 60, 70, 96 } }), b:chance(0.6))
+				Kit.bottle(
+					b,
+					-1.75 + index * 0.7,
+					y,
+					0.15,
+					b.rng:range(0.42, 0.72),
+					b.rng:pick({ { 116, 70, 32 }, { 172, 188, 178 }, { 58, 84, 64 }, { 60, 70, 96 } }),
+					b:chance(0.6)
+				)
 			end
 		end
 	end
@@ -393,20 +460,38 @@ function Props.cadeira_rodas(b)
 end
 function Props.frascos(b)
 	for index = 0, 3 do
-		Kit.bottle(b, -0.38 + index * 0.26, 0, 0.14 * math.sin(index * 4), 0.34 + 0.12 * (index % 3), b.rng:pick({ { 116, 70, 32 }, { 172, 188, 178 }, { 58, 84, 64 } }))
+		Kit.bottle(
+			b,
+			-0.38 + index * 0.26,
+			0,
+			0.14 * math.sin(index * 4),
+			0.34 + 0.12 * (index % 3),
+			b.rng:pick({ { 116, 70, 32 }, { 172, 188, 178 }, { 58, 84, 64 } })
+		)
 	end
 	b:cyl(0.16, 0.36, { 0.2, 0.09, -0.24 }, "Glass", { 116, 70, 32 }, { axis = "x", transparency = 0.25, shadow = false })
 end
 function Props.prontuario(b)
 	b:box({ 0.9, 0.05, 1.2 }, { 0, 0.03, 0 }, "Wood", b.palette.wood, QUIET)
 	local sheet = b:box({ 0.8, 0.03, 1.05 }, { 0, 0.07, -0.04 }, "SmoothPlastic", IVORY, QUIET)
-	b:label(sheet, "Top", b.prop.text or "PACIENTE ________\nACOMPANHANTE: SIM\nVISTO POR: ________", { font = "SpecialElite", rotation = 180, maxDistance = 14 })
+	b:label(
+		sheet,
+		"Top",
+		b.prop.text or "PACIENTE ________\nACOMPANHANTE: SIM\nVISTO POR: ________",
+		{ font = "SpecialElite", rotation = 180, maxDistance = 14 }
+	)
 	b:box({ 0.4, 0.07, 0.12 }, { 0, 0.1, 0.52 }, "Metal", b.palette.metal, QUIET)
 end
 function Props.etiqueta_patrimonio(b)
 	local name = b.prop.data and b.prop.data.name
 	b:box({ 0.8, 0.05, 0.3 }, { 0, 0.03, 0 }, "Metal", b.palette.metal, QUIET)
-	local tag = b:box({ 0.78, 0.3, 0.04 }, { 0, 0.18, 0.05 }, "Metal", b.palette.brass, { rot = { 14, 0, 0 }, query = true, shadow = false })
+	local tag = b:box(
+		{ 0.78, 0.3, 0.04 },
+		{ 0, 0.18, 0.05 },
+		"Metal",
+		b.palette.brass,
+		{ rot = { 14, 0, 0 }, query = true, shadow = false }
+	)
 	b:label(tag, "Front", b.prop.text or `NONADA\n{name or "PATRIMÔNIO"}`, { maxDistance = 14, pixels = 120 })
 end
 return Props

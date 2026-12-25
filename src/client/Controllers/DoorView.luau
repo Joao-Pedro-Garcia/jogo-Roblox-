@@ -13,7 +13,8 @@ local OPEN_TIME, CLOSE_TIME, SLAM_TIME, SLIDE_TIME = 0.75, 0.6, 0.16, 1.1
 local SPIN_RANGE = 90
 
 type Leaf = { part: BasePart, rest: CFrame, hinge: Vector3?, slide: Vector3?, sign: number }
-type Door = { model: Model, leaves: { Leaf }, now: number, from: number, goal: number, at: number, time: number, dir: number, shut: boolean }
+type Door =
+	{ model: Model, leaves: { Leaf }, now: number, from: number, goal: number, at: number, time: number, dir: number, shut: boolean }
 type Piece = {
 	part: BasePart,
 	rest: CFrame,
@@ -51,14 +52,18 @@ local function placeDoor(door: Door)
 			leaf.part.CFrame = leaf.rest * CFrame.new(leaf.slide * door.now)
 		elseif leaf.hinge then
 			local pivot = CFrame.new(leaf.hinge)
-			leaf.part.CFrame = leaf.rest * pivot * CFrame.Angles(0, math.rad(OPEN_ANGLE) * door.now * door.dir * leaf.sign, 0) * pivot:Inverse()
+			leaf.part.CFrame = leaf.rest
+				* pivot
+				* CFrame.Angles(0, math.rad(OPEN_ANGLE) * door.now * door.dir * leaf.sign, 0)
+				* pivot:Inverse()
 		end
 	end
 end
 
 local function setGoal(door: Door, instant: boolean?)
 	local wedge = door.model:GetAttribute("Wedge")
-	local open = door.model:GetAttribute("Open") == true or (type(wedge) == "number" and wedge > 0 and door.model:GetAttribute("Open") ~= false)
+	local open = door.model:GetAttribute("Open") == true
+		or (type(wedge) == "number" and wedge > 0 and door.model:GetAttribute("Open") ~= false)
 	local dir = door.model:GetAttribute("Dir")
 	if open and door.now < 0.05 then
 		door.dir = if dir == -1 then -1 else 1

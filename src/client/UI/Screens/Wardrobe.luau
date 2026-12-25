@@ -32,16 +32,32 @@ local function compose(host: any, ctx: any, trove: any): any
 		local order = 0
 		local function heading(value: string)
 			order += 1
-			text({ style = "title", size = Text.small, color = Color.green, text = value, LayoutOrder = order, Size = UDim2.new(1, -Space.s, 0, 0), Parent = list })
+			text({
+				style = "title",
+				size = Text.small,
+				color = Color.green,
+				text = value,
+				LayoutOrder = order,
+				Size = UDim2.new(1, -Space.s, 0, 0),
+				Parent = list,
+			})
 		end
 		local function grid(count: number): any
 			order += 1
 			local per = if desk.compact then 2 else 3
 			local rows = math.ceil(count / per)
 			local tall = Components.tap(58)
-			return create("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -Space.s, 0, rows * (tall + 6)), LayoutOrder = order, Parent = list }, {
-				create("UIGridLayout", { CellSize = UDim2.new(1 / per, -6, 0, tall), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
-			})
+			return create(
+				"Frame",
+				{ BackgroundTransparency = 1, Size = UDim2.new(1, -Space.s, 0, rows * (tall + 6)), LayoutOrder = order, Parent = list },
+				{
+					create("UIGridLayout", {
+						CellSize = UDim2.new(1 / per, -6, 0, tall),
+						CellPadding = UDim2.fromOffset(6, 6),
+						SortOrder = Enum.SortOrder.LayoutOrder,
+					}),
+				}
+			)
 		end
 		for _, group in GROUPS do
 			heading(group.name)
@@ -80,7 +96,16 @@ local function compose(host: any, ctx: any, trove: any): any
 					Position = UDim2.fromScale(0, 0.5),
 					Parent = inside,
 				})
-				text({ size = 17, auto = false, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, text = cosmetic.name, Position = UDim2.fromOffset(44, 0), Size = UDim2.new(1, -46, 0.55, 0), Parent = inside })
+				text({
+					size = 17,
+					auto = false,
+					TextWrapped = false,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					text = cosmetic.name,
+					Position = UDim2.fromOffset(44, 0),
+					Size = UDim2.new(1, -46, 0.55, 0),
+					Parent = inside,
+				})
 				text({
 					style = "label",
 					size = Text.small,
@@ -118,7 +143,16 @@ local function compose(host: any, ctx: any, trove: any): any
 			Components.setSelected(card, wearing)
 			Components.setEnabled(card, owned)
 			text({ size = 17, auto = false, text = title.name, Size = UDim2.fromScale(1, 0.55), Parent = inside })
-			text({ style = "label", size = Text.small, auto = false, color = Color.inkSoft, text = if wearing then "em uso" elseif owned then "usar" else `{have} de {goal}`, Position = UDim2.fromScale(0, 0.55), Size = UDim2.fromScale(1, 0.45), Parent = inside })
+			text({
+				style = "label",
+				size = Text.small,
+				auto = false,
+				color = Color.inkSoft,
+				text = if wearing then "em uso" elseif owned then "usar" else `{have} de {goal}`,
+				Position = UDim2.fromScale(0, 0.55),
+				Size = UDim2.fromScale(1, 0.45),
+				Parent = inside,
+			})
 		end
 	end
 	Parts.onProfile(trove, refresh)

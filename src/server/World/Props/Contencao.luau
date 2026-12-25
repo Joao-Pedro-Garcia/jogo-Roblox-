@@ -59,7 +59,13 @@ function Props.cela_fechada(b)
 			local x, y = -3 + index * 0.95, 3 + 2.4 * math.abs(math.sin(index * 1.9))
 			b:ball({ 0.45, 0.5, 0.03 }, { x, y, -3.47 }, "SmoothPlastic", { 206, 204, 192 }, { transparency = 0.45, shadow = false })
 			for finger = 0, 3 do
-				b:box({ 0.08, 0.4, 0.02 }, { x - 0.17 + finger * 0.11, y + 0.4, -3.47 }, "SmoothPlastic", { 206, 204, 192 }, { rot = { 0, 0, 9 - finger * 6 }, transparency = 0.45, shadow = false })
+				b:box(
+					{ 0.08, 0.4, 0.02 },
+					{ x - 0.17 + finger * 0.11, y + 0.4, -3.47 },
+					"SmoothPlastic",
+					{ 206, 204, 192 },
+					{ rot = { 0, 0, 9 - finger * 6 }, transparency = 0.45, shadow = false }
+				)
 			end
 		end
 	end
@@ -85,7 +91,13 @@ function Props.riscos_parede(b)
 	for group = 0, 7 do
 		local x, y = -1.7 + (group % 4) * 1.05, 2.3 - math.floor(group / 4) * 1.35
 		for line = 0, 3 do
-			b:box({ 0.045, 0.85, 0.03 }, { x + line * 0.17, y, 0 }, "Slate", IVORY, { rot = { 0, 0, 4 * math.sin(group + line) }, shadow = false })
+			b:box(
+				{ 0.045, 0.85, 0.03 },
+				{ x + line * 0.17, y, 0 },
+				"Slate",
+				IVORY,
+				{ rot = { 0, 0, 4 * math.sin(group + line) }, shadow = false }
+			)
 		end
 		b:box({ 0.045, 1, 0.03 }, { x + 0.26, y, -0.01 }, "Slate", IVORY, { rot = { 0, 0, 62 }, shadow = false })
 	end
@@ -93,7 +105,13 @@ function Props.riscos_parede(b)
 end
 function Props.marcacao_chao(b)
 	for index = 0, 9 do
-		b:box({ 0.55, 0.03, 0.4 }, { -3.6 + index * 0.8, 0.03, -0.85 }, "SmoothPlastic", if index % 2 == 0 then HAZARD else INK, { rot = { 0, 30, 0 }, shadow = false })
+		b:box(
+			{ 0.55, 0.03, 0.4 },
+			{ -3.6 + index * 0.8, 0.03, -0.85 },
+			"SmoothPlastic",
+			if index % 2 == 0 then HAZARD else INK,
+			{ rot = { 0, 30, 0 }, shadow = false }
+		)
 	end
 	local text = b:box({ 3, 0.02, 1.2 }, { 0, 0.03, 0.2 }, "Concrete", { 90, 90, 86 }, { transparency = 1, shadow = false })
 	b:label(text, "Top", b.prop.text or "C", { color = HAZARD, rotation = 180, transparency = 0.25 })
@@ -118,7 +136,13 @@ function Props.vitrine_contencao(b)
 	end
 	b:box({ 6.2, 6, 0.1 }, { 0, 6.4, 2.8 }, "Glass", { 128, 156, 148 }, { transparency = 0.6 })
 	-- guilhotina de vidro na frente: sobe quando alguém segura o pedal
-	local shield = b:box({ 6.2, 6, 0.16 }, { 0, 6.4, -2.8 }, "Glass", { 150, 176, 166 }, { transparency = 0.42, reflectance = 0.12, collide = true, name = "Guilhotina" })
+	local shield = b:box(
+		{ 6.2, 6, 0.16 },
+		{ 0, 6.4, -2.8 },
+		"Glass",
+		{ 150, 176, 166 },
+		{ transparency = 0.42, reflectance = 0.12, collide = true, name = "Guilhotina" }
+	)
 	shield:SetAttribute("Slide", Vector3.new(0, 5.4, 0))
 	shield:SetAttribute("Time", 0.7)
 	shield:SetAttribute("Block", true)
@@ -136,7 +160,13 @@ function Props.pedal_seguranca(b)
 	b:box({ 2.8, 0.12, 2.8 }, { 0, 0.06, 0 }, "DiamondPlate", b.palette.metalDark, QUIET)
 	for index = 0, 3 do
 		local r = index * 90
-		b:box({ 2.7, 0.04, 0.18 }, { math.sin(math.rad(r)) * 1.25, 0.14, math.cos(math.rad(r)) * 1.25 }, "SmoothPlastic", HAZARD, { rot = { 0, r, 0 }, shadow = false })
+		b:box(
+			{ 2.7, 0.04, 0.18 },
+			{ math.sin(math.rad(r)) * 1.25, 0.14, math.cos(math.rad(r)) * 1.25 },
+			"SmoothPlastic",
+			HAZARD,
+			{ rot = { 0, r, 0 }, shadow = false }
+		)
 	end
 	local plate = b:box({ 1.5, 0.22, 1.5 }, { 0, 0.38, 0 }, "Metal", RED, { name = "Pedal", query = true })
 	plate:SetAttribute("Slide", Vector3.new(0, -0.22, 0))
@@ -151,10 +181,22 @@ function Props.painel_contencao(b)
 	b:box({ 5.4, 1.7, 0.5 }, { 0, 3.9, 0.85 }, "Metal", b:wear({ 96, 104, 98 }))
 	for index = 0, 3 do
 		b:cyl(0.7, 0.08, { -1.95 + index * 0.95, 4, 0.57 }, "SmoothPlastic", IVORY, { axis = "z", shadow = false })
-		b:box({ 0.04, 0.3, 0.03 }, { -1.95 + index * 0.95, 4.1, 0.51 }, "SmoothPlastic", RED, { rot = { 0, 0, index * 31 - 50 }, shadow = false })
+		b:box(
+			{ 0.04, 0.3, 0.03 },
+			{ -1.95 + index * 0.95, 4.1, 0.51 },
+			"SmoothPlastic",
+			RED,
+			{ rot = { 0, 0, index * 31 - 50 }, shadow = false }
+		)
 	end
 	for index = 0, 6 do
-		b:box({ 0.24, 0.14, 0.34 }, { -2 + index * 0.6, 3, -0.4 }, "SmoothPlastic", if index % 3 == 0 then RED else IVORY, { rot = { -8, 0, 0 }, shadow = false })
+		b:box(
+			{ 0.24, 0.14, 0.34 },
+			{ -2 + index * 0.6, 3, -0.4 },
+			"SmoothPlastic",
+			if index % 3 == 0 then RED else IVORY,
+			{ rot = { -8, 0, 0 }, shadow = false }
+		)
 	end
 	b:cyl(0.14, 0.6, { 2.1, 3.2, -0.2 }, "Metal", INK, { rot = { 22, 0, 0 }, shadow = false })
 	b:ball({ 0.26, 0.26, 0.26 }, { 2.1, 3.5, -0.32 }, "SmoothPlastic", RED, QUIET)
@@ -201,7 +243,13 @@ function Props.esteira_triagem(b)
 	end
 	Kit.legs(b, 7, 2.4, 2.6, 0.26, "Metal", b.palette.metalDark)
 	for index = 0, 2 do
-		b:box({ 0.9, 0.04, 0.6 }, { -2.4 + index * 2.3, 3.07, 0.2 }, "Cardboard", { 150, 120, 80 }, { rot = { 0, index * 20, 0 }, shadow = false })
+		b:box(
+			{ 0.9, 0.04, 0.6 },
+			{ -2.4 + index * 2.3, 3.07, 0.2 },
+			"Cardboard",
+			{ 150, 120, 80 },
+			{ rot = { 0, index * 20, 0 }, shadow = false }
+		)
 	end
 end
 function Props.gaiola_objetos(b)
@@ -221,7 +269,13 @@ function Props.gaiola_objetos(b)
 		if packed or b:chance(0.5) then
 			local y = ({ 0.35, 5.25 })[index % 2 + 1]
 			local size = b.rng:range(0.7, 1.2)
-			b:box({ size, size * 0.8, 1.1 }, { -1.7 + math.floor(index / 2) * 1.6, y + size * 0.4, 0 }, "Cardboard", b:wear({ 158, 128, 88 }, 0.2), { rot = { 0, 8 * math.sin(index * 5), 0 } })
+			b:box(
+				{ size, size * 0.8, 1.1 },
+				{ -1.7 + math.floor(index / 2) * 1.6, y + size * 0.4, 0 },
+				"Cardboard",
+				b:wear({ 158, 128, 88 }, 0.2),
+				{ rot = { 0, 8 * math.sin(index * 5), 0 } }
+			)
 		end
 	end
 end

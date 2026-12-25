@@ -53,7 +53,14 @@ function Props.jogo_jantar(b)
 		local z = if index < 3 then -1.15 else 1.15
 		local sixth = index == 4
 		b:cyl(1, 0.08, { x, 0.04, z }, "Marble", { 222, 218, 204 }, QUIET)
-		b:cyl(0.6, if sixth then 0.14 else 0.05, { x, 0.1, z }, if sixth then "Marble" else "SmoothPlastic", if sixth then { 222, 218, 204 } else { 168, 140, 96 }, QUIET)
+		b:cyl(
+			0.6,
+			if sixth then 0.14 else 0.05,
+			{ x, 0.1, z },
+			if sixth then "Marble" else "SmoothPlastic",
+			if sixth then { 222, 218, 204 } else { 168, 140, 96 },
+			QUIET
+		)
 		for _, side in { -0.66, 0.66 } do
 			b:box({ 0.08, 0.03, 0.8 }, { x + side, 0.03, z }, "Metal", b.palette.metal, QUIET)
 		end
@@ -194,7 +201,18 @@ end
 function Props.planta_parede(b)
 	local sheet = b:box({ 6, 4, 0.05 }, { 0, 2, 0.05 }, "SmoothPlastic", { 44, 66, 104 }, QUIET)
 	local line = { 196, 210, 222 }
-	for _, r in { { 0, 3.6, 5.4, 0.04 }, { 0, 0.4, 5.4, 0.04 }, { -2.7, 2, 0.04, 3.2 }, { 2.7, 2, 0.04, 3.2 }, { -0.6, 2, 0.04, 3.2 }, { 1, 2.9, 0.04, 1.4 }, { 1, 2.2, 3.4, 0.04 }, { -1.65, 1.6, 2.1, 0.04 } } do
+	for _, r in
+		{
+			{ 0, 3.6, 5.4, 0.04 },
+			{ 0, 0.4, 5.4, 0.04 },
+			{ -2.7, 2, 0.04, 3.2 },
+			{ 2.7, 2, 0.04, 3.2 },
+			{ -0.6, 2, 0.04, 3.2 },
+			{ 1, 2.9, 0.04, 1.4 },
+			{ 1, 2.2, 3.4, 0.04 },
+			{ -1.65, 1.6, 2.1, 0.04 },
+		}
+	do
 		b:box({ r[3], r[4], 0.03 }, { r[1], r[2], 0.01 }, "SmoothPlastic", line, QUIET)
 	end
 	-- um cômodo que não existe, riscado em vermelho
@@ -228,7 +246,13 @@ function Props.pedestal_vazio(b)
 	-- a marca de uma mão, funda, esperando
 	b:ball({ 0.7, 0.06, 0.8 }, { 0, 3.3, 0.1 }, "Neon", { 0, 0, 0 }, QUIET)
 	for index = 0, 3 do
-		b:box({ 0.12, 0.04, 0.5 }, { -0.24 + index * 0.16, 3.31, -0.45 }, "Neon", { 0, 0, 0 }, { rot = { 0, 9 - index * 6, 0 }, shadow = false })
+		b:box(
+			{ 0.12, 0.04, 0.5 },
+			{ -0.24 + index * 0.16, 3.31, -0.45 },
+			"Neon",
+			{ 0, 0, 0 },
+			{ rot = { 0, 9 - index * 6, 0 }, shadow = false }
+		)
 	end
 end
 return Props

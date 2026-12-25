@@ -38,7 +38,14 @@ function BaseModel.build(origin: CFrame): any
 		b:cyl(0.08, H - y - 3, { x, y + (H - y - 3) / 2, z }, "Metal", IRON, { shadow = false })
 		b:cyl(2.2, 0.5, { x, y + 0.3, z }, "Metal", { 62, 78, 68 }, { shadow = false })
 		local bulb = b:cyl(0.8, 0.2, { x, y, z }, "Neon", o.color or WARM, { name = "Lampada", neon = true, shadow = false })
-		b:light(bulb, "SpotLight", { color = o.color or WARM, brightness = o.brightness or 2.4, range = o.range or 26, angle = 110, face = o.face or "Left", shadows = o.shadows })
+		b:light(bulb, "SpotLight", {
+			color = o.color or WARM,
+			brightness = o.brightness or 2.4,
+			range = o.range or 26,
+			angle = 110,
+			face = o.face or "Left",
+			shadows = o.shadows,
+		})
 		b:light(bulb, "PointLight", { color = o.color or WARM, brightness = 0.5, range = 14 })
 	end
 	local function station(name: string, b: any, size: { number }, place: { number })
@@ -63,7 +70,13 @@ function BaseModel.build(origin: CFrame): any
 		end
 		wall({ 1, 5, D }, { side * W / 2, H - 2.5, 0 })
 		for z = -18, 18, 12 do
-			local pane = shell:box({ 0.2, 13, 10 }, { side * W / 2, 14.5, z }, "Glass", { 128, 150, 176 }, { transparency = 0.45, shadow = false })
+			local pane = shell:box(
+				{ 0.2, 13, 10 },
+				{ side * W / 2, 14.5, z },
+				"Glass",
+				{ 128, 150, 176 },
+				{ transparency = 0.45, shadow = false }
+			)
 			for bar = -4, 4, 2 do
 				shell:box({ 0.3, 13, 0.15 }, { side * W / 2, 14.5, z + bar }, "Metal", IRON, { shadow = false })
 			end
@@ -93,7 +106,12 @@ function BaseModel.build(origin: CFrame): any
 	end
 	wall({ 16, H - 17, 1 }, { 0, 17 + (H - 17) / 2, -D / 2 })
 	local motto = shell:box({ 34, 3, 0.2 }, { 0, 20.5, D / 2 - 0.7 }, "SmoothPlastic", { 196, 186, 156 }, { shadow = false })
-	shell:label(motto, "Front", "NÃO SAIA COM AS MÃOS VAZIAS", { font = "Oswald", color = { 130, 42, 34 }, pixels = 30, maxDistance = 120 })
+	shell:label(
+		motto,
+		"Front",
+		"NÃO SAIA COM AS MÃOS VAZIAS",
+		{ font = "Oswald", color = { 130, 42, 34 }, pixels = 30, maxDistance = 120 }
+	)
 	-- telhado com tesouras
 	shell:box({ W + 2, 0.6, D + 2 }, { 0, H + 0.3, 0 }, "CorrodedMetal", { 78, 70, 64 }, { collide = true })
 	for z = -24, 24, 12 do
@@ -101,7 +119,13 @@ function BaseModel.build(origin: CFrame): any
 		for _, side in { -1, 1 } do
 			shell:box({ W / 2, 0.6, 0.5 }, { side * W / 4, H - 1.7, z }, "Wood", WOOD, { rot = { 0, 0, side * -4 } })
 			for step = 1, 3 do
-				shell:box({ 0.4, 3, 0.4 }, { side * step * 11, H - 2, z }, "Wood", { 86, 60, 40 }, { rot = { 0, 0, side * 24 }, shadow = false })
+				shell:box(
+					{ 0.4, 3, 0.4 },
+					{ side * step * 11, H - 2, z },
+					"Wood",
+					{ 86, 60, 40 },
+					{ rot = { 0, 0, side * 24 }, shadow = false }
+				)
 			end
 		end
 	end
@@ -131,10 +155,21 @@ function BaseModel.build(origin: CFrame): any
 		map:box({ 0.6, 2.8, 0.6 }, { leg[1], 1.4, leg[2] }, "Wood", { 80, 56, 38 })
 	end
 	local sheet = map:box({ 11.6, 0.06, 5.8 }, { 0, 3.28, 0 }, "SmoothPlastic", PAPER, { shadow = false })
-	map:label(sheet, "Top", "INTERIOR DO BRASIL — ÁREAS SOB CUSTÓDIA", { font = "SpecialElite", color = { 120, 104, 74 }, pixels = 40, alignY = "Top" })
+	map:label(
+		sheet,
+		"Top",
+		"INTERIOR DO BRASIL — ÁREAS SOB CUSTÓDIA",
+		{ font = "SpecialElite", color = { 120, 104, 74 }, pixels = 40, alignY = "Top" }
+	)
 	for index, id in { "barro_preto", "morro_do_eco", "poco_zero" } do
 		local x = (index - 2) * 3.8
-		local folder = map:box({ 2.6, 0.14, 3.2 }, { x, 3.4, 0.3 }, "Cardboard", { 178, 146, 100 }, { rot = { 0, (index - 2) * -6, 0 }, shadow = false })
+		local folder = map:box(
+			{ 2.6, 0.14, 3.2 },
+			{ x, 3.4, 0.3 },
+			"Cardboard",
+			{ 178, 146, 100 },
+			{ rot = { 0, (index - 2) * -6, 0 }, shadow = false }
+		)
 		map:label(folder, "Top", Facilities[id].name, { font = "SpecialElite", color = INK, pixels = 50 })
 		map:cyl(0.24, 0.5, { x, 3.7, -1.9 }, "SmoothPlastic", { 166, 58, 43 }, { shadow = false })
 	end
@@ -151,7 +186,13 @@ function BaseModel.build(origin: CFrame): any
 		gear:box({ 15.6, 0.25, 2 }, { 0, 2.6 + level * 2.5, 4.4 }, "Wood", WOOD, { shadow = false })
 	end
 	for index, id in { "lanterna", "radio", "sinalizador", "lampiao", "metronomo", "kit_reparo", "vacuometro", "pe_de_cabra", "flash" } do
-		local ok, item = pcall(ItemModels.build, id, at(-30, 20) * CFrame.new(-6.4 + ((index - 1) % 3) * 6.2, 2.75 + math.floor((index - 1) / 3) * 2.5, 4.2) * CFrame.Angles(0, math.rad(index * 23), 0))
+		local ok, item = pcall(
+			ItemModels.build,
+			id,
+			at(-30, 20)
+				* CFrame.new(-6.4 + ((index - 1) % 3) * 6.2, 2.75 + math.floor((index - 1) / 3) * 2.5, 4.2)
+				* CFrame.Angles(0, math.rad(index * 23), 0)
+		)
 		if ok then
 			item.Parent = gear.model
 		end
@@ -191,7 +232,13 @@ function BaseModel.build(origin: CFrame): any
 	end
 	shop:box({ 14, 5, 0.3 }, { 0, 6.6, 4.8 }, "WoodPlanks", { 146, 116, 78 })
 	for index = 1, 9 do -- ferramentas no painel; a décima deixou só o contorno
-		shop:box({ 0.3, 1.2 + (index % 3) * 0.6, 0.2 }, { -6 + index * 1.2, 6.6, 4.55 }, "Metal", { 128, 126, 122 }, { shadow = false, rot = { 0, 0, (index % 4) * 8 } })
+		shop:box(
+			{ 0.3, 1.2 + (index % 3) * 0.6, 0.2 },
+			{ -6 + index * 1.2, 6.6, 4.55 },
+			"Metal",
+			{ 128, 126, 122 },
+			{ shadow = false, rot = { 0, 0, (index % 4) * 8 } }
+		)
 	end
 	shop:box({ 1.6, 1.2, 1.2 }, { -4.6, 3.8, 2.6 }, "Metal", { 60, 84, 96 }, { shadow = false })
 	shop:box({ 2.4, 0.9, 1.2 }, { 3, 3.7, 3 }, "Metal", { 150, 52, 42 }, { shadow = false })
@@ -206,7 +253,13 @@ function BaseModel.build(origin: CFrame): any
 		archive:box({ 5, 9, 1.8 }, { x, 4.5, 6.6 }, "Wood", { 92, 66, 44 }, { collide = true })
 		for level = 1, 4 do
 			for book = 1, 7 do
-				archive:box({ 0.5, 1.3 + (book * level % 3) * 0.15, 1 }, { x - 2.2 + book * 0.56, level * 2.1 - 0.6, 5.6 }, "Cardboard", if (book + level) % 4 == 0 then { 126, 52, 44 } else { 168 - book * 6, 142 - level * 8, 100 }, { shadow = false })
+				archive:box(
+					{ 0.5, 1.3 + (book * level % 3) * 0.15, 1 },
+					{ x - 2.2 + book * 0.56, level * 2.1 - 0.6, 5.6 },
+					"Cardboard",
+					if (book + level) % 4 == 0 then { 126, 52, 44 } else { 168 - book * 6, 142 - level * 8, 100 },
+					{ shadow = false }
+				)
 			end
 		end
 	end
@@ -245,7 +298,13 @@ function BaseModel.build(origin: CFrame): any
 	punch:box({ 0.36, 0.08, 0.05 }, { 0.15, 5.5, -0.8 }, "Metal", INK, { shadow = false })
 	punch:box({ 1.2, 0.16, 0.2 }, { 0, 4.3, -0.7 }, "Metal", { 30, 30, 28 }, { shadow = false })
 	for index = 0, 13 do
-		punch:box({ 0.34, 0.6, 0.06 }, { -1.1 + (index % 7) * 0.37, 2.8 - math.floor(index / 7) * 0.8, 0.26 }, "SmoothPlastic", { 214, 200, 164 }, { shadow = false })
+		punch:box(
+			{ 0.34, 0.6, 0.06 },
+			{ -1.1 + (index % 7) * 0.37, 2.8 - math.floor(index / 7) * 0.8, 0.26 },
+			"SmoothPlastic",
+			{ 214, 200, 164 },
+			{ shadow = false }
+		)
 	end
 	local punchSign = punch:box({ 2.8, 0.7, 0.1 }, { 0, 7.3, 0.25 }, "SmoothPlastic", { 130, 42, 34 }, { shadow = false })
 	punch:label(punchSign, "Front", "BATA O PONTO", { font = "Highway", color = { 240, 232, 212 } })
@@ -264,8 +323,20 @@ function BaseModel.build(origin: CFrame): any
 	-- gente viveu aqui: sofá, café, pilha de engradados
 	local corner = kit("Canto", -30, -22, 200)
 	corner:box({ 8, 1.4, 3 }, { 0, 1, 0 }, "Leather", { 92, 58, 42 }, { collide = true })
-	corner:box({ 8, 2.4, 0.9 }, { 0, 2.4, 1.4 }, "Leather", { 84, 52, 38 })
+	corner:box({ 8, 2.4, 0.9 }, { 0, 2.4, 1.4 }, "Leather", { 84, 52, 38 }, { rot = { 6, 0, 0 } })
+	for _, side in { -1, 1 } do
+		corner:box({ 0.8, 2.2, 3.2 }, { side * 4.2, 1.4, 0 }, "Leather", { 78, 48, 35 })
+		corner:box({ 3.7, 0.5, 2.6 }, { side * 1.95, 1.85, -0.2 }, "Leather", { 106, 68, 48 }, { rot = { 0, 0, side * 1.5 }, shadow = false })
+		corner:box({ 0.24, 1.3, 0.24 }, { side * 1.3, 0.65, -4.3 }, "Wood", { 74, 50, 34 }, { shadow = false })
+		corner:box({ 0.24, 1.3, 0.24 }, { side * 1.3, 0.65, -2.9 }, "Wood", { 74, 50, 34 }, { shadow = false })
+	end
+	corner:box({ 1.3, 0.35, 1.7 }, { 2.4, 2.4, 0.4 }, "Fabric", { 196, 170, 112 }, { rot = { 58, 20, 0 }, shadow = false }) -- almofada
 	corner:box({ 3, 0.3, 2 }, { 0, 1.4, -3.6 }, "Wood", WOOD, { collide = true })
+	corner:box({ 11, 0.05, 8.6 }, { 0, 0.04, -2.2 }, "Fabric", { 116, 52, 44 }, { shadow = false })
+	corner:box({ 10, 0.06, 7.6 }, { 0, 0.05, -2.2 }, "Fabric", { 172, 132, 84 }, { shadow = false })
+	corner:cyl(0.16, 5.4, { 5.4, 2.7, 0.6 }, "Metal", { 150, 120, 66 }, { shadow = false })
+	local reading = corner:cyl(1.7, 1.2, { 5.4, 5.6, 0.6 }, "Fabric", { 232, 196, 132 }, { transparency = 0.15, shadow = false })
+	corner:light(reading, "PointLight", { color = { 255, 212, 150 }, brightness = 1.3, range = 18 })
 	corner:cyl(0.7, 1.3, { 0.6, 2.2, -3.6 }, "SmoothPlastic", { 178, 62, 46 }, { shadow = false })
 	for index = 1, 3 do
 		corner:cyl(0.36, 0.4, { -0.9 + index * 0.45, 1.75, -3.2 }, "SmoothPlastic", { 226, 220, 202 }, { shadow = false })
@@ -316,7 +387,13 @@ function BaseModel.build(origin: CFrame): any
 		local x, y = -4.8 + ((index - 1) % 5) * 2.4, 6.9 - math.floor((index - 1) / 5) * 2.6
 		files:box({ 1.5, 1.9, 0.06 }, { x, y, 2.34 }, "SmoothPlastic", PAPER, { shadow = false, rot = { 0, 0, (index * 37 % 11) - 5 } })
 		if index > 1 and index ~= 6 then
-			files:box({ 2.4, 0.05, 0.05 }, { x - 1.2, y + 0.7, 2.28 }, "Fabric", { 170, 42, 36 }, { shadow = false, rot = { 0, 0, (index * 13 % 17) - 8 } })
+			files:box(
+				{ 2.4, 0.05, 0.05 },
+				{ x - 1.2, y + 0.7, 2.28 },
+				"Fabric",
+				{ 170, 42, 36 },
+				{ shadow = false, rot = { 0, 0, (index * 13 % 17) - 8 } }
+			)
 		end
 	end
 	banner(files, "MURAL", { 126, 48, 44 }, 9.8, 2.3)
@@ -338,7 +415,13 @@ function BaseModel.build(origin: CFrame): any
 	garden:box({ 9.4, 0.3, 4.4 }, { 0, 1.6, 2 }, "Ground", { 74, 56, 42 }, { shadow = false })
 	for index = 1, 14 do
 		local x, z = -4 + (index * 2.7 % 8.2), 0.6 + (index * 1.9 % 3.4)
-		garden:ball({ 1.4, 2 + index % 3, 1.4 }, { x, 2.6 + (index % 3) * 0.4, z }, "LeafyGrass", { 62 + index * 3, 104 + index % 4 * 8, 58 }, { shadow = false })
+		garden:ball(
+			{ 1.4, 2 + index % 3, 1.4 },
+			{ x, 2.6 + (index % 3) * 0.4, z },
+			"LeafyGrass",
+			{ 62 + index * 3, 104 + index % 4 * 8, 58 },
+			{ shadow = false }
+		)
 	end
 	garden:box({ 5, 0.3, 1.4 }, { 0, 1.7, -2.6 }, "Wood", WOOD, { collide = true })
 	lamp(garden, 0, 9, 1, { color = { 255, 226, 178 }, brightness = 2.6 })
@@ -370,7 +453,11 @@ function BaseModel.build(origin: CFrame): any
 		for index, id in ids do
 			local trophy = Progress.Trophies[id]
 			if trophy and index <= 9 then
-				local b = Kitbash.new("Trofeu", at(-18, -26, 180) * CFrame.new(-4.4 + ((index - 1) % 3) * 4.4, 1.75 + math.floor((index - 1) / 3) * 2.4, 1.4), { variant = index })
+				local b = Kitbash.new(
+					"Trofeu",
+					at(-18, -26, 180) * CFrame.new(-4.4 + ((index - 1) % 3) * 4.4, 1.75 + math.floor((index - 1) / 3) * 2.4, 1.4),
+					{ variant = index }
+				)
 				b:box({ 1.6, 0.4, 0.9 }, { 0, 0.2, 0 }, "Wood", { 60, 40, 28 }, { shadow = false })
 				b:cyl(0.5, 0.9, { 0, 0.85, 0 }, "Metal", { 184, 146, 74 }, { shadow = false })
 				b:ball({ 0.9, 0.6, 0.9 }, { 0, 1.4, 0 }, "Metal", { 196, 158, 84 }, { shadow = false })

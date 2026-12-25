@@ -82,11 +82,14 @@ function Spectator:_set(data: any)
 		self._smooth = nil
 		C.Movement:lock("plateia", active)
 		C.Viewmodel:setHidden("plateia", active)
-		C.CameraFx:cinematic(if active
-			then function(_t: number, dt: number): CFrame
-				return self:_frame(dt)
-			end
-			else nil, 0.6)
+		C.CameraFx:cinematic(
+			if active
+				then function(_t: number, dt: number): CFrame
+					return self:_frame(dt)
+				end
+				else nil,
+			0.6
+		)
 	end
 end
 

@@ -79,8 +79,14 @@ export type Perception = { distort: (self: Perception, amount: number) -> () }
 export type CreatureView = {
 	list: (self: CreatureView) -> { { id: string, kind: string, position: Vector3, state: string, model: Model? } },
 	rig: (self: CreatureView, id: string) -> any?, -- para a cinemática de captura assumir as juntas
+	frame: (self: CreatureView, id: string) -> CFrame?,
 }
-export type CaptureView = { active: (self: CaptureView) -> boolean, victim: (self: CaptureView) -> boolean }
+export type CaptureView = {
+	active: (self: CaptureView) -> boolean,
+	victim: (self: CaptureView) -> boolean, -- sou eu quem está preso?
+	victimOf: (self: CaptureView, creatureId: string) -> boolean,
+	list: (self: CaptureView) -> { { userId: number, kind: string, position: Vector3, left: number } },
+}
 export type UI = {
 	-- telas: "Menu" "Hud" "Reader" "Clipboard" "Radio" "Results" "Map" "Requisition" "Counter" "Workshop" "Collection" "Wardrobe"
 	-- "TaskClock" "TaskConsole" "TaskInventory" "Settings" "Spectator" "Deploy"

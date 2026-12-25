@@ -178,7 +178,10 @@ local function voices(view: View, state: string, speed: number)
 	if view.kind == "plantonista" then
 		loop("plantonista_rodinha_loop", math.clamp(speed / 6, 0, 1), 0.75 + math.clamp(speed / 16, 0, 0.6))
 	elseif view.kind == "observado" then
-		loop("observado_zumbido_loop", if state == "hidden" or state == "burned" then 0 elseif state == "closer" or state == "rush" then 1 else 0.55)
+		loop(
+			"observado_zumbido_loop",
+			if state == "hidden" or state == "burned" then 0 elseif state == "closer" or state == "rush" then 1 else 0.55
+		)
 	elseif view.kind == "arquivista" then
 		loop("arquivista_folheia_loop", if state == "sort" then 0.9 elseif state == "hidden" then 0.25 else 0)
 	elseif view.kind == "acompanhante" then

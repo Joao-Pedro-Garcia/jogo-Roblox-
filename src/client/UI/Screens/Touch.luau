@@ -65,16 +65,19 @@ return {
 					held[key.action] = nil
 					touch = nil
 					button.BackgroundTransparency = 0.5
-					;(C.Input :: any):press(key.action, false)
+					(C.Input :: any):press(key.action, false)
 				end
 			end
 			ctx.trove:connect(button.InputBegan, function(input: InputObject)
-				if held[key.action] or (input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1) then
+				if
+					held[key.action]
+					or (input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1)
+				then
 					return
 				end
 				held[key.action], touch = true, input
 				button.BackgroundTransparency = 0.15
-				;(C.Input :: any):press(key.action, true)
+				(C.Input :: any):press(key.action, true)
 			end)
 			ctx.trove:connect(button.InputEnded, function(input: InputObject)
 				if input == touch then
@@ -99,8 +102,8 @@ return {
 				LayoutOrder = index,
 				Size = UDim2.fromOffset(if index == 1 then 118 else 82, Components.tap(36)),
 				onActivate = function()
-					(C.Input :: any):press(key.action, true)
-					;(C.Input :: any):press(key.action, false)
+					(C.Input :: any):press(key.action, true);
+					(C.Input :: any):press(key.action, false)
 				end,
 				Parent = bar,
 			})

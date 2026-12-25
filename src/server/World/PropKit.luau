@@ -16,7 +16,7 @@ Kit.AMBER = { 232, 163, 61 } :: T
 Kit.LINEN = { 204, 200, 184 } :: T
 Kit.BLANKET = { 104, 116, 108 } :: T
 Kit.STAIN = { 66, 40, 32 } :: T
-Kit.QUIET = { shadow = false }
+Kit.QUIET = { shadow = false } :: Kitbash.Extra
 
 -- quatro pés num retângulo
 function Kit.legs(b: B, w: number, d: number, h: number, thick: number, material: string, color: T, y: number?)

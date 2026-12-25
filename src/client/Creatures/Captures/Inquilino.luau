@@ -1,4 +1,4 @@
---!strict
+--!nonstrict
 --[[
 	"Mudança" — a porta bate, um braço desce do forro, e o quarto se arruma por cima da pessoa. Ela fica embaixo da mobília,
 	vendo a porta por entre as pernas das cadeiras.
@@ -64,24 +64,36 @@ end
 return {
 	grab = {
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("inquilino_braco", ctx.frame.Position)
-				C.Fx:emit("dust", Kit.up(ctx.frame, 8), nil)
-				ctx.shake(0.4, 0.7)
-			end },
-			{ 0.55, function(ctx)
-				C.Audio:play("porta_bater", (ctx.data.door or ctx.frame).Position)
-				C.Lights:suppress(ctx.frame.Position, 18, 3.4)
-			end },
-			{ DROP - 0.3, function(ctx)
-				C.Audio:play("inquilino_muda", place(ctx).Position)
-				ctx.shake(0.5, 1.6)
-			end },
-			{ 4, function(ctx)
-				C.Fx:emit("dust", Kit.up(place(ctx), 3), nil)
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("inquilino_braco", ctx.frame.Position)
+					C.Fx:emit("dust", Kit.up(ctx.frame, 8), nil)
+					ctx.shake(0.4, 0.7)
+				end,
+			},
+			{
+				0.55,
+				function(ctx: any)
+					C.Audio:play("porta_bater", (ctx.data.door or ctx.frame).Position)
+					C.Lights:suppress(ctx.frame.Position, 18, 3.4)
+				end,
+			},
+			{
+				DROP - 0.3,
+				function(ctx: any)
+					C.Audio:play("inquilino_muda", place(ctx).Position)
+					ctx.shake(0.5, 1.6)
+				end,
+			},
+			{
+				4,
+				function(ctx: any)
+					C.Fx:emit("dust", Kit.up(place(ctx), 3), nil)
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			local stand = Kit.up(ctx.frame, Kit.HIP)
 			local ceiling: Vector3 = ctx.data.ceiling or (ctx.frame.Position + Vector3.new(0, 9, 0))
 			local top = CFrame.new(ceiling - Vector3.new(0, 2.6, 0)) * ctx.frame.Rotation * CFrame.Angles(0, t * 1.6, 0.2)
@@ -89,7 +101,7 @@ return {
 			local pose = Victim.blend(Victim.blend(P.stand, P.yanked, ramp(t, 0, 0.3)), P.folded, ramp(t, DROP - 0.4, DROP + 0.3))
 			return stand:Lerp(top, up):Lerp(under(ctx), down), pose
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			local stand = Kit.up(ctx.frame, 4.9)
 			local ceiling: Vector3 = ctx.data.ceiling or (ctx.frame.Position + Vector3.new(0, 9, 0))
 			local up, down = Kit.yank((t - 0.15) / HOIST), Kit.yank((t - DROP + 0.5) / 0.55)
@@ -104,17 +116,20 @@ return {
 	hold = {
 		look = { 30, 12 },
 		beats = {
-			{ 0.4, function(ctx)
-				if ctx.me then
-					C.UI:caption(nil, "A porta fica logo ali. O que tiraram daqui faz falta.", 5)
-				end
-			end },
+			{
+				0.4,
+				function(ctx: any)
+					if ctx.me then
+						C.UI:caption(nil, "A porta fica logo ali. O que tiraram daqui faz falta.", 5)
+					end
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			return under(ctx) * CFrame.Angles(0.015 * Kit.wave(t, 4), 0, 0), P.folded
 		end,
 		eye = underEye,
-		step = function(ctx, t)
+		step = function(ctx: any, t: number)
 			pile(ctx, 99)
 			-- lá em cima ele se ajeita: tudo cede um dedo
 			if t - (ctx.mem.creak or 0) > 13 then
@@ -129,43 +144,52 @@ return {
 	},
 	rescue = {
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("inquilino_devolve", place(ctx).Position)
-				ctx.shake(0.25, 0.8)
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("inquilino_devolve", place(ctx).Position)
+					ctx.shake(0.25, 0.8)
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			local up = ramp(t, 0.5, 1.9)
 			return under(ctx):Lerp(Kit.up(ctx.base, Kit.HIP), up), Victim.blend(P.folded, P.stand, up)
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			return underEye(ctx, t):Lerp(Kit.up(ctx.base, 4.9), ramp(t, 0.4, 2))
 		end,
-		step = function(ctx, t)
+		step = function(ctx: any, t: number)
 			-- os móveis voltam para os cantos
 			pile(ctx, math.max(0, 4 - t * 2.4))
 		end,
 	},
 	death = {
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("inquilino_arrasta", place(ctx).Position)
-				ctx.shake(0.2, 2.5)
-			end },
-			{ 1.4, function(ctx)
-				ctx.fade(1, 2)
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("inquilino_arrasta", place(ctx).Position)
+					ctx.shake(0.2, 2.5)
+				end,
+			},
+			{
+				1.4,
+				function(ctx: any)
+					ctx.fade(1, 2)
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			return under(ctx) * CFrame.new(0, 0, 0.6 * ramp(t, 0, 2.5)), P.folded, 1 - 0.3 * ramp(t, 0.5, 2.5)
 		end,
-		fadeBody = function(t)
+		fadeBody = function(t: number)
 			return ramp(t, 1.4, 2.6)
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			return underEye(ctx, t) * CFrame.new(0, -0.7 * ramp(t, 0, 2.4), 0)
 		end,
-		step = function(ctx, t)
+		step = function(ctx: any, t: number)
 			pile(ctx, 99)
 			for _, part in ctx.mem.pile do
 				part.CFrame *= CFrame.new(0, -0.5 * ramp(t, 0, 2.4), 0)

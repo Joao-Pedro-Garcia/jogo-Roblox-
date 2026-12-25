@@ -2,7 +2,15 @@
 -- Dossiê do Dr. Heitor Valadão: o sanatório para onde iam os funcionários que voltavam acompanhados.
 local C = "Barro Preto"
 return {
-	{ id = "bar_admissao", title = "Ficha de admissão nº 1", chapter = C, order = 6, style = "form", category = "lore", facility = "barro_preto", sectors = { "enfermaria", "administracao" },
+	{
+		id = "bar_admissao",
+		title = "Ficha de admissão nº 1",
+		chapter = C,
+		order = 6,
+		style = "form",
+		category = "lore",
+		facility = "barro_preto",
+		sectors = { "enfermaria", "administracao" },
 		body = [[SANATÓRIO BARRO PRETO — ADMISSÃO
 12 de outubro de 1969
 
@@ -16,8 +24,16 @@ Conduta: manter objeto na mão, inclusive durante o sono.
 
 Nota pessoal: a enfermeira do turno pediu transferência. Diz que ajeitou o lençol dos dois.
 
-Dr. Heitor Valadão]] },
-	{ id = "bar_tese", title = "Rascunho de comunicação científica", chapter = C, order = 13, style = "memo", category = "lore", sectors = { "enfermaria", "laboratorio", "observacao" },
+Dr. Heitor Valadão]],
+	},
+	{
+		id = "bar_tese",
+		title = "Rascunho de comunicação científica",
+		chapter = C,
+		order = 13,
+		style = "memo",
+		category = "lore",
+		sectors = { "enfermaria", "laboratorio", "observacao" },
 		body = [[“Da ocupação como sintoma: 19 casos”
 H. Valadão, 1972
 
@@ -31,8 +47,17 @@ O caso 14 me perguntou por que sirvo dois cafés quando ele vem sozinho. Respond
 
 [riscado com mais força]
 
-Convém não publicar.]] },
-	{ id = "bar_fita", title = "Sessão gravada, caso 14", chapter = C, order = 18, style = "tape", category = "recording", facility = "barro_preto", sectors = { "observacao", "enfermaria" },
+Convém não publicar.]],
+	},
+	{
+		id = "bar_fita",
+		title = "Sessão gravada, caso 14",
+		chapter = C,
+		order = 18,
+		style = "tape",
+		category = "recording",
+		facility = "barro_preto",
+		sectors = { "observacao", "enfermaria" },
 		body = [[VALADÃO: O senhor pode soltar a mão dele, se quiser.
 
 PACIENTE: O senhor também, doutor.
@@ -55,8 +80,16 @@ PACIENTE: Ele espera, ué. Ele é muito bem-educado.
 
 [pausa]
 
-PACIENTE: Doutor, me passa aquele peso de papel?]] },
-	{ id = "bar_diario", title = "Página de diário, sem data", chapter = C, order = 25, style = "handwritten", category = "lore", sectors = { "enfermaria", "escritorio", "administracao" },
+PACIENTE: Doutor, me passa aquele peso de papel?]],
+	},
+	{
+		id = "bar_diario",
+		title = "Página de diário, sem data",
+		chapter = C,
+		order = 25,
+		style = "handwritten",
+		category = "lore",
+		sectors = { "enfermaria", "escritorio", "administracao" },
 		body = [[Dormi com um livro na mão. Acordei com o livro no criado-mudo, fechado, com a página marcada.
 
 Não fui eu. Eu nunca marco.
@@ -65,8 +98,17 @@ Passei a vida ensinando que a falta está dentro da pessoa. Hoje medi: está a u
 
 Mandei tirar os espelhos do corredor. Não por medo. Por delicadeza: ele se abaixa para não aparecer.
 
-H.V.]] },
-	{ id = "bar_alta", title = "Último boletim do sanatório", chapter = C, order = 33, style = "terminal", category = "lore", facility = "barro_preto", sectors = { "enfermaria", "maquinas", "arquivo" },
+H.V.]],
+	},
+	{
+		id = "bar_alta",
+		title = "Último boletim do sanatório",
+		chapter = C,
+		order = 33,
+		style = "terminal",
+		category = "lore",
+		facility = "barro_preto",
+		sectors = { "enfermaria", "maquinas", "arquivo" },
 		body = [[SANATORIO BARRO PRETO
 BOLETIM 17/08/83 03:20
 
@@ -83,5 +125,6 @@ CONVERSANDO. NAO LEVAVA PASTA.
 RONDA SEGUINTE: 04:00
 RESPONSAVEL PELA RONDA:
 RESPONSAVEL PELA RONDA:
-RESPONSAVEL PELA RONDA: EU]] },
+RESPONSAVEL PELA RONDA: EU]],
+	},
 }

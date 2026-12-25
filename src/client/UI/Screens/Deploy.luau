@@ -58,7 +58,13 @@ return {
 		if kind == "deploy" then
 			local facility = Facilities[info.facility] or Facilities.barro_preto
 			line({ style = "label", size = Text.small, color = Color.amberDim, text = "DEPÓSITO 9 · ORDEM DE SERVIÇO", LayoutOrder = 1 })
-			line({ style = "title", size = if compact then 34 else 46, color = Color.paperLight, text = Components.upper(facility.name), LayoutOrder = 2 })
+			line({
+				style = "title",
+				size = if compact then 34 else 46,
+				color = Color.paperLight,
+				text = Components.upper(facility.name),
+				LayoutOrder = 2,
+			})
 			line({ size = Text.body, color = Color.paperDark, text = facility.place, LayoutOrder = 3 })
 			local body = line({ size = Text.lead, color = Color.paper, text = facility.summary, LayoutOrder = 4 })
 			stop = Components.typewriter(body, nil, 34)
@@ -85,8 +91,19 @@ return {
 			trove:delay(11, ctx.close)
 		else
 			local entry = OUT[info.outcome] or OUT.extracted
-			line({ style = "label", size = Text.small, color = Color.amberDim, text = Components.upper(EXIT_NAMES[info.exit] or "Saída"), LayoutOrder = 1 })
-			local stamp = Components.stamp({ text = entry[1], size = 40, color = if info.outcome == "extracted" then Color.greenLight else Color.stamp, LayoutOrder = 2 })
+			line({
+				style = "label",
+				size = Text.small,
+				color = Color.amberDim,
+				text = Components.upper(EXIT_NAMES[info.exit] or "Saída"),
+				LayoutOrder = 1,
+			})
+			local stamp = Components.stamp({
+				text = entry[1],
+				size = 40,
+				color = if info.outcome == "extracted" then Color.greenLight else Color.stamp,
+				LayoutOrder = 2,
+			})
 			stamp.Parent = column
 			Components.slam(stamp, 0.5)
 			local body = line({ size = Text.lead, color = Color.paper, text = entry[2], LayoutOrder = 3 })
@@ -103,10 +120,21 @@ return {
 					end
 					local briefing = next.data or {}
 					Components.clear(column)
-					line({ style = "label", size = Text.small, color = Color.amberDim, text = `PROCESSO Nº {briefing.number or "—"}`, LayoutOrder = 1 })
+					line({
+						style = "label",
+						size = Text.small,
+						color = Color.amberDim,
+						text = `PROCESSO Nº {briefing.number or "—"}`,
+						LayoutOrder = 1,
+					})
 					line({ size = Text.lead, color = Color.paper, text = briefing.briefing or "", LayoutOrder = 2 })
 					line({ style = "title", size = Text.lead, color = Color.amber, text = "QUEM?   ONDE?   O QUÊ?", LayoutOrder = 3 })
-					line({ size = Text.small, color = Color.paperDark, text = `As respostas vão na prancheta ({C.Input:label("Clipboard")}). Não saia com as mãos vazias.`, LayoutOrder = 4 })
+					line({
+						size = Text.small,
+						color = Color.paperDark,
+						text = `As respostas vão na prancheta ({C.Input:label("Clipboard")}). Não saia com as mãos vazias.`,
+						LayoutOrder = 4,
+					})
 					trove:delay(7.5, function()
 						C.UI:fade(1, 0)
 						ctx.close()

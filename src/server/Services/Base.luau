@@ -21,6 +21,7 @@ local Progress = require(Shared.Config.Progress)
 local Types = require(Shared.Types)
 local Rewards = require(script.Parent.Parent.Data.Rewards)
 local Shop = require(script.Parent.Parent.Data.Shop)
+local STAND = 3.1 -- do piso ao centro do HumanoidRootPart
 local BaseModel: any = require(script.Parent.Parent.World.BaseModel)
 local Api = require(script.Parent.Parent.Api)
 local S = require(script.Parent.Parent.Services)
@@ -264,7 +265,8 @@ function Base:spawn(player: Player)
 	if player.Parent ~= Players or not livingRoot(player) then
 		return
 	end
-	local goal = self:_nextSpawn()
+	-- o ponto fica no piso; o personagem é posto pelo centro do corpo
+	local goal = self:_nextSpawn() + Vector3.new(0, STAND, 0)
 	task.spawn(function()
 		pcall(function()
 			player:RequestStreamAroundAsync(goal.Position)

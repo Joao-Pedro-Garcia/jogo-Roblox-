@@ -35,12 +35,23 @@ function Props.divisoria_espelho(b)
 			local x, y = -4 + index * 1.5, 4.6 + 1.5 * math.abs(math.sin(index * 2.3))
 			b:ball({ 0.42, 0.46, 0.03 }, { x, y, 0.09 }, "SmoothPlastic", { 214, 212, 200 }, { transparency = 0.5, shadow = false })
 			for finger = 0, 3 do
-				b:box({ 0.08, 0.38, 0.02 }, { x - 0.16 + finger * 0.11, y + 0.38, 0.09 }, "SmoothPlastic", { 214, 212, 200 }, { rot = { 0, 0, 9 - finger * 6 }, transparency = 0.5, shadow = false })
+				b:box(
+					{ 0.08, 0.38, 0.02 },
+					{ x - 0.16 + finger * 0.11, y + 0.38, 0.09 },
+					"SmoothPlastic",
+					{ 214, 212, 200 },
+					{ rot = { 0, 0, 9 - finger * 6 }, transparency = 0.5, shadow = false }
+				)
 			end
 		end
 	elseif data.words then
 		local sheet = b:box({ 7, 1.8, 0.02 }, { 0.6, 6.2, -0.1 }, "Glass", b.palette.glass, { transparency = 1, shadow = false })
-		b:label(sheet, "Front", "PAREM DE OLHAR\nELE GOSTA", { font = "Kalam", color = { 206, 200, 186 }, transparency = 0.25, rotation = -3 })
+		b:label(
+			sheet,
+			"Front",
+			"PAREM DE OLHAR\nELE GOSTA",
+			{ font = "Kalam", color = { 206, 200, 186 }, transparency = 0.25, rotation = -3 }
+		)
 	end
 end
 function Props.divisoria_vidro(b)
@@ -76,22 +87,49 @@ function Props.console_observacao(b)
 	b:box({ 6, 2.4, 1.9 }, { 0, 1.2, 0.3 }, "Metal", b:wear({ 104, 112, 106 }))
 	b:box({ 6, 0.14, 1.9 }, { 0, 2.62, -0.2 }, "Metal", b.palette.metalDark, { rot = { -9, 0, 0 } })
 	b:box({ 6, 1.4, 0.7 }, { 0, 3.45, 0.85 }, "Metal", b:wear({ 104, 112, 106 }))
-	local reading = b:box({ 1.9, 0.9, 0.06 }, { -1.7, 3.5, 0.48 }, "SmoothPlastic", Kit.SCREEN, { name = "Visor", query = true, shadow = false })
-	b:label(reading, "Front", b.prop.text or "— —", { font = "RobotoMono", color = Kit.AMBER, lightInfluence = 0.1, brightness = 1.4 }).Name = "Leitura"
+	local reading = b:box(
+		{ 1.9, 0.9, 0.06 },
+		{ -1.7, 3.5, 0.48 },
+		"SmoothPlastic",
+		Kit.SCREEN,
+		{ name = "Visor", query = true, shadow = false }
+	)
+	b:label(reading, "Front", b.prop.text or "— —", { font = "RobotoMono", color = Kit.AMBER, lightInfluence = 0.1, brightness = 1.4 }).Name =
+		"Leitura"
 	for index = 0, 9 do
-		b:cyl(0.2, 0.14, { -2.6 + index * 0.55, 2.76, -0.5 + (index % 2) * 0.4 }, "SmoothPlastic", if index == 4 then RED elseif index % 3 == 0 then IVORY else INK, { rot = { -9, 0, 0 }, shadow = false })
+		b:cyl(
+			0.2,
+			0.14,
+			{ -2.6 + index * 0.55, 2.76, -0.5 + (index % 2) * 0.4 },
+			"SmoothPlastic",
+			if index == 4 then RED elseif index % 3 == 0 then IVORY else INK,
+			{ rot = { -9, 0, 0 }, shadow = false }
+		)
 	end
 	b:cyl(0.7, 0.2, { 1.5, 2.85, -0.2 }, "SmoothPlastic", INK, { rot = { -9, 0, 0 }, shadow = false })
 	for index = 0, 2 do
-		b:ball({ 0.16, 0.16, 0.1 }, { 0.4 + index * 0.4, 3.8, 0.5 }, "SmoothPlastic", if index == 0 then { 120, 214, 132 } else { 82, 46, 38 }, { neon = index == 0, shadow = false })
+		b:ball(
+			{ 0.16, 0.16, 0.1 },
+			{ 0.4 + index * 0.4, 3.8, 0.5 },
+			"SmoothPlastic",
+			if index == 0 then { 120, 214, 132 } else { 82, 46, 38 },
+			{ neon = index == 0, shadow = false }
+		)
 	end
 end
 function Props.medidor_frequencia(b)
 	b:collider()
 	b:box({ 2.4, 3.6, 1.8 }, { 0, 1.8, 0 }, "Metal", b:wear({ 92, 108, 100 }))
 	b:box({ 2.6, 1.7, 1.9 }, { 0, 4.5, 0 }, "Metal", b.palette.metalDark)
-	local reading = b:box({ 2, 0.9, 0.06 }, { 0, 4.65, -0.97 }, "SmoothPlastic", Kit.SCREEN, { name = "Visor", query = true, shadow = false })
-	b:label(reading, "Front", b.prop.text or "— —", { font = "RobotoMono", color = Kit.AMBER, lightInfluence = 0.1, brightness = 1.4 }).Name = "Leitura"
+	local reading = b:box(
+		{ 2, 0.9, 0.06 },
+		{ 0, 4.65, -0.97 },
+		"SmoothPlastic",
+		Kit.SCREEN,
+		{ name = "Visor", query = true, shadow = false }
+	)
+	b:label(reading, "Front", b.prop.text or "— —", { font = "RobotoMono", color = Kit.AMBER, lightInfluence = 0.1, brightness = 1.4 }).Name =
+		"Leitura"
 	b:cyl(0.5, 0.14, { -0.6, 3.1, -0.95 }, "SmoothPlastic", INK, { axis = "z", shadow = false })
 	b:cyl(0.5, 0.14, { 0.6, 3.1, -0.95 }, "SmoothPlastic", INK, { axis = "z", shadow = false })
 	local plate = b:box({ 1.8, 0.36, 0.04 }, { 0, 2.4, -0.92 }, "SmoothPlastic", IVORY, QUIET)
@@ -101,7 +139,14 @@ function Props.camera_tripe(b)
 	b:collider({ 1.4, 5.4, 1.4 })
 	for index = 0, 2 do
 		local r = math.rad(index * 120 + 30)
-		b:cyl(0.12, 4.1, { math.cos(r) * 0.5, 2, math.sin(r) * 0.5 }, "Wood", b.palette.wood, { rot = { -math.sin(r) * 14, 0, math.cos(r) * 14 }, shadow = false })
+		b:cyl(
+			0.12,
+			4.1,
+			{ math.cos(r) * 0.5, 2, math.sin(r) * 0.5 },
+			"Wood",
+			b.palette.wood,
+			{ rot = { -math.sin(r) * 14, 0, math.cos(r) * 14 }, shadow = false }
+		)
 	end
 	b:box({ 0.8, 1, 1.5 }, { 0, 4.6, 0 }, "Metal", INK)
 	b:cyl(0.55, 0.7, { 0, 4.6, -1 }, "Metal", b.palette.metalDark, { axis = "z", shadow = false })
@@ -160,7 +205,13 @@ function Props.fileira_poltronas(b)
 		local x = -2.7 + index * 1.8
 		local down = data.occupied and index == 2 or b:chance(0.25)
 		b:box({ 1.5, 2, 0.4 }, { x, 2.4, 0.85 }, "Fabric", b:wear(tone), { rot = { 9, 0, 0 } })
-		b:box({ 1.5, 0.4, 1.4 }, if down then { x, 1.45, -0.1 } else { x, 1.95, 0.45 }, "Fabric", b:wear(tone), { rot = if down then nil else { 68, 0, 0 } })
+		b:box(
+			{ 1.5, 0.4, 1.4 },
+			if down then { x, 1.45, -0.1 } else { x, 1.95, 0.45 },
+			"Fabric",
+			b:wear(tone),
+			{ rot = if down then nil else { 68, 0, 0 } }
+		)
 		b:box({ 0.24, 1.6, 1.7 }, { x - 0.9, 1.3, 0.2 }, "Wood", b.palette.woodDark, QUIET)
 	end
 	b:box({ 0.24, 1.6, 1.7 }, { 3.6, 1.3, 0.2 }, "Wood", b.palette.woodDark, QUIET)
@@ -183,7 +234,14 @@ function Props.projetor(b)
 	local lens = b:cyl(0.5, 0.6, { 0, 4.4, -1.1 }, "Glass", { 255, 240, 206 }, { axis = "z", neon = b:chance(0.5), shadow = false })
 	b:light(lens, "SpotLight", { face = "Left", brightness = 1.4, range = 34, angle = 34, color = { 236, 232, 210 } })
 	for index, z in { -0.5, 1 } do
-		local reel = b:cyl(1.5, 0.12, { 0.7, 4.9 + (index - 1) * 0.1, z }, "Metal", b.palette.metal, { axis = "x", name = "Rolo", shadow = false })
+		local reel = b:cyl(
+			1.5,
+			0.12,
+			{ 0.7, 4.9 + (index - 1) * 0.1, z },
+			"Metal",
+			b.palette.metal,
+			{ axis = "x", name = "Rolo", shadow = false }
+		)
 		reel:SetAttribute("Spin", Vector3.new(120, 0, 0))
 	end
 	b.model:SetAttribute("Active", true)

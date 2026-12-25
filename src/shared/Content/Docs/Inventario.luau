@@ -2,7 +2,14 @@
 -- Dossiê de Celeste Amparo e da Noite do Inventário (1978), e da Ala Residencial (1981).
 local C, R = "A Noite do Inventário", "Ala Residencial"
 return {
-	{ id = "inv_metodo", title = "Como se arquiva uma pessoa", chapter = C, order = 5, style = "memo", category = "lore", sectors = { "arquivo", "escritorio" },
+	{
+		id = "inv_metodo",
+		title = "Como se arquiva uma pessoa",
+		chapter = C,
+		order = 5,
+		style = "memo",
+		category = "lore",
+		sectors = { "arquivo", "escritorio" },
 		body = [[Instruções da arquivista Celeste Amparo aos auxiliares novos, 1968
 
 Cada funcionário é uma ficha. A ficha tem nome, cargo, ramal, tipo sanguíneo e a quem avisar.
@@ -15,8 +22,16 @@ Quando alguém se desliga, a ficha muda de gaveta. Não sai do prédio. Ninguém
 
 Gosto de passar a mão nas lombadas no fim do dia. São duzentas e poucas pessoas e cabem num móvel.
 
-C. Amparo]] },
-	{ id = "inv_contagem", title = "Contagem de 14 de julho de 1978", chapter = C, order = 12, style = "form", category = "lore", sectors = { "arquivo", "administracao" },
+C. Amparo]],
+	},
+	{
+		id = "inv_contagem",
+		title = "Contagem de 14 de julho de 1978",
+		chapter = C,
+		order = 12,
+		style = "form",
+		category = "lore",
+		sectors = { "arquivo", "administracao" },
 		body = [[INVENTÁRIO ANUAL — FOLHA DE CONFERÊNCIA
 
 Funcionários constantes na folha de pagamento: 212
@@ -31,8 +46,16 @@ O vigia pediu para parar. Disse que eu tinha lido um nome e que ele respondeu �
 Procedimento: conferir ficha por ficha até localizar a que não corresponde a ninguém.
 
 Responsável: Celeste Amparo
-Testemunha: ________]] },
-	{ id = "inv_fita", title = "Fita de bordo, Arquivo, 3h02", chapter = C, order = 17, style = "tape", category = "recording", sectors = { "arquivo", "observacao" },
+Testemunha: ________]],
+	},
+	{
+		id = "inv_fita",
+		title = "Fita de bordo, Arquivo, 3h02",
+		chapter = C,
+		order = 17,
+		style = "tape",
+		category = "recording",
+		sectors = { "arquivo", "observacao" },
 		body = [[[ruído de gavetas]
 
 CELESTE: Abreu. Confere. Alencar. Confere. Almada… confere.
@@ -57,8 +80,16 @@ CELESTE: O nome está em branco. Eu nunca deixo o nome em branco.
 
 [máquina de escrever: seis teclas. uma campainha.]
 
-[a fita segue por quarenta minutos. ouve-se alguém folheando com muito cuidado.]] .. "]" },
-	{ id = "inv_bilhete", title = "Bilhete preso na garrafa de café", chapter = C, order = 24, style = "handwritten", category = "lore", sectors = { "manutencao", "arquivo" },
+[a fita segue por quarenta minutos. ouve-se alguém folheando com muito cuidado.]] .. "]",
+	},
+	{
+		id = "inv_bilhete",
+		title = "Bilhete preso na garrafa de café",
+		chapter = C,
+		order = 24,
+		style = "handwritten",
+		category = "lore",
+		sectors = { "manutencao", "arquivo" },
 		body = [[Para a moça do Arquivo, que faz o café bom:
 
 Fui agradecer e ninguém soube me dizer o seu nome. O pessoal ficou me olhando. A Dalva disse “a gente sempre tomou café daqui, não foi?”, e foi mudando de assunto.
@@ -69,8 +100,16 @@ O café continua aparecendo às quatro. Hoje tinha uma ficha embaixo da garrafa,
 
 Achei que era brincadeira. Agora assino e fico contando.
 
-Osvald]] },
-	{ id = "inv_parecer", title = "Parecer da Direção sobre a ficha excedente", chapter = C, order = 32, style = "memo", category = "lore", sectors = { "administracao" },
+Osvald]],
+	},
+	{
+		id = "inv_parecer",
+		title = "Parecer da Direção sobre a ficha excedente",
+		chapter = C,
+		order = 32,
+		style = "memo",
+		category = "lore",
+		sectors = { "administracao" },
 		body = [[Ministério, atenção: Setor de Pessoal
 9 de agosto de 1978
 
@@ -82,8 +121,16 @@ Contratem outra arquivista. Não digam a ela por que a cadeira está quente.
 
 Determino ainda que ninguém trabalhe sozinho com listas de nomes depois das dezoito horas, e que se chamem uns aos outros em voz alta ao trocar de sala.
 
-Ondina Teles]] },
-	{ id = "res_mudanca", title = "Carta da moradora do bloco B", chapter = R, order = 15, style = "handwritten", category = "lore", sectors = { "manutencao", "enfermaria", "administracao" },
+Ondina Teles]],
+	},
+	{
+		id = "res_mudanca",
+		title = "Carta da moradora do bloco B",
+		chapter = R,
+		order = 15,
+		style = "handwritten",
+		category = "lore",
+		sectors = { "manutencao", "enfermaria", "administracao" },
 		body = [[Mamãe,
 
 A casa funcional é pequena mas tem cobogó e bate sol de manhã. O Nelson pendurou a rede.
@@ -96,8 +143,16 @@ Ontem apareceu na porta do quarto uma plaquinha dessas de banheiro. OCUPADO. As 
 
 Hoje alguém bateu de volta.
 
-Beijo da Lúcia]] },
-	{ id = "res_vistoria", title = "Laudo de vistoria, Ala Residencial", chapter = R, order = 28, style = "form", category = "lore", sectors = { "manutencao", "maquinas", "subsolo" },
+Beijo da Lúcia]],
+	},
+	{
+		id = "res_vistoria",
+		title = "Laudo de vistoria, Ala Residencial",
+		chapter = R,
+		order = 28,
+		style = "form",
+		category = "lore",
+		sectors = { "manutencao", "maquinas", "subsolo" },
 		body = [[ENGENHARIA PREDIAL — 3 de março de 1981
 
 Unidade 7, quarto dos fundos
@@ -113,13 +168,22 @@ Recomendo recolocar os móveis e desocupar o bloco.
 
 Recomendo também que se desocupe primeiro e se recolham os móveis nunca.
 
-Eng. L. Quirino]] },
-	{ id = "res_foto", title = "Fotografia: churrasco do bloco B", chapter = R, order = 35, style = "photo", category = "photo", sectors = { "escritorio", "observacao", "manutencao" },
+Eng. L. Quirino]],
+	},
+	{
+		id = "res_foto",
+		title = "Fotografia: churrasco do bloco B",
+		chapter = R,
+		order = 35,
+		style = "photo",
+		category = "photo",
+		sectors = { "escritorio", "observacao", "manutencao" },
 		body = [[Colorida, desbotada para o laranja. Domingo, dezembro de 1980.
 
 Onze adultos e quatro crianças em volta de uma mesa de porta velha. Todos olham para a câmera, menos uma menina, que olha para cima.
 
 Ao fundo, as janelas da Unidade 7. Na do quarto vazio vê-se a cortina, e atrás da cortina o encosto de uma cadeira, e outra cadeira por cima, e a dobra de alguma coisa que não é cadeira, encostada no vidro como quem dormiu sentado.
 
-No verso, com letra de mulher: “todo mundo que mora aqui”. E, depois, com outra caneta: “todo mundo mesmo”.]] },
+No verso, com letra de mulher: “todo mundo que mora aqui”. E, depois, com outra caneta: “todo mundo mesmo”.]],
+	},
 }

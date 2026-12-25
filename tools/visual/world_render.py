@@ -136,7 +136,7 @@ for i in pick:
     # o ambiente do Roblox atravessa parede: aqui é uma luz sem sombra junto da câmera
     f = bpy.data.objects.new("amb", bpy.data.lights.new("amb", "SUN")); f.data.use_shadow = False
     for q, e in ((Vector((0, 0, -1)), 1.6), (Vector((0, 0, 1)), 1.0), (Vector((1, .3, 0)), 0.9), (Vector((-1, .2, 0)), 0.9), (Vector((.2, 1, 0)), 0.9), (Vector((.1, -1, 0)), 0.9)):
-        f = bpy.data.objects.new("amb", bpy.data.lights.new("amb", "SUN")); f.data.color = [lin(x) for x in am]; f.data.energy = e; f.data.use_shadow = False; f.rotation_euler = q.to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(f)
+        f = bpy.data.objects.new("amb", bpy.data.lights.new("amb", "SUN")); f.data.color = [lin(x) for x in am]; f.data.energy = e * 2.4; f.data.use_shadow = False; f.rotation_euler = q.to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(f)
     for L in v["lights"]:
         M = mat(L["cf"]); face = {"Bottom": (0, -1, 0), "Top": (0, 1, 0), "Front": (0, 0, -1), "Back": (0, 0, 1), "Left": (-1, 0, 0), "Right": (1, 0, 0)}[L["face"]]
         d = (M.to_3x3() @ Vector(face)).normalized(); s = L["size"]; half = abs(face[0]) * s[0] / 2 + abs(face[1]) * s[1] / 2 + abs(face[2]) * s[2] / 2

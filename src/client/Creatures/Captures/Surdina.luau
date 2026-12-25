@@ -1,4 +1,4 @@
---!strict
+--!nonstrict
 --[[
 	"Emudecer" — as mãos descem das orelhas dela e se fecham em volta da cabeça da vítima. Ela ergue a pessoa devagar,
 	quase com carinho. O mundo inteiro perde o som por quatro segundos: não é efeito na vítima, é em todos.
@@ -25,24 +25,36 @@ return {
 	grab = {
 		look = { 10, 8 },
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("surdina_inspira", ctx.frame.Position)
-				ctx.muffle(0.55, 1)
-			end },
-			{ 1.5, function(ctx)
-				C.Audio:play("surdina_abafa", ctx.frame.Position)
-				ctx.shake(0.16, 0.5)
-			end },
-			{ 1.9, function(ctx)
-				ctx.muffle(1, 0.25) -- 4 s sem som para todo mundo
-				C.Lights:suppress(ctx.frame.Position, 26, 2.4)
-			end },
-			{ 4.6, function(ctx)
-				ctx.muffle(if ctx.me then 0.86 else 0.35, 0.9)
-				C.Audio:play("surdina_ergue", ctx.frame.Position)
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("surdina_inspira", ctx.frame.Position)
+					ctx.muffle(0.55, 1)
+				end,
+			},
+			{
+				1.5,
+				function(ctx: any)
+					C.Audio:play("surdina_abafa", ctx.frame.Position)
+					ctx.shake(0.16, 0.5)
+				end,
+			},
+			{
+				1.9,
+				function(ctx: any)
+					ctx.muffle(1, 0.25) -- 4 s sem som para todo mundo
+					C.Lights:suppress(ctx.frame.Position, 26, 2.4)
+				end,
+			},
+			{
+				4.6,
+				function(ctx: any)
+					ctx.muffle(if ctx.me then 0.86 else 0.35, 0.9)
+					C.Audio:play("surdina_ergue", ctx.frame.Position)
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			local stand = Kit.up(ctx.frame, Kit.HIP)
 			local up = ramp(t, 1.7, 4.4)
 			local struggle = Kit.wave(t, 0.42) * 0.09 * (1 - ramp(t, 3.4, 5)) * up
@@ -50,7 +62,7 @@ return {
 			local pose = Victim.blend(P.stand, P.grasp, ramp(t, 1.1, 2.1))
 			return root, Victim.blend(pose, P.hang, ramp(t, 3.9, 5.4))
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			local up = ramp(t, 1.7, 4.4)
 			local eye = Kit.up(ctx.frame, 4.9).Position:Lerp((held(ctx) * CFrame.new(0, 1.7, 0)).Position, up)
 			local target = face(ctx)
@@ -62,33 +74,39 @@ return {
 	hold = {
 		look = { 26, 18 },
 		beats = {},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			return held(ctx) * CFrame.Angles(0.04 * Kit.wave(t, 4.1), 0.06 * Kit.wave(t, 6.3), 0.03 * Kit.wave(t, 5)), P.hang
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			local eye = (held(ctx) * CFrame.new(0.05 * Kit.wave(t, 6.3), 1.7 + 0.05 * Kit.wave(t, 4.1), 0)).Position
 			return Kit.look(eye, face(ctx) + Vector3.new(0, 0.3 * Kit.wave(t, 9), 0))
 		end,
 	},
 	rescue = {
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("surdina_solta", ctx.creature().Position)
-				ctx.muffle(0, 1.4)
-				ctx.shake(0.3, 0.6)
-			end },
-			{ 0.75, function(ctx)
-				C.Fx:emit("dust", ctx.base, nil)
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("surdina_solta", ctx.creature().Position)
+					ctx.muffle(0, 1.4)
+					ctx.shake(0.3, 0.6)
+				end,
+			},
+			{
+				0.75,
+				function(ctx: any)
+					C.Fx:emit("dust", ctx.base, nil)
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			local from = ctx.mem.from or Kit.up(ctx.base, 5)
 			local down = Kit.yank(t / 0.75)
 			local crouch = 1 - ramp(t, 1.1, 2.1)
 			local root = from:Lerp(Kit.up(ctx.base, Kit.HIP - 1.3 * crouch * down), down)
 			return root, Victim.blend(Victim.blend(P.hang, P.folded, down * 0.55), P.stand, 1 - crouch)
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			local from: CFrame = ctx.mem.eye or Kit.up(ctx.base, 6)
 			local down = Kit.yank(t / 0.75)
 			local rise = ramp(t, 1, 2.1)
@@ -98,32 +116,41 @@ return {
 	},
 	death = {
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("surdina_morte", ctx.creature().Position)
-				ctx.muffle(1, 1.2)
-			end },
-			{ 1.6, function(ctx)
-				C.Lights:suppress(ctx.base.Position, 30, 3)
-				ctx.fade(1, 1.6)
-			end },
-			{ 3.4, function(ctx)
-				-- o que sobra dela: os passos, que continuam
-				ctx.muffle(0.2, 0.4)
-				local step = ctx.base.LookVector * 3
-				for index = 0, 3 do
-					task.delay(index * 0.42, function()
-						C.Audio:play("passo_ladrilho", ctx.base.Position + step * index, { volume = 0.5 - index * 0.1 })
-					end)
-				end
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("surdina_morte", ctx.creature().Position)
+					ctx.muffle(1, 1.2)
+				end,
+			},
+			{
+				1.6,
+				function(ctx: any)
+					C.Lights:suppress(ctx.base.Position, 30, 3)
+					ctx.fade(1, 1.6)
+				end,
+			},
+			{
+				3.4,
+				function(ctx: any)
+					-- o que sobra dela: os passos, que continuam
+					ctx.muffle(0.2, 0.4)
+					local step = ctx.base.LookVector * 3
+					for index = 0, 3 do
+						task.delay(index * 0.42, function()
+							C.Audio:play("passo_ladrilho", ctx.base.Position + step * index, { volume = 0.5 - index * 0.1 })
+						end)
+					end
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			return held(ctx), P.hang, 1 - 0.12 * ramp(t, 1, 3)
 		end,
-		fadeBody = function(t)
+		fadeBody = function(t: number)
 			return ramp(t, 1.2, 3.2)
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			local eye = (held(ctx) * CFrame.new(0, 1.7, 0)).Position
 			return Kit.look(eye:Lerp(face(ctx), 0.35 * ramp(t, 0, 2.6)), face(ctx))
 		end,

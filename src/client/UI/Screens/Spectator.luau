@@ -38,8 +38,26 @@ return {
 			Position = UDim2.new(0, 14, 0.5, 0),
 		})
 		stamp.Parent = card
-		text({ style = "label", size = Text.small, color = Color.inkSoft, text = "ACOMPANHANDO", auto = false, Position = UDim2.fromOffset(166, 12), Size = UDim2.fromOffset(170, 16), Parent = card })
-		local name = text({ style = "title", size = 24, auto = false, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(166, 30), Size = UDim2.fromOffset(if compact then 130 else 200, 30), Parent = card })
+		text({
+			style = "label",
+			size = Text.small,
+			color = Color.inkSoft,
+			text = "ACOMPANHANDO",
+			auto = false,
+			Position = UDim2.fromOffset(166, 12),
+			Size = UDim2.fromOffset(170, 16),
+			Parent = card,
+		})
+		local name = text({
+			style = "title",
+			size = 24,
+			auto = false,
+			TextWrapped = false,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Position = UDim2.fromOffset(166, 30),
+			Size = UDim2.fromOffset(if compact then 130 else 200, 30),
+			Parent = card,
+		})
 		local tap = Components.tap(40)
 		local row = create("Frame", {
 			BackgroundTransparency = 1,
@@ -68,8 +86,8 @@ return {
 			Visible = absent,
 			onActivate = function()
 				if os.clock() >= ready then
-					ready = os.clock() + COOLDOWN
-					;(C :: any).Spectator:signal()
+					ready = os.clock() + COOLDOWN;
+					(C :: any).Spectator:signal()
 				end
 			end,
 			Parent = row,

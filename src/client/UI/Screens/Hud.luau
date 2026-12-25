@@ -148,7 +148,12 @@ local function build(host: any, _data: any, ctx: any): any
 	local pockets = create("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 40), Parent = tape }, {
 		Components.layout(true, 5, { HorizontalAlignment = Enum.HorizontalAlignment.Center }),
 	})
-	local held = Components.dymo({ text = "", size = if compact then Text.small else 18, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1) })
+	local held = Components.dymo({
+		text = "",
+		size = if compact then Text.small else 18,
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.fromScale(0.5, 1),
+	})
 	held.Parent = tape
 	local battery = create("Frame", {
 		Name = "Carga",
@@ -169,8 +174,8 @@ local function build(host: any, _data: any, ctx: any): any
 		end
 		local stack = snapshot.carry or C.State:hand()
 		local label = if stack then nameOf(stack.id) else "MÃOS VAZIAS"
-		if stack and stack.count and stack.count > 1 then
-			label ..= ` ×{stack.count}`
+		if stack and stack.uses and stack.uses > 1 then
+			label ..= ` ×{stack.uses}`
 		end
 		Components.setDymo(held, label, if stack then Color.dymo else Color.dymoRed)
 		for _, slot in slots do
@@ -178,7 +183,7 @@ local function build(host: any, _data: any, ctx: any): any
 		end
 		table.clear(slots)
 		local selected = (C.State :: any):selected()
-		for index, item in snapshot.slots do
+		for index, item in snapshot.slots :: { any } do
 			local on = index == selected
 			local pocket = create("TextButton", {
 				Name = "Bolso" .. index,
@@ -436,7 +441,16 @@ local function build(host: any, _data: any, ctx: any): any
 					Rotation = 0.7,
 					Parent = calls,
 				}, { create("UIStroke", { Color = Color.stamp, Thickness = 1.5 }) })
-				local who3 = text({ style = "title", size = 19, color = Color.stamp, auto = false, TextWrapped = false, Position = UDim2.fromOffset(10, 4), Size = UDim2.new(1, -20, 0, 22), Parent = frame })
+				local who3 = text({
+					style = "title",
+					size = 19,
+					color = Color.stamp,
+					auto = false,
+					TextWrapped = false,
+					Position = UDim2.fromOffset(10, 4),
+					Size = UDim2.new(1, -20, 0, 22),
+					Parent = frame,
+				})
 				text({
 					size = Text.small - 1,
 					text = HOW[item.kind],
@@ -446,7 +460,13 @@ local function build(host: any, _data: any, ctx: any): any
 					Size = UDim2.new(1, -20, 1, -30),
 					Parent = frame,
 				})
-				local bar = create("Frame", { BackgroundColor3 = Color.stamp, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 4), Parent = frame })
+				local bar = create("Frame", {
+					BackgroundColor3 = Color.stamp,
+					AnchorPoint = Vector2.new(0, 1),
+					Position = UDim2.fromScale(0, 1),
+					Size = UDim2.new(1, 0, 0, 4),
+					Parent = frame,
+				})
 				card = { frame = frame, title = who3, bar = bar }
 				cards[item.userId] = card
 				Components.sound("ui_papel")

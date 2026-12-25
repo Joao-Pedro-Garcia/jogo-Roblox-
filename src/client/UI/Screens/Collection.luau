@@ -54,7 +54,13 @@ local function compose(host: any, data: any, ctx: any, trove: any): any
 	end
 	local function box(height: number): any
 		order += 1
-		return create("Frame", { BackgroundColor3 = Color.paperLight, BackgroundTransparency = 0.45, Size = UDim2.new(1, -Space.s, 0, height), LayoutOrder = order, Parent = list }, {
+		return create("Frame", {
+			BackgroundColor3 = Color.paperLight,
+			BackgroundTransparency = 0.45,
+			Size = UDim2.new(1, -Space.s, 0, height),
+			LayoutOrder = order,
+			Parent = list,
+		}, {
 			Components.stroke(Color.line, 1),
 		})
 	end
@@ -75,8 +81,26 @@ local function compose(host: any, data: any, ctx: any, trove: any): any
 				Parent = list,
 			})
 			Components.setSelected(head, open)
-			text({ style = "title", size = 20, auto = false, TextWrapped = false, text = if hidden then Logic.redact(chapter.title) else chapter.title, Size = UDim2.new(0.7, 0, 1, 0), Parent = inside })
-			text({ style = "label", size = Text.small, align = "Right", auto = false, color = Color.inkSoft, text = `{chapter.found} de {chapter.total}`, Position = UDim2.fromScale(0.7, 0), Size = UDim2.fromScale(0.3, 1), Parent = inside })
+			text({
+				style = "title",
+				size = 20,
+				auto = false,
+				TextWrapped = false,
+				text = if hidden then Logic.redact(chapter.title) else chapter.title,
+				Size = UDim2.new(0.7, 0, 1, 0),
+				Parent = inside,
+			})
+			text({
+				style = "label",
+				size = Text.small,
+				align = "Right",
+				auto = false,
+				color = Color.inkSoft,
+				text = `{chapter.found} de {chapter.total}`,
+				Position = UDim2.fromScale(0.7, 0),
+				Size = UDim2.fromScale(0.3, 1),
+				Parent = inside,
+			})
 			if open then
 				for _, entry in chapter.entries do
 					order += 1
@@ -88,7 +112,13 @@ local function compose(host: any, data: any, ctx: any, trove: any): any
 						Size = UDim2.new(1, -Space.s, 0, Components.tap(38)),
 						onActivate = function()
 							if entry.found then
-								C.UI:open("Reader", { id = entry.id, title = entry.doc.title, body = entry.doc.body, style = entry.doc.style, category = entry.doc.category })
+								C.UI:open("Reader", {
+									id = entry.id,
+									title = entry.doc.title,
+									body = entry.doc.body,
+									style = entry.doc.style,
+									category = entry.doc.category,
+								})
 							end
 						end,
 						Parent = list,
@@ -103,9 +133,35 @@ local function compose(host: any, data: any, ctx: any, trove: any): any
 		for index, rule in Rules do
 			local known = owned[tostring(index)] == true
 			local frame = box(if desk.compact then 66 else 74)
-			text({ style = "title", size = 34, color = Color.stamp, align = "Center", auto = false, text = tostring(index), Size = UDim2.new(0, 60, 1, 0), Parent = frame })
-			text({ size = 20, auto = false, text = if known then rule.text else Logic.redact(rule.text), Position = UDim2.fromOffset(66, 6), Size = UDim2.new(1, -76, 0, 28), Parent = frame })
-			text({ style = "hand", size = Text.body - 1, color = Color.pen, auto = false, valign = "Top", text = if known then rule.note else "", Position = UDim2.fromOffset(66, 34), Size = UDim2.new(1, -76, 1, -36), Parent = frame })
+			text({
+				style = "title",
+				size = 34,
+				color = Color.stamp,
+				align = "Center",
+				auto = false,
+				text = tostring(index),
+				Size = UDim2.new(0, 60, 1, 0),
+				Parent = frame,
+			})
+			text({
+				size = 20,
+				auto = false,
+				text = if known then rule.text else Logic.redact(rule.text),
+				Position = UDim2.fromOffset(66, 6),
+				Size = UDim2.new(1, -76, 0, 28),
+				Parent = frame,
+			})
+			text({
+				style = "hand",
+				size = Text.body - 1,
+				color = Color.pen,
+				auto = false,
+				valign = "Top",
+				text = if known then rule.note else "",
+				Position = UDim2.fromOffset(66, 34),
+				Size = UDim2.new(1, -76, 1, -36),
+				Parent = frame,
+			})
 		end
 	end
 	local function presences(profile: any)
@@ -137,11 +193,28 @@ local function compose(host: any, data: any, ctx: any, trove: any): any
 				LayoutOrder = order,
 				Parent = list,
 			}, { Components.stroke(Color.line, 1), create("UISizeConstraint", { MinSize = Vector2.new(0, 130) }) })
-			local shape = create("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(10, 10), Size = UDim2.fromOffset(110, 110), Parent = frame })
+			local shape = create(
+				"Frame",
+				{ BackgroundTransparency = 1, Position = UDim2.fromOffset(10, 10), Size = UDim2.fromOffset(110, 110), Parent = frame }
+			)
 			Parts.silhouette(id, { unknown = not known, Parent = shape })
-			local column = Components.stack({ gap = 3, Position = UDim2.fromOffset(134, 8), Size = UDim2.new(1, -146, 0, 0), Parent = frame })
-			text({ style = "title", size = 24, text = if known then Creatures[id].name else "▇▇▇▇▇▇▇▇", LayoutOrder = 1, Parent = column })
-			text({ style = "label", size = Text.small, color = Color.stamp, text = if known then entry.fills else "Preenche ▇▇▇▇▇▇▇", LayoutOrder = 2, Parent = column })
+			local column =
+				Components.stack({ gap = 3, Position = UDim2.fromOffset(134, 8), Size = UDim2.new(1, -146, 0, 0), Parent = frame })
+			text({
+				style = "title",
+				size = 24,
+				text = if known then Creatures[id].name else "▇▇▇▇▇▇▇▇",
+				LayoutOrder = 1,
+				Parent = column,
+			})
+			text({
+				style = "label",
+				size = Text.small,
+				color = Color.stamp,
+				text = if known then entry.fills else "Preenche ▇▇▇▇▇▇▇",
+				LayoutOrder = 2,
+				Parent = column,
+			})
 			text({ size = Text.body - 2, text = body, LayoutOrder = 3, Parent = column })
 			text({
 				style = "label",
@@ -166,9 +239,37 @@ local function compose(host: any, data: any, ctx: any, trove: any): any
 			local count = owned[id] or 0
 			local artifact = Artifacts[id]
 			local frame = box(if desk.compact then 58 else 62)
-			text({ style = "title", size = 19, auto = false, TextWrapped = false, text = if count > 0 then artifact.name else Logic.redact(artifact.name), Position = UDim2.fromOffset(12, 5), Size = UDim2.new(0.78, 0, 0, 24), Parent = frame })
-			text({ size = Text.small, color = Color.inkSoft, auto = false, valign = "Top", text = if count > 0 then artifact.desc else "ainda não recolhido", Position = UDim2.fromOffset(12, 30), Size = UDim2.new(1, -24, 1, -32), Parent = frame })
-			text({ style = "label", size = Text.small, align = "Right", auto = false, text = if count > 0 then `guardou {count}` else "falta", color = if count > 0 then Color.green else Color.stamp, Position = UDim2.new(0.78, 0, 0, 5), Size = UDim2.new(0.22, -12, 0, 24), Parent = frame })
+			text({
+				style = "title",
+				size = 19,
+				auto = false,
+				TextWrapped = false,
+				text = if count > 0 then artifact.name else Logic.redact(artifact.name),
+				Position = UDim2.fromOffset(12, 5),
+				Size = UDim2.new(0.78, 0, 0, 24),
+				Parent = frame,
+			})
+			text({
+				size = Text.small,
+				color = Color.inkSoft,
+				auto = false,
+				valign = "Top",
+				text = if count > 0 then artifact.desc else "ainda não recolhido",
+				Position = UDim2.fromOffset(12, 30),
+				Size = UDim2.new(1, -24, 1, -32),
+				Parent = frame,
+			})
+			text({
+				style = "label",
+				size = Text.small,
+				align = "Right",
+				auto = false,
+				text = if count > 0 then `guardou {count}` else "falta",
+				color = if count > 0 then Color.green else Color.stamp,
+				Position = UDim2.new(0.78, 0, 0, 5),
+				Size = UDim2.new(0.22, -12, 0, 24),
+				Parent = frame,
+			})
 		end
 	end
 	local function shelf(profile: any)
@@ -182,7 +283,12 @@ local function compose(host: any, data: any, ctx: any, trove: any): any
 		add({ size = Text.body, text = if #names > 0 then table.concat(names, " · ") else "Nenhuma. A planta parece completa." })
 		local fragments = Logic.count(Logic.map(profile, "fragments"))
 		add({ style = "title", size = Text.small, color = Color.green, text = "A PRIMEIRA PEÇA" })
-		add({ size = Text.body, text = if fragments == 0 then "▇▇▇ ▇▇▇▇▇▇ ▇▇▇▇▇▇▇" else `{fragments} de 3 pedaços. {if fragments >= 3 then "Ela encaixa num lugar só." else "Falta o resto da mão."}` })
+		add({
+			size = Text.body,
+			text = if fragments == 0
+				then "▇▇▇ ▇▇▇▇▇▇ ▇▇▇▇▇▇▇"
+				else `{fragments} de 3 pedaços. {if fragments >= 3 then "Ela encaixa num lugar só." else "Falta o resto da mão."}`,
+		})
 		add({ style = "title", size = Text.small, color = Color.green, text = "TROFÉUS" })
 		local all = {}
 		for _, trophy in Progress.Trophies do
@@ -194,9 +300,37 @@ local function compose(host: any, data: any, ctx: any, trove: any): any
 		for _, trophy in all :: { any } do
 			local have, goal = Logic.goal(trophy, profile)
 			local frame = box(54)
-			text({ style = "title", size = 19, auto = false, text = trophy.name, color = if have >= goal then Color.ink else Color.inkFaint, Position = UDim2.fromOffset(12, 4), Size = UDim2.new(0.6, 0, 0, 24), Parent = frame })
-			text({ size = Text.small, color = Color.inkSoft, auto = false, TextWrapped = false, text = trophy.desc, Position = UDim2.fromOffset(12, 28), Size = UDim2.new(0.74, 0, 0, 20), Parent = frame })
-			text({ style = "label", size = Text.small, align = "Right", auto = false, text = if have >= goal then "na estante" else `{have} de {goal}`, color = if have >= goal then Color.green else Color.inkSoft, Position = UDim2.new(0.74, 0, 0, 0), Size = UDim2.new(0.26, -12, 1, 0), Parent = frame })
+			text({
+				style = "title",
+				size = 19,
+				auto = false,
+				text = trophy.name,
+				color = if have >= goal then Color.ink else Color.inkFaint,
+				Position = UDim2.fromOffset(12, 4),
+				Size = UDim2.new(0.6, 0, 0, 24),
+				Parent = frame,
+			})
+			text({
+				size = Text.small,
+				color = Color.inkSoft,
+				auto = false,
+				TextWrapped = false,
+				text = trophy.desc,
+				Position = UDim2.fromOffset(12, 28),
+				Size = UDim2.new(0.74, 0, 0, 20),
+				Parent = frame,
+			})
+			text({
+				style = "label",
+				size = Text.small,
+				align = "Right",
+				auto = false,
+				text = if have >= goal then "na estante" else `{have} de {goal}`,
+				color = if have >= goal then Color.green else Color.inkSoft,
+				Position = UDim2.new(0.74, 0, 0, 0),
+				Size = UDim2.new(0.26, -12, 1, 0),
+				Parent = frame,
+			})
 		end
 	end
 

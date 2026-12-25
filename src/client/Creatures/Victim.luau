@@ -162,7 +162,13 @@ function Victim.new(character: Model, parent: Instance): any?
 	end
 	copy.Name = "Vitima"
 	for _, item in copy:GetDescendants() do
-		if item:IsA("LuaSourceContainer") or item:IsA("Sound") or item:IsA("Animator") or item:IsA("ProximityPrompt") or item:IsA("Light") then
+		if
+			item:IsA("LuaSourceContainer")
+			or item:IsA("Sound")
+			or item:IsA("Animator")
+			or item:IsA("ProximityPrompt")
+			or item:IsA("Light")
+		then
 			item:Destroy()
 		elseif item:IsA("Humanoid") then
 			-- fica só pela roupa (Shirt/Pants precisam dele); não simula nada

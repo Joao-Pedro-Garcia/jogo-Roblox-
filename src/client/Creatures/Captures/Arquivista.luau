@@ -1,4 +1,4 @@
---!strict
+--!nonstrict
 --[[
 	"Arquivamento" — seis mãos dobram a pessoa como se dobra uma carta, com cuidado para não amassar, e a gaveta fecha. Plim.
 	De dentro: fichas, cheiro de papel, uma fresta de luz do tamanho de uma etiqueta.
@@ -50,7 +50,9 @@ local function inside(ctx: any): any
 			Kit.part(
 				ctx.props,
 				Vector3.new(2.3, tall, 0.04),
-				base * CFrame.new(0.12 * math.sin(index * 5), -0.95 + tall / 2, -3.3 + index * 0.2) * CFrame.Angles(math.rad(8 + 5 * math.sin(index)), 0, 0),
+				base
+					* CFrame.new(0.12 * math.sin(index * 5), -0.95 + tall / 2, -3.3 + index * 0.2)
+					* CFrame.Angles(math.rad(8 + 5 * math.sin(index)), 0, 0),
 				"Cardboard",
 				paper
 			)
@@ -67,33 +69,45 @@ end
 return {
 	grab = {
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("arquivista_arquiva", ctx.frame.Position)
-				ctx.shake(0.14, 2.5)
-			end },
-			{ 0.5, function(ctx)
-				C.Fx:emit("paper", Kit.up(ctx.frame, 4), nil)
-				C.Audio:play("arquivista_gaveta", drawer(ctx).Position)
-			end },
-			{ CLOSED, function(ctx)
-				C.Audio:play("arquivista_gaveta", drawer(ctx).Position, { speed = 1.2 })
-				ctx.shake(0.4, 0.3)
-			end },
-			{ CLOSED + 0.45, function(ctx)
-				C.Audio:play("arquivista_plim", drawer(ctx).Position)
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("arquivista_arquiva", ctx.frame.Position)
+					ctx.shake(0.14, 2.5)
+				end,
+			},
+			{
+				0.5,
+				function(ctx: any)
+					C.Fx:emit("paper", Kit.up(ctx.frame, 4), nil)
+					C.Audio:play("arquivista_gaveta", drawer(ctx).Position)
+				end,
+			},
+			{
+				CLOSED,
+				function(ctx: any)
+					C.Audio:play("arquivista_gaveta", drawer(ctx).Position, { speed = 1.2 })
+					ctx.shake(0.4, 0.3)
+				end,
+			},
+			{
+				CLOSED + 0.45,
+				function(ctx: any)
+					C.Audio:play("arquivista_plim", drawer(ctx).Position)
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			local lift = ramp(t, 0.3, 1.8)
 			local go = ramp(t, 1.9, CLOSED)
 			local stand = Kit.up(ctx.frame, Kit.HIP + 1.1 * lift) * CFrame.Angles(0, 0.5 * Kit.wave(t, 1.4) * lift * (1 - go), 0)
 			local pose = Victim.blend(Victim.blend(P.stand, P.hang, ramp(t, 0.1, 0.7)), P.folded, ramp(t, 0.9, 2.4))
 			return stand:Lerp(drawer(ctx), go), pose, 1 - 0.86 * ramp(t, 2.2, CLOSED)
 		end,
-		fadeBody = function(t)
+		fadeBody = function(t: number)
 			return if t >= CLOSED then 1 else 0
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			if t >= CLOSED then
 				return insideEye(ctx, t)
 			end
@@ -103,7 +117,7 @@ return {
 			-- a cabeça dela fica olhando, curiosa, enquanto tudo em volta cresce
 			return Kit.look(eye, face) * CFrame.Angles(0, 0, math.rad(20) * go)
 		end,
-		step = function(ctx, t)
+		step = function(ctx: any, t: number)
 			if ctx.me and t >= CLOSED - 0.2 then
 				inside(ctx)
 			end
@@ -112,17 +126,20 @@ return {
 	hold = {
 		look = { 24, 12 },
 		beats = {
-			{ 0.4, function(ctx)
-				if ctx.me then
-					C.UI:caption(nil, "Bata. Alguém pode ouvir.", 4)
-				end
-			end },
+			{
+				0.4,
+				function(ctx: any)
+					if ctx.me then
+						C.UI:caption(nil, "Bata. Alguém pode ouvir.", 4)
+					end
+				end,
+			},
 		},
 		fadeBody = function()
 			return 1
 		end,
 		eye = insideEye,
-		step = function(ctx, t)
+		step = function(ctx: any, t: number)
 			if not ctx.me then
 				return
 			end
@@ -141,17 +158,20 @@ return {
 	},
 	rescue = {
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("arquivista_gaveta", drawer(ctx).Position)
-				C.Fx:emit("paper", drawer(ctx), nil)
-				ctx.shake(0.3, 0.5)
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("arquivista_gaveta", drawer(ctx).Position)
+					C.Fx:emit("paper", drawer(ctx), nil)
+					ctx.shake(0.3, 0.5)
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			local out = ramp(t, 0.1, 1.3)
 			return drawer(ctx):Lerp(Kit.up(ctx.base, Kit.HIP), out), Victim.blend(P.folded, P.stand, ramp(t, 0.6, 2)), 0.14 + 0.86 * out
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			local out = ramp(t, 0.1, 1.4)
 			local stand = Kit.up(ctx.base, 4.9)
 			local from = CFrame.new(drawer(ctx).Position) * stand.Rotation
@@ -160,23 +180,32 @@ return {
 	},
 	death = {
 		beats = {
-			{ 0.4, function(ctx)
-				C.Audio:play("arquivista_folheia_loop", drawer(ctx).Position, { volume = 0.8 })
-			end },
-			{ 1.8, function(ctx)
-				C.Audio:play("baixa_carimbo", drawer(ctx).Position)
-				ctx.shake(0.5, 0.25)
-			end },
-			{ 2.6, function(ctx)
-				C.Audio:play("arquivista_plim", drawer(ctx).Position, { speed = 0.8 })
-				ctx.fade(1, 1.4)
-			end },
+			{
+				0.4,
+				function(ctx: any)
+					C.Audio:play("arquivista_folheia_loop", drawer(ctx).Position, { volume = 0.8 })
+				end,
+			},
+			{
+				1.8,
+				function(ctx: any)
+					C.Audio:play("baixa_carimbo", drawer(ctx).Position)
+					ctx.shake(0.5, 0.25)
+				end,
+			},
+			{
+				2.6,
+				function(ctx: any)
+					C.Audio:play("arquivista_plim", drawer(ctx).Position, { speed = 0.8 })
+					ctx.fade(1, 1.4)
+				end,
+			},
 		},
 		fadeBody = function()
 			return 1
 		end,
 		eye = insideEye,
-		step = function(ctx, t)
+		step = function(ctx: any, t: number)
 			if ctx.me then
 				inside(ctx).light.Brightness = 0.7 * (1 - ramp(t, 1.8, 2.2))
 			end

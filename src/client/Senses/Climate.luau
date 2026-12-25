@@ -52,7 +52,7 @@ end
 
 -- Depósito 9: o único lugar morno do jogo.
 function Climate.base(): Look
-	return { ambient = { 0.24, 0.205, 0.165 }, fog = { 0.2, 0.17, 0.135 }, exposure = 0.35, density = 0.18, haze = 0.6 }
+	return { ambient = { 0.37, 0.32, 0.26 }, fog = { 0.24, 0.2, 0.155 }, exposure = 0.4, density = 0.18, haze = 0.6 }
 end
 
 local SETTLE = 0.9 -- segundos para o clima acompanhar uma mudança de setor

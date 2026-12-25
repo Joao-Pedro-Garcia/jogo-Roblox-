@@ -16,12 +16,20 @@ local STATUS = { active = "EM SERVIÇO", captured = "RETIDO", absent = "AUSENTE"
 return {
 	build = function(host: any, data: any, ctx: any): any
 		return Parts.screen(host, ctx, function(trove)
-			local desk = Parts.desk(host, ctx, trove, { title = "Monitor", code = "CIRCUITO FECHADO", kind = "crt", width = 860, height = 520 })
+			local desk =
+				Parts.desk(host, ctx, trove, { title = "Monitor", code = "CIRCUITO FECHADO", kind = "crt", width = 860, height = 520 })
 			local list = Components.list({ gap = 8, color = Color.amberDim, Parent = desk.body })
 			local info = data or {}
 			local facility = Facilities[info.facility] or Facilities.barro_preto
 			local function line(order: number, value: string, size: number?, color: Color3?): any
-				return text({ style = "terminal", size = size or Text.body, color = color or Color.amber, text = value, LayoutOrder = order, Parent = list })
+				return text({
+					style = "terminal",
+					size = size or Text.body,
+					color = color or Color.amber,
+					text = value,
+					LayoutOrder = order,
+					Parent = list,
+				})
 			end
 			line(1, Components.upper(facility.name), Text.lead)
 			local clock = line(2, "")
@@ -32,7 +40,12 @@ return {
 			end
 			for index, member in info.crew or {} do
 				local status = STATUS[member.status] or "—"
-				line(10 + index, `{status}{string.rep(".", math.max(2, 14 - #status))} {member.name}`, nil, if member.status == "active" then Color.amber else Color.amberDim)
+				line(
+					10 + index,
+					`{status}{string.rep(".", math.max(2, 14 - #status))} {member.name}`,
+					nil,
+					if member.status == "active" then Color.amber else Color.amberDim
+				)
 			end
 			local state = ReplicatedStorage:FindFirstChild("State")
 			desk:status("ATUALIZAÇÃO CONTÍNUA. NÃO TOCAR NO VIDRO.")

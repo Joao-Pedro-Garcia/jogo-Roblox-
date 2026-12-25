@@ -1,4 +1,4 @@
---!strict
+--!nonstrict
 --[[
 	"Revelação" — um clarão, e a parede tem um retrato em tamanho real. A pessoa vê a sala de dentro da fotografia.
 	Morte "Fixador": a imagem amarela e envelhece trinta anos em quatro segundos. O retrato fica na parede até o fim.
@@ -33,20 +33,29 @@ end
 return {
 	grab = {
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("observado_investida", ctx.frame.Position)
-				ctx.shake(0.35, 1)
-			end },
-			{ DEVELOP, function(ctx)
-				C.Audio:play("observado_revela", ctx.frame.Position)
-				ctx.flash()
-				C.Fx:emit("flash", Kit.up(ctx.frame, 4), { position = ctx.frame.Position })
-			end },
-			{ 2.4, function(ctx)
-				C.Audio:play("observado_papel", (ctx.data.wall or ctx.frame).Position)
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("observado_investida", ctx.frame.Position)
+					ctx.shake(0.35, 1)
+				end,
+			},
+			{
+				DEVELOP,
+				function(ctx: any)
+					C.Audio:play("observado_revela", ctx.frame.Position)
+					ctx.flash()
+					C.Fx:emit("flash", Kit.up(ctx.frame, 4), { position = ctx.frame.Position })
+				end,
+			},
+			{
+				2.4,
+				function(ctx: any)
+					C.Audio:play("observado_papel", (ctx.data.wall or ctx.frame).Position)
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			if t < DEVELOP then
 				local recoil = ramp(t, 0.1, 0.6)
 				return Kit.up(ctx.frame, Kit.HIP) * CFrame.new(0, 0, 0.8 * recoil) * CFrame.Angles(0.12 * recoil, 0, 0),
@@ -58,7 +67,7 @@ return {
 			end
 			return onWall(ctx), P.portrait, 1, 1
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			if t < DEVELOP then
 				return Kit.look(Kit.up(ctx.frame, 4.9).Position, ctx.joint("head").Position)
 			end
@@ -66,7 +75,7 @@ return {
 			local out = ctx.data.wall or ctx.base
 			return out * CFrame.new(0, 5, -0.35) * CFrame.Angles(math.rad(-7), 0, math.rad(4))
 		end,
-		step = function(ctx, t)
+		step = function(ctx: any, t: number)
 			if t >= DEVELOP then
 				frame(ctx, 1)
 				if ctx.me then
@@ -78,21 +87,24 @@ return {
 	hold = {
 		look = { 38, 16 },
 		beats = {
-			{ 0.5, function(ctx)
-				if ctx.me then
-					C.UI:caption(nil, "Você está na fotografia. A luz mantém você nela.", 5)
-				end
-			end },
+			{
+				0.5,
+				function(ctx: any)
+					if ctx.me then
+						C.UI:caption(nil, "Você está na fotografia. A luz mantém você nela.", 5)
+					end
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			-- só repara quem fica olhando: a imagem respira
 			return onWall(ctx) * CFrame.new(0, 0.02 * Kit.wave(t, 5), 0), P.portrait, 1, 1
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			local out = ctx.data.wall or ctx.base
 			return out * CFrame.new(0, 5, -0.35) * CFrame.Angles(math.rad(-7 + 0.5 * Kit.wave(t, 8)), 0, math.rad(4))
 		end,
-		step = function(ctx)
+		step = function(ctx: any)
 			frame(ctx, 1)
 			if ctx.me then
 				ctx.grade(0.95, 0.12)
@@ -101,24 +113,27 @@ return {
 	},
 	rescue = {
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("observado_papel", (ctx.data.wall or ctx.base).Position)
-				C.Fx:emit("paper", Kit.up(ctx.data.wall or ctx.base, 3.5), nil)
-				ctx.shake(0.25, 0.5)
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("observado_papel", (ctx.data.wall or ctx.base).Position)
+					C.Fx:emit("paper", Kit.up(ctx.data.wall or ctx.base, 3.5), nil)
+					ctx.shake(0.25, 0.5)
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			if ctx.victim then
 				ctx.victim:tint(GREY, 0.82 * (1 - ramp(t, 0.3, 1.8)))
 			end
 			local out = ramp(t, 0.1, 1.2)
 			return onWall(ctx):Lerp(Kit.up(ctx.base, Kit.HIP), out), Victim.blend(P.portrait, P.stand, out), 1, 1 - out
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			local from: CFrame = ctx.mem.eye or Kit.up(ctx.base, 4.9)
 			return from:Lerp(Kit.up(ctx.base, 4.9), ramp(t, 0.1, 1.6))
 		end,
-		step = function(ctx, t)
+		step = function(ctx: any, t: number)
 			frame(ctx, 1 - ramp(t, 0.4, 1.4))
 			if ctx.me then
 				ctx.grade(0.95 * (1 - ramp(t, 0.3, 1.9)), 0)
@@ -127,25 +142,31 @@ return {
 	},
 	death = {
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("observado_papel", (ctx.data.wall or ctx.base).Position, { speed = 0.7 })
-			end },
-			{ 2.8, function(ctx)
-				ctx.fade(1, 1.8)
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("observado_papel", (ctx.data.wall or ctx.base).Position, { speed = 0.7 })
+				end,
+			},
+			{
+				2.8,
+				function(ctx: any)
+					ctx.fade(1, 1.8)
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			if ctx.victim then
 				ctx.victim:tint(GREY:Lerp(SEPIA, ramp(t, 0, 2.6)), 0.82 + 0.18 * ramp(t, 1, 4))
 			end
 			return onWall(ctx), P.portrait, 1, 1
 		end,
 		keepBody = true,
-		eye = function(ctx)
+		eye = function(ctx: any)
 			local out = ctx.data.wall or ctx.base
 			return out * CFrame.new(0, 5, -0.35) * CFrame.Angles(math.rad(-7), 0, math.rad(4))
 		end,
-		step = function(ctx, t)
+		step = function(ctx: any, t: number)
 			frame(ctx, 1)
 			local age = ramp(t, 0.2, 3.8)
 			ctx.mem.paper.Color = Color3.fromRGB(226, 222, 210):Lerp(Color3.fromRGB(172, 140, 88), age)

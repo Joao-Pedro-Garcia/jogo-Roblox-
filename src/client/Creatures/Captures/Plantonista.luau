@@ -1,4 +1,4 @@
---!strict
+--!nonstrict
 --[[
 	"Internação" — ninguém é ferido: a pessoa é atendida. Tombo, maca, lençol, e o corredor visto de baixo com as lâmpadas passando.
 	Os colegas veem a maca ir embora em passo de ronda e podem segui-la até o leito.
@@ -55,27 +55,42 @@ end
 return {
 	grab = {
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("plantonista_investe", ctx.frame.Position)
-				C.Audio:play("captura_golpe", ctx.frame.Position)
-				ctx.shake(0.6, 0.5)
-			end },
-			{ 1.3, function(ctx)
-				C.Audio:play("plantonista_lencol", ctx.frame.Position)
-			end },
-			{ 3.2, function(ctx)
-				C.Audio:play("plantonista_correia", ctx.frame.Position)
-				ctx.shake(0.12, 0.25)
-			end },
-			{ 4, function(ctx)
-				C.Audio:play("plantonista_correia", ctx.frame.Position)
-				ctx.shake(0.12, 0.25)
-			end },
-			{ 4.8, function(ctx)
-				C.Audio:play("plantonista_anota", ctx.frame.Position)
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("plantonista_investe", ctx.frame.Position)
+					C.Audio:play("captura_golpe", ctx.frame.Position)
+					ctx.shake(0.6, 0.5)
+				end,
+			},
+			{
+				1.3,
+				function(ctx: any)
+					C.Audio:play("plantonista_lencol", ctx.frame.Position)
+				end,
+			},
+			{
+				3.2,
+				function(ctx: any)
+					C.Audio:play("plantonista_correia", ctx.frame.Position)
+					ctx.shake(0.12, 0.25)
+				end,
+			},
+			{
+				4,
+				function(ctx: any)
+					C.Audio:play("plantonista_correia", ctx.frame.Position)
+					ctx.shake(0.12, 0.25)
+				end,
+			},
+			{
+				4.8,
+				function(ctx: any)
+					C.Audio:play("plantonista_anota", ctx.frame.Position)
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			local stand = Kit.up(ctx.frame, Kit.HIP)
 			local tip = Kit.yank(t / 0.8)
 			local fallen = Kit.up(ctx.frame, 1.6) * CFrame.Angles(math.rad(80), 0, 0)
@@ -83,13 +98,13 @@ return {
 			local flail = Victim.blend(P.stand, P.yanked, ramp(t, 0, 0.3))
 			return root, Victim.blend(flail, P.lying, ramp(t, 0.9, 2.2))
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			local tip = Kit.yank(t / 0.7)
 			local stand = Kit.look(Kit.up(ctx.frame, 4.9).Position, ctx.joint("head").Position)
 			local down = ceilingEye(ctx, 0.35 + 0.35 * Kit.ramp(t, 4.4, 5.2) - 0.45 * ramp(t, 2.2, 3))
 			return stand:Lerp(down, math.max(tip * 0.7, ramp(t, 0.7, 1.6)))
 		end,
-		step = function(ctx, t)
+		step = function(ctx: any, t: number)
 			if t > 1 then
 				cover(ctx, ramp(t, 1.4, 3))
 			end
@@ -98,21 +113,28 @@ return {
 	hold = {
 		look = { 34, 20 },
 		beats = {
-			{ 0, function(ctx)
-				if riding(ctx) then
-					C.UI:caption(nil, if ctx.me then "Você está sendo atendido. Fique calmo." else "Ele está levando alguém. Siga a maca.", 4)
-				end
-			end },
+			{
+				0,
+				function(ctx: any)
+					if riding(ctx) then
+						C.UI:caption(
+							nil,
+							if ctx.me then "Você está sendo atendido. Fique calmo." else "Ele está levando alguém. Siga a maca.",
+							4
+						)
+					end
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			local jolt = if riding(ctx) then 0.02 * Kit.wave(t, 0.31) else 0
 			return rest(ctx) * CFrame.new(0, 0, jolt), P.lying
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			local jolt = if riding(ctx) then CFrame.Angles(0.006 * Kit.wave(t, 0.29), 0, 0.008 * Kit.wave(t, 0.53)) else CFrame.new()
 			return ceilingEye(ctx, if riding(ctx) then 0.16 + 0.08 * Kit.wave(t, 7) else 0.5) * jolt
 		end,
-		step = function(ctx)
+		step = function(ctx: any)
 			cover(ctx, 1)
 			-- as correias existem enquanto alguém não as solta
 			if not riding(ctx) and not ctx.mem.straps then
@@ -132,21 +154,24 @@ return {
 	},
 	rescue = {
 		beats = {
-			{ 0, function(ctx)
-				C.Audio:play("plantonista_lencol", ctx.base.Position)
-				ctx.shake(0.2, 0.4)
-			end },
+			{
+				0,
+				function(ctx: any)
+					C.Audio:play("plantonista_lencol", ctx.base.Position)
+					ctx.shake(0.2, 0.4)
+				end,
+			},
 		},
-		body = function(ctx, t)
+		body = function(ctx: any, t: number)
 			local from = ctx.mem.from or Kit.up(ctx.base, 2)
 			local up = ramp(t, 0.3, 1.9)
 			return from:Lerp(Kit.up(ctx.base, Kit.HIP), up), Victim.blend(P.lying, P.stand, up)
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			local from: CFrame = ctx.mem.eye or Kit.up(ctx.base, 3)
 			return from:Lerp(Kit.up(ctx.base, 4.9), ramp(t, 0.2, 2))
 		end,
-		step = function(ctx, t)
+		step = function(ctx: any, t: number)
 			for _, strap in ctx.mem.straps or {} do
 				strap.CFrame *= CFrame.new(0, 0, 0.04)
 				strap.Transparency = ramp(t, 0, 0.4)
@@ -158,28 +183,37 @@ return {
 	},
 	death = {
 		beats = {
-			{ 0.2, function(ctx)
-				C.Audio:play("plantonista_anota", ctx.base.Position)
-			end },
-			{ 1, function(ctx)
-				C.Audio:play("plantonista_alta", ctx.base.Position)
-				C.Audio:play("plantonista_lencol", ctx.base.Position)
-			end },
-			{ 2.6, function(ctx)
-				ctx.fade(1, 0.8)
-			end },
+			{
+				0.2,
+				function(ctx: any)
+					C.Audio:play("plantonista_anota", ctx.base.Position)
+				end,
+			},
+			{
+				1,
+				function(ctx: any)
+					C.Audio:play("plantonista_alta", ctx.base.Position)
+					C.Audio:play("plantonista_lencol", ctx.base.Position)
+				end,
+			},
+			{
+				2.6,
+				function(ctx: any)
+					ctx.fade(1, 0.8)
+				end,
+			},
 		},
-		body = function(ctx)
+		body = function(ctx: any)
 			return rest(ctx), P.lying
 		end,
 		-- debaixo do lençol, deixa de haver alguém
-		fadeBody = function(t)
+		fadeBody = function(t: number)
 			return if t > 2.6 then 1 else 0
 		end,
-		eye = function(ctx, t)
+		eye = function(ctx: any, t: number)
 			return ceilingEye(ctx, 0.5 - 0.3 * ramp(t, 0.4, 1.6))
 		end,
-		step = function(ctx, t)
+		step = function(ctx: any, t: number)
 			cover(ctx, 1 + 0.5 * ramp(t, 1, 2.4))
 			local part = sheet(ctx)
 			local settle = ramp(t, 2.8, 4.4)

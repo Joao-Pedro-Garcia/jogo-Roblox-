@@ -39,7 +39,14 @@ function Props.bancada_pia(b)
 	-- escorredor de vidraria
 	b:box({ 1.7, 1.6, 0.12 }, { -1.4, 4.1, 1.2 }, "Wood", b.palette.wood)
 	for index = 0, 5 do
-		b:cyl(0.05, 0.5, { -2 + (index % 3) * 0.6, 3.8 + math.floor(index / 3) * 0.7, 0.95 }, "Wood", b.palette.woodDark, { axis = "z", rot = { -20, 0, 0 }, shadow = false })
+		b:cyl(
+			0.05,
+			0.5,
+			{ -2 + (index % 3) * 0.6, 3.8 + math.floor(index / 3) * 0.7, 0.95 },
+			"Wood",
+			b.palette.woodDark,
+			{ axis = "z", rot = { -20, 0, 0 }, shadow = false }
+		)
 	end
 	b:cyl(0.4, 0.7, { -2, 3.9, 0.85 }, "Glass", b.palette.glass, { transparency = 0.5, shadow = false })
 end
@@ -54,7 +61,14 @@ function Props.ilha_lab(b)
 		b:box({ 7, 0.1, 0.9 }, { 0, y, 0 }, "Wood", b.palette.wood)
 		for index = 0, 6 do
 			if b:chance(0.6) then
-				Kit.bottle(b, -3 + index, y + 0.05, 0, b.rng:range(0.45, 0.72), b.rng:pick({ { 116, 70, 32 }, { 172, 188, 178 }, { 60, 70, 96 } }))
+				Kit.bottle(
+					b,
+					-3 + index,
+					y + 0.05,
+					0,
+					b.rng:range(0.45, 0.72),
+					b.rng:pick({ { 116, 70, 32 }, { 172, 188, 178 }, { 60, 70, 96 } })
+				)
 			end
 		end
 	end
@@ -88,7 +102,14 @@ function Props.estante_amostras(b)
 				b:cyl(0.6, 0.02, { -2 + index * 0.8, y + 0.02, 0 }, "SmoothPlastic", IVORY, QUIET)
 			elseif b:chance(0.72) then
 				local tall = b.rng:range(0.5, 0.8)
-				b:cyl(0.52, tall, { -2 + index * 0.8, y + tall / 2, 0 }, "Glass", { 168, 176, 140 }, { transparency = 0.35, shadow = false })
+				b:cyl(
+					0.52,
+					tall,
+					{ -2 + index * 0.8, y + tall / 2, 0 },
+					"Glass",
+					{ 168, 176, 140 },
+					{ transparency = 0.35, shadow = false }
+				)
 				b:cyl(0.54, 0.12, { -2 + index * 0.8, y + tall, 0 }, "Metal", b.palette.metalDark, QUIET)
 			end
 		end
@@ -138,7 +159,12 @@ local BOARDS = {
 function Props.quadro_negro(b)
 	b:box({ 7, 4, 0.16 }, { 0, 2, 0.1 }, "Wood", b.palette.wood)
 	local slate = b:box({ 6.6, 3.6, 0.06 }, { 0, 2, 0 }, "Slate", { 44, 62, 54 }, QUIET)
-	b:label(slate, "Front", b.prop.text or BOARDS[(b.prop.variant or 1) % #BOARDS + 1], { font = "Kalam", color = { 206, 210, 200 }, transparency = 0.12 })
+	b:label(
+		slate,
+		"Front",
+		b.prop.text or BOARDS[(b.prop.variant or 1) % #BOARDS + 1],
+		{ font = "Kalam", color = { 206, 210, 200 }, transparency = 0.12 }
+	)
 	b:box({ 6.4, 0.1, 0.32 }, { 0, 0.12, -0.1 }, "Wood", b.palette.wood, QUIET)
 	b:box({ 0.6, 0.16, 0.22 }, { 2.4, 0.25, -0.12 }, "Fabric", IVORY, QUIET)
 end
@@ -163,7 +189,13 @@ function Props.campanula_vacuo(b)
 	b:cyl(0.5, 0.4, { 0, 7.35, 0 }, "Metal", b.palette.brass, QUIET)
 	if b.prop.data and b.prop.data.cracked then
 		for index = 0, 4 do
-			b:box({ 0.03, 1.6, 0.03 }, { 1.2 + 0.3 * math.sin(index * 2), 5, -1.45 + index * 0.12 }, "SmoothPlastic", { 232, 238, 236 }, { rot = { 10, 0, index * 34 }, shadow = false })
+			b:box(
+				{ 0.03, 1.6, 0.03 },
+				{ 1.2 + 0.3 * math.sin(index * 2), 5, -1.45 + index * 0.12 },
+				"SmoothPlastic",
+				{ 232, 238, 236 },
+				{ rot = { 10, 0, index * 34 }, shadow = false }
+			)
 		end
 		b:box({ 1.6, 0.03, 1.2 }, { 0.8, 3.12, -0.8 }, "Glass", b.palette.glass, { transparency = 0.3, shadow = false })
 	else
@@ -187,8 +219,21 @@ function Props.painel_vacuo(b)
 	b:box({ 4.2, 3, 1.7 }, { 0, 1.5, 0 }, "Metal", b:wear({ 112, 124, 118 }))
 	b:box({ 4.2, 4, 0.8 }, { 0, 5, 0.42 }, "Metal", b:wear({ 112, 124, 118 }))
 	for index = 0, 3 do
-		b:cyl(0.82, 0.1, { -1.45 + (index % 2) * 1.1, 5.9 - math.floor(index / 2) * 1.2, -0.02 }, "SmoothPlastic", IVORY, { axis = "z", shadow = false })
-		b:box({ 0.05, 0.34, 0.04 }, { -1.45 + (index % 2) * 1.1, 6 - math.floor(index / 2) * 1.2, -0.09 }, "SmoothPlastic", RED, { rot = { 0, 0, index * 38 - 60 }, shadow = false })
+		b:cyl(
+			0.82,
+			0.1,
+			{ -1.45 + (index % 2) * 1.1, 5.9 - math.floor(index / 2) * 1.2, -0.02 },
+			"SmoothPlastic",
+			IVORY,
+			{ axis = "z", shadow = false }
+		)
+		b:box(
+			{ 0.05, 0.34, 0.04 },
+			{ -1.45 + (index % 2) * 1.1, 6 - math.floor(index / 2) * 1.2, -0.09 },
+			"SmoothPlastic",
+			RED,
+			{ rot = { 0, 0, index * 38 - 60 }, shadow = false }
+		)
 	end
 	local screen = b:box({ 1.5, 1.2, 0.08 }, { 1.1, 5.6, -0.02 }, "SmoothPlastic", Kit.SCREEN, QUIET)
 	b:label(screen, "Front", "0,000", { font = "RobotoMono", color = Kit.AMBER, lightInfluence = 0.1 })
@@ -210,7 +255,13 @@ function Props.piso_raspado(b)
 		local angle = index * 36 + 9 * math.sin(index * 3)
 		local r = math.rad(angle)
 		local long = 2.6 + 1.2 * math.abs(math.sin(index * 5))
-		b:box({ long, 0.03, 0.16 }, { math.cos(r) * (1.8 + long / 2), 0.03, -math.sin(r) * (1.8 + long / 2) }, "Concrete", { 58, 54, 50 }, { rot = { 0, angle, 0 }, shadow = false })
+		b:box(
+			{ long, 0.03, 0.16 },
+			{ math.cos(r) * (1.8 + long / 2), 0.03, -math.sin(r) * (1.8 + long / 2) },
+			"Concrete",
+			{ 58, 54, 50 },
+			{ rot = { 0, angle, 0 }, shadow = false }
+		)
 	end
 end
 
@@ -224,16 +275,28 @@ function Props.painel_anecoico(b)
 			local y = 0.92 + row * 1.83
 			if not (scraped and row == 2 and column == 0) then
 				local upright = (row + column) % 2 == 0
-				b:wedge({ if upright then 1.9 else 1.75, 0.8, if upright then 1.75 else 1.9 }, { -1 + column * 2, y, -0.12 }, "Fabric", b:wear(FOAM, 0.2), {
-					rot = { -90, 0, if upright then 0 else 90 },
-					shadow = false,
-				})
+				b:wedge(
+					{ if upright then 1.9 else 1.75, 0.8, if upright then 1.75 else 1.9 },
+					{ -1 + column * 2, y, -0.12 },
+					"Fabric",
+					b:wear(FOAM, 0.2),
+					{
+						rot = { -90, 0, if upright then 0 else 90 },
+						shadow = false,
+					}
+				)
 			end
 		end
 	end
 	if scraped then
 		for index = 0, 4 do
-			b:box({ 0.06, 1.3, 0.04 }, { -1.5 + index * 0.22, 4.5, 0.16 }, "Fabric", { 150, 140, 120 }, { rot = { 0, 0, 5 }, shadow = false })
+			b:box(
+				{ 0.06, 1.3, 0.04 },
+				{ -1.5 + index * 0.22, 4.5, 0.16 },
+				"Fabric",
+				{ 150, 140, 120 },
+				{ rot = { 0, 0, 5 }, shadow = false }
+			)
 		end
 	end
 end

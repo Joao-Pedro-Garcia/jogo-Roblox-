@@ -19,14 +19,30 @@ local PIN = { barro_preto = { 0.27, 0.66 }, morro_do_eco = { 0.58, 0.27 }, poco_
 local DANGER = { "risco conhecido", "risco alto", "não recomendado" }
 
 local function drawMap(parent: any, trove: any, pick: (string) -> ()): { [string]: any }
-	local sheet = create("Frame", { Name = "Carta", BackgroundColor3 = Color.paperDark, Size = UDim2.fromScale(1, 1), ClipsDescendants = true, Parent = parent }, {
-		Components.stroke(Color.ink, 1.5),
-	})
+	local sheet = create(
+		"Frame",
+		{ Name = "Carta", BackgroundColor3 = Color.paperDark, Size = UDim2.fromScale(1, 1), ClipsDescendants = true, Parent = parent },
+		{
+			Components.stroke(Color.ink, 1.5),
+		}
+	)
 	-- curvas de nível em volta de cada ponto, estrada e quadrícula
 	for index = 1, 7 do
-		create("Frame", { BackgroundColor3 = Color.line, BackgroundTransparency = 0.7, Position = UDim2.fromScale(index / 8, 0), Size = UDim2.new(0, 1, 1, 0), Parent = sheet })
+		create("Frame", {
+			BackgroundColor3 = Color.line,
+			BackgroundTransparency = 0.7,
+			Position = UDim2.fromScale(index / 8, 0),
+			Size = UDim2.new(0, 1, 1, 0),
+			Parent = sheet,
+		})
 		if index < 5 then
-			create("Frame", { BackgroundColor3 = Color.line, BackgroundTransparency = 0.7, Position = UDim2.fromScale(0, index / 5), Size = UDim2.new(1, 0, 0, 1), Parent = sheet })
+			create("Frame", {
+				BackgroundColor3 = Color.line,
+				BackgroundTransparency = 0.7,
+				Position = UDim2.fromScale(0, index / 5),
+				Size = UDim2.new(1, 0, 0, 1),
+				Parent = sheet,
+			})
 		end
 	end
 	for _, id in ORDER do
@@ -61,7 +77,14 @@ local function drawMap(parent: any, trove: any, pick: (string) -> ()): { [string
 			})
 		end
 	end
-	text({ style = "label", size = Text.micro, color = Color.inkSoft, text = "CARTA 9 · ESCALA IMPRECISA", Position = UDim2.fromOffset(8, 6), Parent = sheet })
+	text({
+		style = "label",
+		size = Text.micro,
+		color = Color.inkSoft,
+		text = "CARTA 9 · ESCALA IMPRECISA",
+		Position = UDim2.fromOffset(8, 6),
+		Parent = sheet,
+	})
 	local pins = {}
 	for _, id in ORDER do
 		local at = PIN[id]
@@ -128,9 +151,23 @@ local function compose(host: any, data: any, ctx: any, trove: any): any
 		add({ style = "label", size = Text.small, color = Color.inkSoft, text = facility.place })
 		add({ size = Text.body, text = facility.summary })
 		order += 1
-		local row = create("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = order, Parent = sheet }, { Components.layout(true, 8) })
-		Components.dymo({ text = DANGER[facility.danger] or "", size = Text.small, color = if facility.danger > 1 then Color.dymoRed else Color.dymoBlue }).Parent = row
-		Components.dymo({ text = `paga ×{(string.format("%.1f", facility.reward):gsub("%.", ","))}`, size = Text.small, color = Color.dymoGreen }).Parent = row
+		local row = create(
+			"Frame",
+			{ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = order, Parent = sheet },
+			{ Components.layout(true, 8) }
+		)
+		Components.dymo({
+			text = DANGER[facility.danger] or "",
+			size = Text.small,
+			color = if facility.danger > 1 then Color.dymoRed else Color.dymoBlue,
+		}).Parent =
+			row
+		Components.dymo({
+			text = `paga ×{(string.format("%.1f", facility.reward):gsub("%.", ","))}`,
+			size = Text.small,
+			color = Color.dymoGreen,
+		}).Parent =
+			row
 		add({ style = "title", size = Text.small, color = Color.green, text = "SETORES MAIS PRESENTES" })
 		local names = {}
 		for _, id in Logic.strongSectors(facility, 4) do
@@ -141,7 +178,10 @@ local function compose(host: any, data: any, ctx: any, trove: any): any
 		add({ size = Text.body - 1, text = "Uma oficial e uma de emergência. Qual delas funciona, só lá dentro se descobre." })
 		if not lock.open then
 			add({ style = "title", size = Text.small, color = Color.stamp, text = "EXIGÊNCIA" })
-			add({ size = Text.body - 1, text = `Tempo de casa {lock.xpHave} de {lock.xpNeed} · documentos {lock.docsHave} de {lock.docsNeed}. Basta uma pessoa da equipe ter.` })
+			add({
+				size = Text.body - 1,
+				text = `Tempo de casa {lock.xpHave} de {lock.xpNeed} · documentos {lock.docsHave} de {lock.docsNeed}. Basta uma pessoa da equipe ter.`,
+			})
 		end
 		local now = marked()
 		for id, pin in pins do

@@ -49,7 +49,15 @@ local function number(who: Player, name: string): number
 	return if type(value) == "number" then value else 0
 end
 
-local function piece(parent: Instance, name: string, size: Vector3, to: BasePart, offset: CFrame, material: Enum.Material, color: Color3): BasePart
+local function piece(
+	parent: Instance,
+	name: string,
+	size: Vector3,
+	to: BasePart,
+	offset: CFrame,
+	material: Enum.Material,
+	color: Color3
+): BasePart
 	local part = Instance.new("Part")
 	part.Name = name
 	part.Size = size
@@ -85,12 +93,36 @@ local function dress(mate: Mate)
 	end
 	local deep = size.Z / 2 + 0.05
 	for _, side in { -1, 1 } do
-		add("Colete", Vector3.new(size.X * 0.44, size.Y * 0.9, 0.12), CFrame.new(side * size.X * 0.25, 0, -deep), Enum.Material.Fabric, color)
+		add(
+			"Colete",
+			Vector3.new(size.X * 0.44, size.Y * 0.9, 0.12),
+			CFrame.new(side * size.X * 0.25, 0, -deep),
+			Enum.Material.Fabric,
+			color
+		)
 	end
 	add("Colete", Vector3.new(size.X * 0.96, size.Y * 0.94, 0.12), CFrame.new(0, 0, deep), Enum.Material.Fabric, color)
-	add("Faixa", Vector3.new(size.X * 0.98, 0.18, 0.05), CFrame.new(0, 0.12, deep + 0.07), Enum.Material.SmoothPlastic, Color3.fromRGB(216, 208, 178))
-	add("Bolso", Vector3.new(size.X * 0.3, 0.42, 0.1), CFrame.new(size.X * 0.25, -size.Y * 0.2, -deep - 0.08), Enum.Material.Fabric, color:Lerp(Color3.new(), 0.18))
-	add("Cracha", Vector3.new(0.34, 0.46, 0.03), CFrame.new(-size.X * 0.25, 0.1, -deep - 0.08), Enum.Material.SmoothPlastic, Color3.fromRGB(226, 218, 194))
+	add(
+		"Faixa",
+		Vector3.new(size.X * 0.98, 0.18, 0.05),
+		CFrame.new(0, 0.12, deep + 0.07),
+		Enum.Material.SmoothPlastic,
+		Color3.fromRGB(216, 208, 178)
+	)
+	add(
+		"Bolso",
+		Vector3.new(size.X * 0.3, 0.42, 0.1),
+		CFrame.new(size.X * 0.25, -size.Y * 0.2, -deep - 0.08),
+		Enum.Material.Fabric,
+		color:Lerp(Color3.new(), 0.18)
+	)
+	add(
+		"Cracha",
+		Vector3.new(0.34, 0.46, 0.03),
+		CFrame.new(-size.X * 0.25, 0.1, -deep - 0.08),
+		Enum.Material.SmoothPlastic,
+		Color3.fromRGB(226, 218, 194)
+	)
 	local patch = Progress.Cosmetics[text(mate.player, "Patch")]
 	if patch and patch.id ~= "patch_nenhum" then
 		add(
