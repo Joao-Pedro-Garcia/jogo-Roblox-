@@ -22,6 +22,12 @@ state:SetAttribute("Alarm", false)
 state:SetAttribute("Circuits", "")
 state.Parent = ReplicatedStorage
 
+-- A prévia só existe para o mapa aparecer no modo de edição do Studio; em jogo tudo é construído de verdade.
+local preview = Workspace:FindFirstChild("PREVIA")
+if preview then
+	preview:Destroy()
+end
+
 local creatures = Instance.new("Folder")
 creatures.Name = "Criaturas"
 creatures.Parent = Workspace

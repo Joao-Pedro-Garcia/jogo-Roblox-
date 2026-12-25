@@ -1,0 +1,22 @@
+{
+  "_nota": "Enum.Font/família do Roblox -> fonte livre em tools/visual/fonts. 'em' = tamanho do quadratim por 1 px de TextSize (no Roblox, TextSize é a altura da linha: subida + descida).",
+  "arquivos": {
+    "special-elite": { "asc": 0.703, "desc": 0.297 }, "oswald": { "asc": 1.193, "desc": 0.289 }, "overpass": { "asc": 0.883, "desc": 0.383 },
+    "kalam": { "asc": 1.063, "desc": 0.531 }, "roboto-mono": { "asc": 1.048, "desc": 0.271 }, "patrick-hand": { "asc": 1.042, "desc": 0.312 },
+    "indie-flower": { "asc": 0.971, "desc": 0.488 }, "michroma": { "asc": 1.156, "desc": 0.266 }, "roboto": { "asc": 0.928, "desc": 0.244 },
+    "roboto-condensed": { "asc": 0.928, "desc": 0.244 }, "montserrat": { "asc": 0.968, "desc": 0.251 }, "merriweather": { "asc": 0.984, "desc": 0.273 },
+    "eb-garamond": { "asc": 1.007, "desc": 0.298 }, "libre-bodoni": { "asc": 0.924, "desc": 0.326 }, "permanent-marker": { "asc": 1.109, "desc": 0.317 },
+    "source-code-pro": { "asc": 0.984, "desc": 0.273 }, "source-sans-3": { "asc": 1.024, "desc": 0.4 }, "dm-sans": { "asc": 0.992, "desc": 0.31 }
+  },
+  "fontes": {
+    "SpecialElite": "special-elite", "Oswald": "oswald", "Highway": "overpass", "Kalam": "kalam", "RobotoMono": "roboto-mono",
+    "PatrickHand": "patrick-hand", "IndieFlower": "indie-flower", "Michroma": "michroma", "Roboto": "roboto", "RobotoCondensed": "roboto-condensed",
+    "BuilderSans": "dm-sans", "BuilderSansMedium": "dm-sans", "BuilderSansBold": "dm-sans:700", "BuilderSansExtraBold": "dm-sans:700",
+    "Gotham": "montserrat", "GothamMedium": "montserrat", "GothamBold": "montserrat:700", "GothamBlack": "montserrat:700", "Montserrat": "montserrat",
+    "Merriweather": "merriweather", "Garamond": "eb-garamond", "Bodoni": "libre-bodoni", "PermanentMarker": "permanent-marker",
+    "Code": "source-code-pro", "Inconsolata": "source-code-pro", "SourceSans": "source-sans-3", "SourceSansPro": "source-sans-3",
+    "SourceSansBold": "source-sans-3:700", "SourceSansSemibold": "source-sans-3:700", "SourceSansLight": "source-sans-3", "SourceSansItalic": "source-sans-3",
+    "Arial": "roboto", "ArialBold": "roboto:700", "Legacy": "source-sans-3", "LegacyArial": "roboto", "AccanthisADFStd": "eb-garamond"
+  },
+  "padrao": "source-sans-3"
+}

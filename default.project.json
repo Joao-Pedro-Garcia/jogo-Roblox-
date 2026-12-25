@@ -1,22 +1,35 @@
 {
 	"name": "NaoSaiaComAsMaosVazias",
-	"globIgnorePaths": ["**/*.spec.luau", "**/.gitkeep"],
+	"globIgnorePaths": [
+		"**/*.spec.luau",
+		"**/.gitkeep"
+	],
 	"tree": {
 		"$className": "DataModel",
 		"ReplicatedStorage": {
 			"$className": "ReplicatedStorage",
-			"Shared": { "$path": "src/shared" },
-			"HD": { "$className": "Folder" }
+			"Shared": {
+				"$path": "src/shared"
+			},
+			"HD": {
+				"$className": "Folder"
+			}
 		},
 		"ReplicatedFirst": {
 			"$className": "ReplicatedFirst",
-			"Loading": { "$path": "src/first" }
+			"Loading": {
+				"$path": "src/first"
+			}
 		},
 		"ServerScriptService": {
 			"$className": "ServerScriptService",
-			"Server": { "$path": "src/server" }
+			"Server": {
+				"$path": "src/server"
+			}
 		},
-		"ServerStorage": { "$className": "ServerStorage" },
+		"ServerStorage": {
+			"$className": "ServerStorage"
+		},
 		"StarterPlayer": {
 			"$className": "StarterPlayer",
 			"$properties": {
@@ -31,26 +44,45 @@
 				"DevTouchMovementMode": "DynamicThumbstick",
 				"EnableMouseLockOption": false,
 				"HealthDisplayDistance": 0,
-				"NameDisplayDistance": 0
+				"NameDisplayDistance": 0,
+				"AvatarJointUpgrade": "Disabled"
 			},
 			"StarterPlayerScripts": {
 				"$className": "StarterPlayerScripts",
-				"Client": { "$path": "src/client" }
+				"Client": {
+					"$path": "src/client"
+				}
 			}
 		},
 		"StarterGui": {
 			"$className": "StarterGui",
-			"$properties": { "ScreenOrientation": "LandscapeSensor", "ShowDevelopmentGui": true }
+			"$properties": {
+				"ScreenOrientation": "LandscapeSensor",
+				"ShowDevelopmentGui": true
+			}
 		},
 		"Players": {
 			"$className": "Players",
-			"$properties": { "CharacterAutoLoads": false, "RespawnTime": 3 }
+			"$properties": {
+				"CharacterAutoLoads": false,
+				"RespawnTime": 3,
+				"MaxPlayersInternal": 6,
+				"PreferredPlayersInternal": 6
+			}
 		},
 		"Lighting": {
 			"$className": "Lighting",
 			"$properties": {
-				"Ambient": [0.082, 0.09, 0.102],
-				"OutdoorAmbient": [0.05, 0.055, 0.07],
+				"Ambient": [
+					0.082,
+					0.09,
+					0.102
+				],
+				"OutdoorAmbient": [
+					0.05,
+					0.055,
+					0.07
+				],
 				"Brightness": 0.35,
 				"ClockTime": 0.5,
 				"EnvironmentDiffuseScale": 0.25,
@@ -58,12 +90,17 @@
 				"ExposureCompensation": 0.25,
 				"GlobalShadows": true,
 				"ShadowSoftness": 0.35,
-				"PrioritizeLightingQuality": true
+				"PrioritizeLightingQuality": true,
+				"LightingStyle": "Realistic"
 			}
 		},
 		"SoundService": {
 			"$className": "SoundService",
-			"$properties": { "RespectFilteringEnabled": true, "RolloffScale": 1, "DistanceFactor": 3.33 }
+			"$properties": {
+				"RespectFilteringEnabled": true,
+				"RolloffScale": 1,
+				"DistanceFactor": 3.33
+			}
 		},
 		"Workspace": {
 			"$className": "Workspace",
@@ -72,10 +109,20 @@
 				"StreamingMinRadius": 96,
 				"StreamingTargetRadius": 220,
 				"FallenPartsDestroyHeight": -400,
-				"Gravity": 196.2
+				"Gravity": 196.2,
+				"SignalBehavior": "Deferred",
+				"StreamingIntegrityMode": "PauseOutsideLoadedArea",
+				"StreamOutBehavior": "Opportunistic"
 			}
 		},
-		"TextChatService": { "$className": "TextChatService" },
-		"HttpService": { "$className": "HttpService", "$properties": { "HttpEnabled": false } }
+		"TextChatService": {
+			"$className": "TextChatService"
+		},
+		"HttpService": {
+			"$className": "HttpService",
+			"$properties": {
+				"HttpEnabled": false
+			}
+		}
 	}
 }

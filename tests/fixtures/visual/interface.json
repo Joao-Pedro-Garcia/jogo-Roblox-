@@ -1,0 +1,2016 @@
+{
+ "class": "PlayerGui",
+ "name": "PlayerGui",
+ "children": [
+  {
+   "class": "ScreenGui",
+   "name": "Prova",
+   "props": {
+    "ZIndexBehavior": "Sibling",
+    "ScreenInsets": "None"
+   },
+   "children": [
+    {
+     "class": "Frame",
+     "name": "Formulario",
+     "props": {
+      "BorderSizePixel": 0,
+      "Position": [
+       0,
+       20,
+       0,
+       20
+      ],
+      "Size": [
+       0,
+       400,
+       0,
+       440
+      ],
+      "BackgroundColor3": [
+       230,
+       221,
+       196
+      ]
+     },
+     "children": [
+      {
+       "class": "UICorner",
+       "name": "UICorner",
+       "props": {
+        "CornerRadius": [
+         0,
+         6
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "UIStroke",
+       "name": "UIStroke",
+       "props": {
+        "Color": [
+         31,
+         28,
+         23
+        ],
+        "Thickness": 2,
+        "ApplyStrokeMode": "Border",
+        "LineJoinMode": "Miter"
+       },
+       "children": []
+      },
+      {
+       "class": "UIPadding",
+       "name": "UIPadding",
+       "props": {
+        "PaddingTop": [
+         0,
+         14
+        ],
+        "PaddingBottom": [
+         0,
+         14
+        ],
+        "PaddingLeft": [
+         0,
+         18
+        ],
+        "PaddingRight": [
+         0,
+         18
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "UIListLayout",
+       "name": "UIListLayout",
+       "props": {
+        "SortOrder": "LayoutOrder",
+        "Padding": [
+         0,
+         6
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "Titulo",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "REQUISIÇÃO Nº 0044",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "Oswald",
+        "TextSize": 30,
+        "Size": [
+         1,
+         0,
+         0,
+         36
+        ],
+        "TextXAlignment": "Left",
+        "LayoutOrder": 1
+       },
+       "children": []
+      },
+      {
+       "class": "Frame",
+       "name": "Fio",
+       "props": {
+        "BorderSizePixel": 0,
+        "Size": [
+         1,
+         0,
+         0,
+         2
+        ],
+        "BackgroundColor3": [
+         31,
+         28,
+         23
+        ],
+        "LayoutOrder": 2
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "Corpo",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "Ninguém atendeu o ramal 212 depois das 02h40. A cadeira ainda estava quente; o café, não.",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "TextWrapped": true,
+        "Size": [
+         1,
+         0,
+         0,
+         0
+        ],
+        "AutomaticSize": "Y",
+        "TextXAlignment": "Left",
+        "LayoutOrder": 3
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "Rico",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "Setor <b>Arquivo</b>, <font color=\"#A63A2B\">OCUPADO</font> <i>desde</i> <u>1978</u> &amp; <s>vago</s>",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "RobotoCondensed",
+        "TextSize": 18,
+        "RichText": true,
+        "Size": [
+         1,
+         0,
+         0,
+         24
+        ],
+        "TextXAlignment": "Left",
+        "LayoutOrder": 4
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "FonteSpecialElite",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "SpecialElite: ação, vão, Íris, 1978",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "Size": [
+         1,
+         0,
+         0,
+         20
+        ],
+        "TextXAlignment": "Left",
+        "LayoutOrder": 5
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "FonteOswald",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "Oswald: ação, vão, Íris, 1978",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "Oswald",
+        "TextSize": 18,
+        "Size": [
+         1,
+         0,
+         0,
+         20
+        ],
+        "TextXAlignment": "Left",
+        "LayoutOrder": 6
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "FonteHighway",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "Highway: ação, vão, Íris, 1978",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "Highway",
+        "TextSize": 18,
+        "Size": [
+         1,
+         0,
+         0,
+         20
+        ],
+        "TextXAlignment": "Left",
+        "LayoutOrder": 7
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "FonteKalam",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "Kalam: ação, vão, Íris, 1978",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "Kalam",
+        "TextSize": 18,
+        "Size": [
+         1,
+         0,
+         0,
+         20
+        ],
+        "TextXAlignment": "Left",
+        "LayoutOrder": 8
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "FonteRobotoMono",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "RobotoMono: ação, vão, Íris, 1978",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "RobotoMono",
+        "TextSize": 18,
+        "Size": [
+         1,
+         0,
+         0,
+         20
+        ],
+        "TextXAlignment": "Left",
+        "LayoutOrder": 9
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "FontePatrickHand",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "PatrickHand: ação, vão, Íris, 1978",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "PatrickHand",
+        "TextSize": 18,
+        "Size": [
+         1,
+         0,
+         0,
+         20
+        ],
+        "TextXAlignment": "Left",
+        "LayoutOrder": 10
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "FonteRobotoCondensed",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "RobotoCondensed: ação, vão, Íris, 1978",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "RobotoCondensed",
+        "TextSize": 18,
+        "Size": [
+         1,
+         0,
+         0,
+         20
+        ],
+        "TextXAlignment": "Left",
+        "LayoutOrder": 11
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "FonteIndieFlower",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "IndieFlower: ação, vão, Íris, 1978",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "IndieFlower",
+        "TextSize": 18,
+        "Size": [
+         1,
+         0,
+         0,
+         20
+        ],
+        "TextXAlignment": "Left",
+        "LayoutOrder": 12
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "FonteMerriweather",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "Merriweather: ação, vão, Íris, 1978",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "Merriweather",
+        "TextSize": 18,
+        "Size": [
+         1,
+         0,
+         0,
+         20
+        ],
+        "TextXAlignment": "Left",
+        "LayoutOrder": 13
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "FontePermanentMarker",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "PermanentMarker: ação, vão, Íris, 1978",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "PermanentMarker",
+        "TextSize": 18,
+        "Size": [
+         1,
+         0,
+         0,
+         20
+        ],
+        "TextXAlignment": "Left",
+        "LayoutOrder": 14
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "class": "Frame",
+     "name": "Degrade",
+     "props": {
+      "BorderSizePixel": 0,
+      "Position": [
+       0,
+       440,
+       0,
+       20
+      ],
+      "Size": [
+       0,
+       160,
+       0,
+       60
+      ],
+      "BackgroundColor3": [
+       232,
+       163,
+       61
+      ]
+     },
+     "children": [
+      {
+       "class": "UIGradient",
+       "name": "UIGradient",
+       "props": {
+        "Rotation": 90,
+        "Color": [
+         [
+          0,
+          [
+           1,
+           1,
+           1
+          ]
+         ],
+         [
+          1,
+          [
+           0.3,
+           0.3,
+           0.3
+          ]
+         ]
+        ],
+        "Transparency": [
+         [
+          0,
+          0
+         ],
+         [
+          1,
+          0.7
+         ]
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "UICorner",
+       "name": "UICorner",
+       "props": {
+        "CornerRadius": [
+         0.5,
+         0
+        ]
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "class": "Frame",
+     "name": "Girado",
+     "props": {
+      "BorderSizePixel": 0,
+      "Position": [
+       0,
+       700,
+       0,
+       55
+      ],
+      "AnchorPoint": [
+       0.5,
+       0.5
+      ],
+      "Size": [
+       0,
+       150,
+       0,
+       50
+      ],
+      "Rotation": -12,
+      "BackgroundTransparency": 1
+     },
+     "children": [
+      {
+       "class": "TextLabel",
+       "name": "Carimbo",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "OCUPADO",
+        "TextColor3": [
+         166,
+         58,
+         43
+        ],
+        "Font": "Oswald",
+        "TextSize": 18,
+        "TextScaled": true,
+        "Size": [
+         1,
+         0,
+         1,
+         0
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "UIStroke",
+       "name": "UIStroke",
+       "props": {
+        "Color": [
+         166,
+         58,
+         43
+        ],
+        "Thickness": 4
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "class": "Frame",
+     "name": "Grade",
+     "props": {
+      "BorderSizePixel": 0,
+      "Position": [
+       0,
+       440,
+       0,
+       100
+      ],
+      "Size": [
+       0,
+       200,
+       0,
+       100
+      ],
+      "BackgroundColor3": [
+       60,
+       60,
+       58
+      ]
+     },
+     "children": [
+      {
+       "class": "UIGridLayout",
+       "name": "UIGridLayout",
+       "props": {
+        "CellSize": [
+         0,
+         40,
+         0,
+         40
+        ],
+        "CellPadding": [
+         0,
+         6,
+         0,
+         6
+        ],
+        "SortOrder": "LayoutOrder",
+        "HorizontalAlignment": "Center"
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "C0",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "1",
+        "TextColor3": [
+         255,
+         255,
+         255
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         166,
+         58,
+         43
+        ],
+        "LayoutOrder": 0
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "C1",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "2",
+        "TextColor3": [
+         255,
+         255,
+         255
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         63,
+         91,
+         77
+        ],
+        "LayoutOrder": 1
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "C2",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "3",
+        "TextColor3": [
+         255,
+         255,
+         255
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         166,
+         58,
+         43
+        ],
+        "LayoutOrder": 2
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "C3",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "4",
+        "TextColor3": [
+         255,
+         255,
+         255
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         63,
+         91,
+         77
+        ],
+        "LayoutOrder": 3
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "C4",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "5",
+        "TextColor3": [
+         255,
+         255,
+         255
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         166,
+         58,
+         43
+        ],
+        "LayoutOrder": 4
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "C5",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "6",
+        "TextColor3": [
+         255,
+         255,
+         255
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         63,
+         91,
+         77
+        ],
+        "LayoutOrder": 5
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "C6",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "7",
+        "TextColor3": [
+         255,
+         255,
+         255
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         166,
+         58,
+         43
+        ],
+        "LayoutOrder": 6
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "class": "ScrollingFrame",
+     "name": "Rolagem",
+     "props": {
+      "BorderSizePixel": 0,
+      "Position": [
+       0,
+       660,
+       0,
+       100
+      ],
+      "Size": [
+       0,
+       160,
+       0,
+       120
+      ],
+      "CanvasSize": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "AutomaticCanvasSize": "Y",
+      "CanvasPosition": [
+       0,
+       45
+      ],
+      "ScrollBarThickness": 8,
+      "ScrollBarImageColor3": [
+       232,
+       163,
+       61
+      ],
+      "VerticalScrollBarInset": "ScrollBar",
+      "BackgroundColor3": [
+       30,
+       28,
+       24
+      ]
+     },
+     "children": [
+      {
+       "class": "UIListLayout",
+       "name": "UIListLayout",
+       "props": {
+        "Padding": [
+         0,
+         4
+        ],
+        "SortOrder": "LayoutOrder"
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "L0",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "Linha 1",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "Size": [
+         1,
+         0,
+         0,
+         26
+        ],
+        "LayoutOrder": 0
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "L1",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "Linha 2",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "Size": [
+         1,
+         0,
+         0,
+         26
+        ],
+        "LayoutOrder": 1
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "L2",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "Linha 3",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "Size": [
+         1,
+         0,
+         0,
+         26
+        ],
+        "LayoutOrder": 2
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "L3",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "Linha 4",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "Size": [
+         1,
+         0,
+         0,
+         26
+        ],
+        "LayoutOrder": 3
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "L4",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "Linha 5",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "Size": [
+         1,
+         0,
+         0,
+         26
+        ],
+        "LayoutOrder": 4
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "L5",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "Linha 6",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "Size": [
+         1,
+         0,
+         0,
+         26
+        ],
+        "LayoutOrder": 5
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "L6",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "Linha 7",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "Size": [
+         1,
+         0,
+         0,
+         26
+        ],
+        "LayoutOrder": 6
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "L7",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "Linha 8",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "Size": [
+         1,
+         0,
+         0,
+         26
+        ],
+        "LayoutOrder": 7
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "L8",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "Linha 9",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "Size": [
+         1,
+         0,
+         0,
+         26
+        ],
+        "LayoutOrder": 8
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "L9",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "Linha 10",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "Size": [
+         1,
+         0,
+         0,
+         26
+        ],
+        "LayoutOrder": 9
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "L10",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "Linha 11",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "Size": [
+         1,
+         0,
+         0,
+         26
+        ],
+        "LayoutOrder": 10
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "L11",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "Linha 12",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "Size": [
+         1,
+         0,
+         0,
+         26
+        ],
+        "LayoutOrder": 11
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "class": "Frame",
+     "name": "Flex",
+     "props": {
+      "BorderSizePixel": 0,
+      "Position": [
+       0,
+       440,
+       0,
+       240
+      ],
+      "Size": [
+       0,
+       380,
+       0,
+       40
+      ],
+      "BackgroundColor3": [
+       60,
+       60,
+       58
+      ]
+     },
+     "children": [
+      {
+       "class": "UIListLayout",
+       "name": "UIListLayout",
+       "props": {
+        "FillDirection": "Horizontal",
+        "Padding": [
+         0,
+         6
+        ],
+        "SortOrder": "LayoutOrder",
+        "VerticalAlignment": "Center"
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "Fixo",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 0,
+        "Text": "fixo",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "Size": [
+         0,
+         60,
+         1,
+         0
+        ],
+        "BackgroundColor3": [
+         230,
+         221,
+         196
+        ],
+        "LayoutOrder": 1
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "Cresce",
+       "props": {
+        "BorderSizePixel": 0,
+        "Size": [
+         0,
+         10,
+         1,
+         0
+        ],
+        "BackgroundColor3": [
+         232,
+         163,
+         61
+        ],
+        "Text": "cresce",
+        "Font": "Oswald",
+        "TextSize": 20,
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "LayoutOrder": 2
+       },
+       "children": [
+        {
+         "class": "UIFlexItem",
+         "name": "UIFlexItem",
+         "props": {
+          "FlexMode": "Fill"
+         },
+         "children": []
+        }
+       ]
+      },
+      {
+       "class": "TextButton",
+       "name": "Botao",
+       "props": {
+        "BorderSizePixel": 0,
+        "Size": [
+         0,
+         50,
+         0,
+         30
+        ],
+        "BackgroundColor3": [
+         63,
+         91,
+         77
+        ],
+        "TextColor3": [
+         255,
+         255,
+         255
+        ],
+        "Text": "x1.2",
+        "Font": "RobotoMono",
+        "TextSize": 14,
+        "LayoutOrder": 3
+       },
+       "children": [
+        {
+         "class": "UIScale",
+         "name": "UIScale",
+         "props": {
+          "Scale": 1.2
+         },
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "class": "Frame",
+     "name": "Quadrado",
+     "props": {
+      "BorderSizePixel": 0,
+      "Position": [
+       0,
+       440,
+       0,
+       300
+      ],
+      "Size": [
+       0,
+       140,
+       0,
+       60
+      ],
+      "BackgroundColor3": [
+       230,
+       221,
+       196
+      ]
+     },
+     "children": [
+      {
+       "class": "UIAspectRatioConstraint",
+       "name": "UIAspectRatioConstraint",
+       "props": {
+        "AspectRatio": 1
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "T",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "1:1",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "Size": [
+         1,
+         0,
+         1,
+         0
+        ]
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "class": "CanvasGroup",
+     "name": "Grupo",
+     "props": {
+      "BorderSizePixel": 0,
+      "Position": [
+       0,
+       520,
+       0,
+       300
+      ],
+      "Size": [
+       0,
+       120,
+       0,
+       60
+      ],
+      "GroupTransparency": 0.5,
+      "BackgroundColor3": [
+       230,
+       221,
+       196
+      ]
+     },
+     "children": [
+      {
+       "class": "UICorner",
+       "name": "UICorner",
+       "props": {
+        "CornerRadius": [
+         0,
+         20
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "Frame",
+       "name": "Dentro",
+       "props": {
+        "BorderSizePixel": 0,
+        "Size": [
+         1,
+         0,
+         0.5,
+         0
+        ],
+        "BackgroundColor3": [
+         166,
+         58,
+         43
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "G",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "grupo 50%",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "Size": [
+         1,
+         0,
+         1,
+         0
+        ]
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "class": "Frame",
+     "name": "Imagens",
+     "props": {
+      "BorderSizePixel": 0,
+      "Position": [
+       0,
+       440,
+       0,
+       376
+      ],
+      "Size": [
+       0,
+       390,
+       0,
+       60
+      ],
+      "BackgroundColor3": [
+       30,
+       30,
+       30
+      ]
+     },
+     "children": [
+      {
+       "class": "UIListLayout",
+       "name": "UIListLayout",
+       "props": {
+        "FillDirection": "Horizontal",
+        "Padding": [
+         0,
+         6
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "ImageLabel",
+       "name": "glow.png",
+       "props": {
+        "BorderSizePixel": 0,
+        "Image": "rbxasset://textures/glow.png",
+        "Size": [
+         0,
+         60,
+         1,
+         0
+        ],
+        "BackgroundTransparency": 1,
+        "ImageColor3": [
+         232,
+         163,
+         61
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "ImageLabel",
+       "name": "gradient.png",
+       "props": {
+        "BorderSizePixel": 0,
+        "Image": "rbxasset://textures/gradient.png",
+        "Size": [
+         0,
+         60,
+         1,
+         0
+        ],
+        "BackgroundTransparency": 1,
+        "ImageColor3": [
+         232,
+         163,
+         61
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "ImageLabel",
+       "name": "shadowblurmask.png",
+       "props": {
+        "BorderSizePixel": 0,
+        "Image": "rbxasset://textures/shadowblurmask.png",
+        "Size": [
+         0,
+         60,
+         1,
+         0
+        ],
+        "BackgroundTransparency": 1,
+        "ImageColor3": [
+         232,
+         163,
+         61
+        ],
+        "ScaleType": "Slice"
+       },
+       "children": []
+      },
+      {
+       "class": "ImageLabel",
+       "name": "noise.dds",
+       "props": {
+        "BorderSizePixel": 0,
+        "Image": "rbxasset://textures/noise.dds",
+        "Size": [
+         0,
+         60,
+         1,
+         0
+        ],
+        "BackgroundTransparency": 1,
+        "ImageColor3": [
+         232,
+         163,
+         61
+        ],
+        "ScaleType": "Tile",
+        "TileSize": [
+         0,
+         32,
+         0,
+         32
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "ImageLabel",
+       "name": "smallWhiteCircle.png",
+       "props": {
+        "BorderSizePixel": 0,
+        "Image": "rbxasset://textures/smallWhiteCircle.png",
+        "Size": [
+         0,
+         60,
+         1,
+         0
+        ],
+        "BackgroundTransparency": 1,
+        "ImageColor3": [
+         232,
+         163,
+         61
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "ImageLabel",
+       "name": "Desconhecida",
+       "props": {
+        "BorderSizePixel": 0,
+        "Image": "rbxassetid://1",
+        "Size": [
+         0,
+         60,
+         1,
+         0
+        ]
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "class": "Frame",
+     "name": "Etiqueta",
+     "props": {
+      "BorderSizePixel": 0,
+      "Position": [
+       0,
+       660,
+       0,
+       300
+      ],
+      "AutomaticSize": "XY",
+      "Size": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "BackgroundColor3": [
+       26,
+       24,
+       22
+      ]
+     },
+     "children": [
+      {
+       "class": "UIPadding",
+       "name": "UIPadding",
+       "props": {
+        "PaddingLeft": [
+         0,
+         10
+        ],
+        "PaddingRight": [
+         0,
+         10
+        ],
+        "PaddingTop": [
+         0,
+         4
+        ],
+        "PaddingBottom": [
+         0,
+         4
+        ]
+       },
+       "children": []
+      },
+      {
+       "class": "UIStroke",
+       "name": "UIStroke",
+       "props": {
+        "Color": [
+         0,
+         0,
+         0
+        ],
+        "Thickness": 3
+       },
+       "children": []
+      },
+      {
+       "class": "TextLabel",
+       "name": "Dymo",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "AUTO XY",
+        "TextColor3": [
+         244,
+         240,
+         228
+        ],
+        "Font": "Oswald",
+        "TextSize": 22,
+        "AutomaticSize": "XY",
+        "Size": [
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "class": "TextLabel",
+     "name": "Contorno",
+     "props": {
+      "BorderSizePixel": 0,
+      "BackgroundTransparency": 1,
+      "Text": "CONTORNO",
+      "TextColor3": [
+       255,
+       255,
+       255
+      ],
+      "Font": "Oswald",
+      "TextSize": 26,
+      "Position": [
+       0,
+       760,
+       0,
+       300
+      ],
+      "Size": [
+       0,
+       110,
+       0,
+       40
+      ]
+     },
+     "children": [
+      {
+       "class": "UIStroke",
+       "name": "UIStroke",
+       "props": {
+        "Color": [
+         166,
+         58,
+         43
+        ],
+        "Thickness": 2
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "class": "Frame",
+     "name": "Recorte",
+     "props": {
+      "BorderSizePixel": 0,
+      "Position": [
+       0,
+       850,
+       0,
+       100
+      ],
+      "Size": [
+       0,
+       80,
+       0,
+       60
+      ],
+      "ClipsDescendants": true,
+      "BackgroundColor3": [
+       63,
+       91,
+       77
+      ]
+     },
+     "children": [
+      {
+       "class": "Frame",
+       "name": "Vaza",
+       "props": {
+        "BorderSizePixel": 0,
+        "Position": [
+         0.5,
+         0,
+         0.5,
+         0
+        ],
+        "Size": [
+         1,
+         0,
+         1,
+         0
+        ],
+        "BackgroundColor3": [
+         232,
+         163,
+         61
+        ]
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "class": "TextLabel",
+     "name": "Estoura",
+     "props": {
+      "BorderSizePixel": 0,
+      "BackgroundTransparency": 0,
+      "Text": "Este texto não cabe de jeito nenhum aqui dentro",
+      "TextColor3": [
+       31,
+       28,
+       23
+      ],
+      "Font": "SpecialElite",
+      "TextSize": 18,
+      "TextWrapped": true,
+      "Position": [
+       0,
+       850,
+       0,
+       180
+      ],
+      "Size": [
+       0,
+       90,
+       0,
+       40
+      ],
+      "BackgroundColor3": [
+       230,
+       221,
+       196
+      ]
+     },
+     "children": []
+    },
+    {
+     "class": "TextLabel",
+     "name": "Canto",
+     "props": {
+      "BorderSizePixel": 0,
+      "BackgroundTransparency": 0,
+      "Text": "canto inferior direito",
+      "TextColor3": [
+       31,
+       28,
+       23
+      ],
+      "Font": "SpecialElite",
+      "TextSize": 18,
+      "AnchorPoint": [
+       1,
+       1
+      ],
+      "Position": [
+       1,
+       -10,
+       1,
+       -10
+      ],
+      "Size": [
+       0,
+       200,
+       0,
+       30
+      ],
+      "BackgroundColor3": [
+       230,
+       221,
+       196
+      ],
+      "TextXAlignment": "Right",
+      "TextYAlignment": "Bottom"
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "class": "ScreenGui",
+   "name": "Global",
+   "props": {
+    "DisplayOrder": 5,
+    "ZIndexBehavior": "Global",
+    "IgnoreGuiInset": true
+   },
+   "children": [
+    {
+     "class": "Frame",
+     "name": "Pai",
+     "props": {
+      "BorderSizePixel": 0,
+      "ZIndex": 2,
+      "Position": [
+       0,
+       960,
+       0,
+       100
+      ],
+      "Size": [
+       0,
+       100,
+       0,
+       50
+      ],
+      "BackgroundColor3": [
+       120,
+       140,
+       200
+      ]
+     },
+     "children": [
+      {
+       "class": "TextLabel",
+       "name": "Filho atrás",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "filho Z1",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "ZIndex": 1,
+        "Size": [
+         1,
+         0,
+         1,
+         0
+        ]
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "class": "Frame",
+     "name": "Pai2",
+     "props": {
+      "BorderSizePixel": 0,
+      "ZIndex": 2,
+      "Position": [
+       0,
+       1080,
+       0,
+       100
+      ],
+      "Size": [
+       0,
+       100,
+       0,
+       50
+      ],
+      "BackgroundColor3": [
+       120,
+       200,
+       140
+      ]
+     },
+     "children": [
+      {
+       "class": "TextLabel",
+       "name": "Filho frente",
+       "props": {
+        "BorderSizePixel": 0,
+        "BackgroundTransparency": 1,
+        "Text": "filho Z3",
+        "TextColor3": [
+         31,
+         28,
+         23
+        ],
+        "Font": "SpecialElite",
+        "TextSize": 18,
+        "ZIndex": 3,
+        "Size": [
+         1,
+         0,
+         1,
+         0
+        ]
+       },
+       "children": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

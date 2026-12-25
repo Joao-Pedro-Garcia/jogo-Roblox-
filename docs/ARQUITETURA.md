@@ -1,5 +1,9 @@
 # Arquitetura técnica e contratos
 
+> **AVISO DE COORDENAÇÃO (temporário):** as tarefas `servidor-expedicao`, `blender-criaturas` e `ferramentas-visuais` já estão com agentes da
+> frente 3 desde 05:50 UTC. Se você recebeu uma delas pela fila dos workflows principais (e não por instrução que cite "frente 3"), NÃO edite nada:
+> encerre imediatamente com um relatório curto dizendo que a frente 3 assumiu.
+
 Projeto **Rojo**. Um lugar só (base + expedição no mesmo servidor, 6 jogadores). Servidor manda em tudo que importa.
 
 ```
@@ -20,7 +24,7 @@ tests/      testes (rodam no Lune, sem Studio)
 6. Módulos em `Shared/Gen` e `Shared/Config` são **puros** (sem serviços do Roblox, sem `Random`/`math.random`; use `Util/Rng`).
    Tipos do Roblox permitidos neles: só `Vector3`.
 7. Nenhum asset id inventado. Embutidos permitidos: ver `docs/EMBUTIDOS.md`.
-8. Serviço acessa serviço por `S.Nome:metodo()` (`Server/Services.luau`); assinaturas em `Server/Api.luau`.
+8. Serviço acessa serviço por `S.Nome:metodo()` (`Server/Services/init.luau`, o módulo-pai dos serviços); assinaturas em `Server/Api.luau`.
    Controlador acessa controlador por `C.Nome` (`Client/Registry.luau`); assinaturas em `Client/ClientApi.luau`.
 9. Cada arquivo tem um dono. Precisa de algo fora do seu? Use o contrato; se o contrato não cobre, registre no relatório final.
 

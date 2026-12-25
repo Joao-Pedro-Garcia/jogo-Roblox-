@@ -37,7 +37,7 @@ function Sfx.all(name: string, options: { [string]: any }?)
 end
 
 function Sfx.fx(kind: string, cframe: CFrame, data: { [string]: any }?, range: number?)
-	local payload = data or {}
+	local payload: { [string]: any } = if data then table.clone(data) else {}
 	payload.cframe = cframe
 	nearby(cframe.Position, range or 150, function(player)
 		Net.fire(player, "Fx", kind, payload)
