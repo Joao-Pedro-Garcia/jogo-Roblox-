@@ -1,0 +1,8 @@
+std = "nonada"
+exclude = ["tools/**", "tests/**"]
+
+[lints]
+mixed_table = "allow"
+multiple_statements = "allow"
+unused_variable = "allow"
+shadowing = "allow"

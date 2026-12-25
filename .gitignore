@@ -1,0 +1,7 @@
+/sourcemap.json
+/roblox.yml
+/tmp/
+/build/
+*.blend1
+__pycache__/
+.DS_Store
