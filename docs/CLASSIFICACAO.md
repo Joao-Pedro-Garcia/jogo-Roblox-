@@ -16,6 +16,14 @@ Pela documentação oficial da Roblox (Content ratings):
 
 Um jogo de terror, então, dificilmente fica na faixa mais livre, mesmo sem nenhuma morte. **O alvo realista é *Mild* ou *Moderate*.**
 
+| Faixa | Quem alcança, pela documentação |
+|---|---|
+| *Minimal* ou *Mild* | contas de 5 a 8 anos (Kids) e de 9 a 15 (Select), além de 16+ |
+| *Moderate* | 9 a 15 (Select) e 16+; **não** chega aos de 5 a 8 |
+
+Para as contas de menores há ainda requisitos extras de publicação, numa página da Roblox que não consegui abrir daqui
+(create.roblox.com/docs/production/publishing/kids-and-select). Leia antes de publicar.
+
 ## Como responder ao questionário (com a verdade)
 | Pergunta | Resposta honesta |
 |---|---|
