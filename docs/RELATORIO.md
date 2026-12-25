@@ -19,7 +19,7 @@ Situação: **TS** = implementado e testado no simulador · **NT** = implementad
 | Tarefas (6) | TS | 12 de 12, com 1 e com 3 pessoas |
 | Equipamentos (21) | TS básico | 21 de 21 vão à mão e reagem ao uso (em alguns, a reação é só um aviso); eficácia contra criatura provada só em crachá, flash e ruído |
 | Extração (4 tipos) | TS | partidas completas nas 3 instalações; regra do formulário provada |
-| Partida com 6 | TS com robôs / NT com pessoas | 3 de 3; ritmo medido em 11 a 13 min com robôs distraídos |
+| Partida com 6 | TS com robôs / NT com pessoas | 3 de 3; ritmo de 11 a 13 min com robôs distraídos; robôs muito atentos ainda saem em 5 min |
 | Quedas, trapaça | TS | 5 de 5 de caos; teleporte para sala trancada desfeito |
 | Salvamento | TS com DataStore simulado | 25 de 25, incluindo queda de servidor, dado corrompido e disputa entre servidores |
 | Telas (PC e celular) | TS (abrem, sem erro) / NT (toque real) | 21 imagens por aparelho conferidas |
@@ -31,7 +31,7 @@ Testes ainda vermelhos: 9 tipos de sala, só em alguns tamanhos (um canto sem al
 
 ## D. Problemas
 **Crítico independente:** um segundo avaliador, sem participar da construção, leu o código e apontou 20 defeitos.
-Corrigidos: 17. Descartado com a documentação oficial: 1 (cores da malha). Dependem de você: 1 (envio do som). Só o Studio confirma: 1 (desempenho).
+Corrigidos: 18, um deles em parte (quem chega muito tarde ainda espera). Descartado com a documentação oficial: 1 (cores da malha). Depende de você: 1 (envio do som).
 A verificação das correções foi feita por mim, com testes novos; **não houve segunda rodada independente**.
 
 Os mais sérios, já corrigidos:
