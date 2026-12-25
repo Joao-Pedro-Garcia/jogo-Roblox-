@@ -24,7 +24,8 @@ local Signs = require(Structure.Signs)
 export type Report = { parts: number, structure: number, props: number, missing: { [string]: number }, pruned: number }
 export type Warn = (message: string) -> ()
 
-local PART_BUDGET = 9000
+local MIUDEZA = 1.1 -- studs: só detalhe menor que isto pode ser podado
+local PART_BUDGET = 12000
 local PROP_FALLBACK = { w = 2, d = 2, h = 2 }
 
 local WorldBuilder = {}
@@ -112,7 +113,11 @@ local function prune(make: Make.Make, props: { [number]: Model }): number
 				and next(item:GetAttributes()) == nil
 			then
 				local size = item.Size
-				table.insert(candidates, { part = item, bulk = size.X * size.Y + size.Y * size.Z + size.X * size.Z })
+				-- mede pelo comprimento: miudeza sai; pé de mesa, haste e trilho ficam (sem eles o móvel flutua)
+				local long = math.max(size.X, size.Y, size.Z)
+				if long < MIUDEZA then
+					table.insert(candidates, { part = item, bulk = long })
+				end
 			end
 		end
 		make:breathe()

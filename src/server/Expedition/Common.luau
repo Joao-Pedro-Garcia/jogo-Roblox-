@@ -134,6 +134,9 @@ function Common.mechanism(target: Instance?, active: boolean, level: number?)
 		if CollectionService:HasTag(item, "Mecanismo") then
 			item:SetAttribute("Active", active)
 			item:SetAttribute("Level", level)
+		elseif item:IsA("BasePart") and item:GetAttribute("Block") then
+			-- portão e porta: aberto não barra (a animação é do cliente; a passagem é daqui)
+			item.CanCollide = not active
 		end
 	end
 end

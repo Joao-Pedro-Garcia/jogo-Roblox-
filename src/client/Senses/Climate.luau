@@ -10,8 +10,8 @@ local Climate = {}
 export type Triple = { number }
 export type Look = { ambient: Triple, fog: Triple, exposure: number, density: number, haze: number }
 
-Climate.MIN_AMBIENT = 0.1 -- luminância mínima do Ambient (0..1)
-local AMBIENT_GAIN = 1.25
+Climate.MIN_AMBIENT = 0.16 -- luminância mínima do Ambient (0..1)
+local AMBIENT_GAIN = 1.7
 local SECTOR_MIX = 0.16 -- quanto a cor da lâmpada do setor tinge o ambiente
 local BASE_EXPOSURE = 0.3
 local PUPIL_GAIN = 0.75 -- exposição extra com a pupila aberta
