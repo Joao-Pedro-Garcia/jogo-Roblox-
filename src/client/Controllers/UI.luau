@@ -548,6 +548,16 @@ function UI:_listen()
 	Net.listen("RadioMessage", function(message: any)
 		self:_radio(message)
 	end)
+	Net.listen("Occurrence", function(event: any)
+		if type(event) == "table" and event.id == "chamada" and (event.seconds or 0) > 0 then
+			C.Perception:distort(0.25)
+			for left = 1, math.floor(event.seconds) do
+				task.delay(left - 1, function()
+					self:caption("CONTAGEM", `Não se mexa. {math.floor(event.seconds) - left + 1}`, 1.05)
+				end)
+			end
+		end
+	end)
 	Net.listen("Toast", function(text: string, style: string?)
 		self:toast(text, style)
 	end)

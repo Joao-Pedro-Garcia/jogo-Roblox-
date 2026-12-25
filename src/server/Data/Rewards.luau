@@ -50,6 +50,7 @@ export type Input = {
 	facility: string,
 	duration: number,
 	vacancyPeak: number,
+	bonus: number?, -- ocorrência do dia
 	finale: boolean,
 	secretFound: string?,
 	report: { who: boolean, where: boolean, what: boolean },
@@ -232,7 +233,7 @@ end
 function Rewards.compute(input: Input): (Types.ResultPayload, { [number]: Grant })
 	local R = Balance.Rewards
 	local facility = Facilities[input.facility]
-	local multiplier = if facility then facility.reward else 1
+	local multiplier = (if facility then facility.reward else 1) * (input.bonus or 1)
 
 	local outcomes, loot, values = {} :: { string }, {} :: { { Haul } }, {} :: { number }
 	local fragments, fragmentSet, seenUid = {} :: { string }, {} :: { [string]: boolean }, {} :: { [string]: boolean }

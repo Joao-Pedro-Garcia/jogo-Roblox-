@@ -26,6 +26,7 @@ local Services = {
 		"Capture",
 		"Creatures",
 		"Director",
+		"Occurrence",
 		"Extraction",
 		"Results",
 		"Base",

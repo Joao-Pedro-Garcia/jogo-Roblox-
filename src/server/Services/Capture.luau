@@ -15,6 +15,7 @@ local Balance = require(Shared.Config.Balance)
 local CreaturesConfig = require(Shared.Config.Creatures)
 local Net = require(Shared.Net)
 local Progress = require(Shared.Config.Progress)
+local Struggle = require(Shared.Config.Struggle)
 local Types = require(Shared.Types)
 local Api = require(script.Parent.Parent.Api)
 local S = require(script.Parent.Parent.Services)
@@ -22,8 +23,6 @@ local Sfx = require(script.Parent.Parent.Sfx)
 
 local RESCUE_TIME = 2.2 -- cinemática de soltura
 local RELEASE_TIME = 0.6 -- captura anulada: corte rápido
-local STRUGGLE_TIME = 13 -- segundos para se soltar quando não há ninguém de pé
-local STRUGGLE_NEED = 34 -- puxões
 local IMMUNE_AFTER = 9 -- segundos de respiro depois de solto
 local FLOOR_SEARCH = 10
 
@@ -62,11 +61,16 @@ function Capture:struggle(player: Player)
 	if not state or not state.solo or state.phase ~= "hold" then
 		return
 	end
-	state.struggle += 1
-	player:SetAttribute("Struggle", state.struggle / STRUGGLE_NEED)
-	if state.struggle >= STRUGGLE_NEED then
-		player:SetAttribute("Struggle", 0)
-		self:rescue(player, {})
+	Struggle.pull(Struggle.Of[state.spec.creature], state.struggle, now() - state.soloSince)
+	self:_struggled(state)
+end
+
+function Capture:_struggled(state: any)
+	local need = Struggle.Of[state.spec.creature].need
+	state.player:SetAttribute("Struggle", state.struggle.value / need)
+	if state.struggle.value >= need then
+		state.player:SetAttribute("Struggle", 0)
+		self:rescue(state.player, {})
 	end
 end
 
@@ -163,9 +167,10 @@ function Capture:_afterGrab(state: any)
 	if othersActive(state.player) == 0 then
 		-- ninguém virá: resta se debater. Consegue, solta-se ali mesmo; não consegue, acorda na recepção
 		state.phase = "hold"
-		state.solo, state.struggle = true, 0
-		state.deadline = now() + STRUGGLE_TIME
-		send(state, "hold", STRUGGLE_TIME, { left = STRUGGLE_TIME, solo = true })
+		state.solo, state.struggle, state.soloSince = true, { value = 0 }, now()
+		state.player:SetAttribute("Struggle", 0)
+		state.deadline = now() + Struggle.Time
+		send(state, "hold", Struggle.Time, { left = Struggle.Time, solo = true })
 		return
 	end
 	if state.last then
@@ -386,6 +391,10 @@ end
 function Capture:tick(_exp: Api.Expedition, _dt: number)
 	local clock = now()
 	for player, state in table.clone(self._states) :: { [Player]: any } do
+		if state.solo and state.phase == "hold" then
+			Struggle.rest(Struggle.Of[state.spec.creature], state.struggle, self.rate)
+			self:_struggled(state)
+		end
 		if state.phase == "hold" and clock >= state.deadline then
 			if state.solo then
 				self:_returnLast(state)

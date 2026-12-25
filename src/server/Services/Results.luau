@@ -44,11 +44,20 @@ function Results:onExpedition(_exp: Api.Expedition)
 end
 
 -- ===== coleta =====
+local COUNTED_VALUE = 1.5 -- peças retiradas durante o "inventário em curso"
+
 local function haulOf(member: Api.CrewMember): { Rewards.Haul }
 	local inventory: any = S.Inventory
 	local out = {}
 	for _, stack in inventory:extractedItems(member.player) :: { Types.ItemStack } do
-		table.insert(out, { uid = stack.uid, id = stack.id, value = inventory:valueOf(stack) })
+		table.insert(
+			out,
+			{
+				uid = stack.uid,
+				id = stack.id,
+				value = math.floor(inventory:valueOf(stack) * (if (S :: any).Occurrence:is("inventario_vivo") then COUNTED_VALUE else 1)),
+			}
+		)
 	end
 	return out
 end
@@ -94,6 +103,7 @@ function Results:_input(exp: Api.Expedition): Rewards.Input
 		facility = exp.facility,
 		duration = exp:elapsed(),
 		vacancyPeak = exp.vacancyPeak,
+		bonus = (S :: any).Occurrence:bonus(),
 		finale = exp.finale,
 		secretFound = exp.secretFound or S.Secrets:found(),
 		report = S.Investigation:grade(),

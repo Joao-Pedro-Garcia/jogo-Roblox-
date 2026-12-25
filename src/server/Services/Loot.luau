@@ -25,6 +25,7 @@ type ItemStack = Types.ItemStack
 local LOOT = { valuable = true, artifact = true, fragment = true } -- contam como vazio quando saem
 local PICKABLE = { valuable = true, artifact = true, fragment = true, supply = true, key = true, fuse = true }
 local REFERENCE_VALUE = 40 -- objeto "médio": vale 1x perValuable
+local COUNTED_VACANCY = 2 -- ocorrência "inventário em curso"
 local VALUE_SCALE = { 0.5, 2 }
 local FULL_RETURN_AFTER = 60 -- repor antes disso só desfaz a subida; evita tirar e pôr para baixar a Vacância
 local GROUND_RANGE = 12 -- até onde procurar chão livre em volta
@@ -318,7 +319,8 @@ function Loot:_vacancyOf(stack: ItemStack, category: string): number
 	end
 	local artifact = Artifacts[stack.id]
 	local scale = if artifact then artifact.value / REFERENCE_VALUE else 1
-	return Balance.Vacancy.perValuable * math.clamp(scale, VALUE_SCALE[1], VALUE_SCALE[2])
+	local counted = if (S :: any).Occurrence:is("inventario_vivo") then COUNTED_VACANCY else 1
+	return Balance.Vacancy.perValuable * math.clamp(scale, VALUE_SCALE[1], VALUE_SCALE[2]) * counted
 end
 
 -- quantos destes ainda estão no mundo (no lugar, largados ou reservados)

@@ -113,6 +113,7 @@ Net.Outbound = {
 	Perceive = true, -- (kind, data) percepção manipulada só para este jogador
 	Sound = true, -- (name, position|BasePart|nil, options)
 	Fx = true, -- (kind, data)
+	Occurrence = true, -- ({ id, seconds, missed? }) a ocorrência do dia agiu
 	Toast = true, -- (texto, estilo: "info"|"good"|"bad"|"story")
 	TaskPanel = true, -- ({ taskId, stepId, ui, data }) abre painel de relógio/frequência/etc.
 	Results = true, -- (Types.ResultPayload)

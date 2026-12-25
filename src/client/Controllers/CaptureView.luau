@@ -12,6 +12,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Creatures = require(Shared.Config.Creatures)
 local Net = require(Shared.Net)
 local Progress = require(Shared.Config.Progress)
+local Struggle = require(Shared.Config.Struggle)
 local Trove = require(Shared.Util.Trove)
 local Client = script.Parent.Parent
 local C = require(Client.Registry)
@@ -57,6 +58,9 @@ function CaptureView:list(): { any }
 				position = run.ctx.base.Position,
 				left = math.max(0, (run.event.left or 0) - run.t),
 				solo = run.event.solo == true,
+				t = run.t,
+				last = run.pulled or -10,
+				batch = run.batch or 0,
 			})
 		end
 	end
@@ -311,6 +315,11 @@ function CaptureView:_break(run: any, list: { any }, t: number)
 end
 
 function CaptureView:_run(run: any, dt: number)
+	-- a deixa do Observado é a própria luz: apaga e acende no compasso que o servidor julga
+	if run.me and run.phase == "hold" and run.event.solo and run.event.kind == "observado" then
+		local dark = Struggle.dark(Struggle.Of.observado, run.t)
+		run.ctx.grade(if dark then 0.2 else 0.9, if dark then -0.35 else 0.15)
+	end
 	if run.me then
 		Glance.hold(true)
 	end
@@ -388,6 +397,9 @@ function CaptureView:start()
 	local function pull()
 		local run = self._runs[player.UserId]
 		if run and run.phase == "hold" and run.event.solo then
+			local rule = Struggle.Of[run.event.kind]
+			run.batch = if run.t - (run.pulled or -10) >= rule.gap then 1 else (run.batch or 0) + 1
+			run.pulled = run.t
 			Net.send("Struggle")
 			C.CameraFx:shake(0.12, 0.18)
 		end

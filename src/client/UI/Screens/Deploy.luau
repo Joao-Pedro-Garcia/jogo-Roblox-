@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Facilities = require(Shared.Config.Facilities)
+local Occurrences = require(Shared.Config.Occurrences)
 local Lines = require(Shared.Content.Lines) :: any
 local Client = script.Parent.Parent.Parent
 local C = require(Client.Registry)
@@ -135,6 +136,16 @@ return {
 						text = `As respostas vão na prancheta ({C.Input:label("Clipboard")}). Não saia com as mãos vazias.`,
 						LayoutOrder = 4,
 					})
+					local state = ReplicatedStorage:FindFirstChild("State")
+					local day = Occurrences.List[tostring(state and state:GetAttribute("Occurrence"))]
+					if day then
+						line({
+							size = Text.body,
+							color = Color.greenLight,
+							text = `OCORRÊNCIA DO DIA: {Components.upper(day.name)}. {day.order}`,
+							LayoutOrder = 4,
+						})
+					end
 					local entered = false
 					local function enter()
 						if entered then

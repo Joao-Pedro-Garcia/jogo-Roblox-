@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Artifacts = require(Shared.Config.Artifacts)
 local Balance = require(Shared.Config.Balance)
+local Struggle = require(Shared.Config.Struggle)
 local Creatures = require(Shared.Config.Creatures)
 local Items = require(Shared.Config.Items) :: any
 local Client = script.Parent.Parent.Parent
@@ -427,9 +428,18 @@ local function build(host: any, _data: any, ctx: any): any
 			if item.userId == player.UserId then
 				mine = true
 				if item.solo then
-					local key = if C.Input.device == "touch" then "Toque sem parar" else `Aperte {C.Input:label("UsePrimary")} sem parar`
+					local rule = Struggle.Of[item.kind]
+					local key = if C.Input.device == "touch" then "Toque na tela" else C.Input:label("UsePrimary")
+					local cue = ""
+					if rule.now then
+						local go = if rule.mode == "escuro"
+							then Struggle.dark(rule, item.t)
+							elseif rule.mode == "tres" then item.batch < 3 or item.t - item.last >= rule.gap
+							else item.t - item.last >= rule.gap
+						cue = "  " .. (if go then rule.now else rule.wait :: string)
+					end
 					local pulled = player:GetAttribute("Struggle")
-					waitText.Text = `Não há ninguém para ajudar. {key}! · {math.ceil(item.left)} s`
+					waitText.Text = `{rule.text}{if rule.mode == "parado" then "" else ` [{key}]`}{cue} · {math.ceil(item.left)} s`
 					waitFill.Size = UDim2.fromScale(math.clamp(if type(pulled) == "number" then pulled else 0, 0, 1), 1)
 				else
 					waitText.Text = WAIT[item.kind] or "Espere."

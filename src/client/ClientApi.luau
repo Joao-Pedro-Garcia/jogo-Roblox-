@@ -23,7 +23,8 @@ export type State = {
 		headBob: number,
 		captions: boolean,
 		quality: string,
-		reduceFlashes: boolean, lightScenes: boolean,
+		reduceFlashes: boolean,
+		lightScenes: boolean,
 		volume: number,
 		fov: number,
 	},
@@ -85,7 +86,9 @@ export type CaptureView = {
 	active: (self: CaptureView) -> boolean,
 	victim: (self: CaptureView) -> boolean, -- sou eu quem está preso?
 	victimOf: (self: CaptureView, creatureId: string) -> boolean,
-	list: (self: CaptureView) -> { { userId: number, kind: string, position: Vector3, left: number, solo: boolean } },
+	list: (
+		self: CaptureView
+	) -> { { userId: number, kind: string, position: Vector3, left: number, solo: boolean, t: number, last: number, batch: number } },
 }
 export type UI = {
 	-- telas: "Menu" "Hud" "Reader" "Clipboard" "Radio" "Results" "Map" "Requisition" "Counter" "Workshop" "Collection" "Wardrobe"

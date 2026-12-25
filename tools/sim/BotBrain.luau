@@ -82,7 +82,12 @@ function BotBrain:update()
 	-- preso e sem ninguém: debate-se (com a pressa de cada um)
 	local cage = self.S.Capture:of(self:player())
 	if cage and cage.solo and cage.phase == "hold" and self.rng:chance(0.55 + 0.45 * (self.crew.options.skill or 0.8)) then
-		self.bot:send("Struggle")
+		local mode, t = cage.spec.creature, self:clock() - (self.freed or 0)
+		local gap = ({ surdina = 0.9, arquivista = 0.45, observado = 2.4, acompanhante = 99 })[mode] or 0
+		if t >= gap then
+			self.freed = self:clock()
+			self.bot:send("Struggle")
+		end
 	end
 	if self:clock() < self.wake then
 		return

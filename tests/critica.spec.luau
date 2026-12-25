@@ -49,13 +49,41 @@ return function(outer)
 			sim:spawnServer(function() S.Creatures:spawn("surdina", at + Vector3.new(5, -3, 0)) S.Creatures._list[1].brain:_seize(S.Crew:member(bots[1].player)) end)
 			t.ok(sim:runUntil(function() local s = S.Capture:of(bots[1].player) return s and s.phase == "hold" end, 10), "não segurou")
 			t.eq(S.Session.phase, "expedition")
-			if fights then for _ = 1, 50 do bots[1]:send("Struggle") sim:run(0.15) end else sim:run(16) end
+			if fights then for _ = 1, 9 do bots[1]:send("Struggle") sim:run(0.85) end else sim:run(19) end
 			sim:run(1)
 			t.eq(S.Crew:member(bots[1].player).status, "active")
 			t.ok(S.Capture:of(bots[1].player) == nil, "continua preso")
 			t.eq(bots[1].player:GetAttribute("Presence"), 2)
 			t.ok(not exp.over)
 			clean(t, sim)
+		end
+	end)
+	t.test("seis jeitos de se soltar: o gesto certo solta, o errado não", function()
+		local Struggle = require("../tools/sim/Load").shared("Config/Struggle")
+		local step = 0.05
+		-- cada jogador: devolve true quando aperta
+		local ways = {
+			mash = function(t, last) return t - last >= 0.15 end,
+			slow = function(t, last) return t - last >= 0.85 end,
+			dark = function(t, last, rule) return Struggle.dark(rule, t) and t - last >= 0.2 end,
+			three = function(t) return t % 1.6 < 0.42 and math.floor(t / 0.14) ~= math.floor((t - step) / 0.14) end,
+			still = function() return false end,
+		}
+		local right = { surdina = "slow", plantonista = "mash", observado = "dark", arquivista = "three", acompanhante = "still", inquilino = "mash" }
+		for kind, rule in Struggle.Of do
+			for way, press in ways do
+				local state, last, freed = { value = 0 }, -10, nil
+				for i = 1, math.floor(Struggle.Time / step) do
+					local t = i * step
+					if press(t, last, rule) then Struggle.pull(rule, state, t) last = t end
+					if state.value >= rule.need then freed = t break end -- o servidor confere logo após cada puxão
+					Struggle.rest(rule, state, step)
+					if state.value >= rule.need then freed = t break end
+				end
+				if way == right[kind] then t.ok(freed ~= nil, `{kind}: o gesto certo não soltou`) end
+				if freed and way ~= right[kind] and way ~= "dark" and rule.mode ~= "puxar" and rule.mode ~= "peso" then t.ok(false, `{kind}: soltou com "{way}" em {freed} s`) end
+				if freed and way == right[kind] then print(string.format("      %s: %.1f s", kind, freed)) end
+			end
 		end
 	end)
 	t.test("esconderijos: deitado embaixo do leito, câmera na fresta, sair andando", function()
