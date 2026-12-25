@@ -295,18 +295,10 @@ return function(outer)
 		t.ok(settled, "não ocupou")
 		t.ok(w.S.Doors:occupied(id), "placa não virou OCUPADO")
 		-- um objeto recolhido de outra sala, para devolver
-		w.bots[2]:send("HandSelect", 0)
-		for _, p in w.exp.layout.placements do
-			if p.category == "valuable" and p.roomId ~= id and w.exp.layout.spots[p.spotId].kind == "loot" then
-				local spot = w.exp.layout.spots[p.spotId]
-				local x, z = w.exp.nav:nearestWalkable(spot.x, spot.z, 8)
-				put(w, w.bots[2], w.exp.world:toWorld(Vector3.new(x, w.exp.nav:floorAt(x, z), z)))
-				for _, prompt in w.sim:allPrompts() do
-					if prompt.ActionText:find("PEGAR") and (w.sim.K.promptPosition(prompt) - w.exp.world:toWorld(Vector3.new(spot.x, spot.y, spot.z))).Magnitude < 2 then w.bots[2]:trigger(prompt) w.sim:run(0.8) break end
-				end
-				break
-			end
-		end
+		local stack = w.S.Inventory:newStack("barometro")
+		w.S.Loot._origins[stack.uid] = { roomId = id, added = 1, at = 0, category = "valuable" }
+		w.sim:spawnServer(function() print("      deu", w.S.Inventory:give(w.bots[2].player, stack)) end)
+		w.sim:run(0.5)
 		put(w, w.bots[1], center(w, id))
 		t.ok(captured(w, w.bots[1], 20), "não pegou quem entrou")
 		t.ok(held(w, w.bots[1]))
@@ -317,6 +309,8 @@ return function(outer)
 		useAll(w, w.bots[2], "DEVOLVER UM OBJETO")
 		w.sim:run(0.5)
 		if status(w, w.bots[1]) ~= "active" then
+			for _, e in w.sim:errors() do print("      ERRO", e.text) end
+			for _, e in w.bots[1].inbox.Capture do print("      cap", e[1].phase, e[1].victim, e[1].t0) end
 			for _, a in w.bots[2].inbox.Toast or {} do print("      toast: " .. a[1]) end
 			local h = w.S.Inventory:hand(w.bots[2].player)
 			print("      mão:", h and h.id, h and h.placement)

@@ -175,6 +175,10 @@ Inquilino.states.settled = function(self: any, _dt: number)
 		self:_leaveContent()
 		return
 	end
+	-- com alguém nos braços ele não pega mais ninguém: a soleira é segura para quem veio devolver
+	if (S.Capture :: any):heldBy(self.c.id) then
+		return
+	end
 	for _, member in self:prey() do
 		if self:_within(member) then
 			self:target(member.player)
