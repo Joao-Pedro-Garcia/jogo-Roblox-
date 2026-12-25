@@ -19,7 +19,12 @@ local player = Players.LocalPlayer
 local create, Color = Components.create, Theme.Color
 
 type Label = { gui: BillboardGui, trove: any, ink: Frame, prompt: ProximityPrompt, from: number?, seconds: number, paper: Frame }
-local Interaction: any = { _labels = {} :: { [ProximityPrompt]: Label } }
+-- `_near` = tudo que o motor diz estar ao alcance, mesmo sem etiqueta agora (mão vazia, cena em curso)
+local Interaction: any = {
+	_labels = {} :: { [ProximityPrompt]: Label },
+	_near = {} :: { [ProximityPrompt]: Enum.ProximityPromptInputType },
+	_scene = false,
+}
 
 local function adornee(prompt: ProximityPrompt): Instance?
 	local parent = prompt.Parent
@@ -142,8 +147,10 @@ function Interaction:_show(prompt: ProximityPrompt, inputType: Enum.ProximityPro
 			paper.BackgroundColor3 = Color.paper
 		end)
 	end)
-	-- dedo e mouse sobre a própria etiqueta
-	if touch or prompt.ClickablePrompt then
+	-- só o dedo aperta a etiqueta. Com mouse ela é papel: o clique continua sendo do que está na mão
+	paper.Active, paper.Interactable = touch, touch
+	gui.Active = touch
+	if touch then
 		local pressing = false
 		trove:connect(paper.InputBegan, function(input: InputObject)
 			if
@@ -184,7 +191,23 @@ function Interaction:_hide(prompt: ProximityPrompt)
 	end
 end
 
+-- mudou a mão ou acabou a cena: refaz as etiquetas do que ainda está ao alcance
+function Interaction:_review()
+	for prompt, inputType in self._near :: { [ProximityPrompt]: Enum.ProximityPromptInputType } do
+		if not self._labels[prompt] or prompt:GetAttribute("NeedsHand") then
+			self:_show(prompt, inputType)
+		end
+	end
+end
+
 function Interaction:render(_dt: number)
+	local scene = C.CameraFx:active()
+	if scene ~= self._scene then
+		self._scene = scene
+		if not scene then
+			self:_review()
+		end
+	end
 	local busy = C.CameraFx:active() or C.Input:captured()
 	for prompt, label in self._labels :: { [ProximityPrompt]: Label } do
 		label.gui.Enabled = not busy
@@ -223,10 +246,17 @@ function Interaction:start()
 	end
 	ProximityPromptService.PromptShown:Connect(function(prompt: ProximityPrompt, inputType: Enum.ProximityPromptInputType)
 		if prompt.Style == Enum.ProximityPromptStyle.Custom then
+			self._near[prompt] = inputType
 			self:_show(prompt, inputType)
 		end
 	end)
+	C.State.Changed:Connect(function(key: string)
+		if key == "hand" or key == "inventory" then
+			self:_review()
+		end
+	end)
 	ProximityPromptService.PromptHidden:Connect(function(prompt: ProximityPrompt)
+		self._near[prompt] = nil
 		self:_hide(prompt)
 	end)
 end

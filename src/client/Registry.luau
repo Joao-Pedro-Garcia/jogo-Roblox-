@@ -19,6 +19,7 @@ local Registry = {
 		"CreatureView",
 		"CaptureView",
 		"Crew3D",
+		"HideView",
 		"Spectator",
 	},
 }

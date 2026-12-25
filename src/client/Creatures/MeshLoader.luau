@@ -115,7 +115,16 @@ local function editable(decoded: Decoded): EditableMesh
 		local count = #decoded.positions
 		local vertices = mesh:BatchAdd(Enum.MeshAttribute.Vertex, decoded.positions)
 		local normals = mesh:BatchAdd(Enum.MeshAttribute.Normal, decoded.normals)
-		local colors = mesh:BatchAdd(Enum.MeshAttribute.Color, decoded.colors, table.create(count, 1))
+		local batched, colors = pcall(function()
+			return mesh:BatchAdd(Enum.MeshAttribute.Color, decoded.colors, table.create(count, 1))
+		end)
+		if not batched then
+			-- cliente sem a forma em lote: uma a uma, mais devagar, mesmo resultado
+			colors = {}
+			for index, color in decoded.colors do
+				colors[index] = mesh:AddColor(color, 1)
+			end
+		end
 		local faces, faceNormals, faceColors = {}, {}, {}
 		for index, face in decoded.faces do
 			local a, b, c = face[1], face[2], face[3]

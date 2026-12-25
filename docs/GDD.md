@@ -233,3 +233,11 @@ Formulário de repartição: papel envelhecido, máquina de escrever, carimbos, 
 para telas. Cores: papel `#E6DDC4`, tinta `#1F1C17`, carimbo `#A63A2B`, verde institucional `#3F5B4D`, âmbar `#E8A33D`.
 Fontes nativas: SpecialElite (texto datilografado), Oswald (títulos/placas), Highway (sinalização), Kalam (manuscrito),
 RobotoMono (terminal).
+
+## Ajustes depois da crítica independente (25/12)
+- A descida começa com metade da base pronta (contagem de 30 s); quem ficou pode descer até os 9 min.
+- O Plantonista sempre avisa por 1,5 s antes de investir. Quem se afasta andando é deixado em paz.
+- "Olhar para o chão" vale de verdade contra o Observado: o olhar é medido em três dimensões.
+- Sem ninguém de pé para ajudar, a vítima se debate por 13 s: solta-se ali mesmo ou acorda na recepção.
+- A saída oficial exige uma lacuna preenchida ou uma tarefa feita; a de emergência não pergunta nada.
+- Adicional de insalubridade: quanto maior a Vacância que a equipe suportou, maior o pagamento.

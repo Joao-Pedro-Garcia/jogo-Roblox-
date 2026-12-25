@@ -92,6 +92,8 @@ Net.Inbound = {
 	RadioSend = { args = { t.string(24), t.optional(t.int(-1000, 9007199254740991)) }, rate = 1.5, burst = 3 },
 	Report = { args = { t.oneOf("who", "where", "what"), t.string(32) }, rate = 3, burst = 6 },
 	TaskInput = { args = { t.string(24), t.string(24), t.optional(t.scalar) }, rate = 5, burst = 8 },
+	SpectateTarget = { args = { t.int(-1000, 9007199254740991) }, rate = 2, burst = 5 },
+	Struggle = { args = {}, rate = 9, burst = 12 }, -- debater-se quando não há ninguém para ajudar
 	SpectatorSignal = { args = {}, rate = 0.5, burst = 2 },
 	Setting = { args = { t.string(24), t.scalar }, rate = 4, burst = 12 },
 	ReturnToBase = { args = {}, rate = 0.5, burst = 2 }, -- só para quem está Ausente ou na tela de resultados

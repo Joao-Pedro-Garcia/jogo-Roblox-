@@ -230,6 +230,7 @@ export type CaptureEvent = {
 	cframe: CFrame, -- referência da cena (chão, onde a vítima estava/está)
 	data: { [string]: any }?, -- específico: rota da maca, parede do retrato, gaveta...
 	left: number?, -- segundos até a morte (fase "hold")
+	solo: boolean?, -- ninguém pode ajudar: a vítima precisa se debater
 	by: { number }?, -- UserIds dos resgatadores (fase "rescue")
 }
 

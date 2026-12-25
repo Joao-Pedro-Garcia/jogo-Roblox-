@@ -179,6 +179,7 @@ return function(t)
 	local used = {}
 	for _, id in sorted(RoomTypes) do
 		local type = RoomTypes[id]
+		if type.kit:find("^Circulacao") then continue end -- corredor e túnel não são salas mobiliadas
 		if MINE[type.sector] then
 			if ONLY and not id:find(ONLY, 1, true) then
 				continue

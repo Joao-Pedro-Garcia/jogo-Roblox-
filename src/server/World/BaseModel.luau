@@ -326,7 +326,13 @@ function BaseModel.build(origin: CFrame): any
 	corner:box({ 8, 2.4, 0.9 }, { 0, 2.4, 1.4 }, "Leather", { 84, 52, 38 }, { rot = { 6, 0, 0 } })
 	for _, side in { -1, 1 } do
 		corner:box({ 0.8, 2.2, 3.2 }, { side * 4.2, 1.4, 0 }, "Leather", { 78, 48, 35 })
-		corner:box({ 3.7, 0.5, 2.6 }, { side * 1.95, 1.85, -0.2 }, "Leather", { 106, 68, 48 }, { rot = { 0, 0, side * 1.5 }, shadow = false })
+		corner:box(
+			{ 3.7, 0.5, 2.6 },
+			{ side * 1.95, 1.85, -0.2 },
+			"Leather",
+			{ 106, 68, 48 },
+			{ rot = { 0, 0, side * 1.5 }, shadow = false }
+		)
 		corner:box({ 0.24, 1.3, 0.24 }, { side * 1.3, 0.65, -4.3 }, "Wood", { 74, 50, 34 }, { shadow = false })
 		corner:box({ 0.24, 1.3, 0.24 }, { side * 1.3, 0.65, -2.9 }, "Wood", { 74, 50, 34 }, { shadow = false })
 	end

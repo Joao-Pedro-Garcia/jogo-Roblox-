@@ -28,6 +28,7 @@ local S = require(script.Parent.Parent.Services)
 
 local DEFAULT_FACILITY = "barro_preto" -- aberta para todos desde o começo
 local COUNTDOWN = 8
+local COUNTDOWN_SOME = 30 -- maioria pronta, mas não todos
 local LATE_TEXT = { "DESCER", "Reforço da equipe" }
 
 local STATIONS: { [string]: { string } } = {
@@ -471,18 +472,30 @@ function Base:setReady(player: Player, ready: boolean)
 end
 
 function Base:_evaluate()
+	-- todos prontos: contagem curta. Metade ou mais: contagem longa, e quem não bateu o ponto fica (pode descer depois).
+	-- Assim uma pessoa ausente do teclado nunca prende a equipe inteira.
 	local everyone = playersInBase()
-	local all = S.Session.phase == "base" and #everyone > 0
+	local ready = 0
 	for _, player in everyone do
-		all = all and player:GetAttribute("Ready") == true
+		ready += if player:GetAttribute("Ready") == true then 1 else 0
 	end
-	if all and not self._counting then
-		self:_count()
-	elseif not all and self._counting then
+	local open = S.Session.phase == "base" and ready > 0
+	if open and ready == #everyone then
+		if not self._counting or (self._left or 0) > COUNTDOWN then
+			self:_count(COUNTDOWN)
+		end
+	elseif open and ready * 2 >= #everyone then
+		if not self._counting then
+			self:_count(COUNTDOWN_SOME)
+			for _, player in everyone do
+				toast(player, `Descida em {COUNTDOWN_SOME} s com quem bateu o ponto.`, "info")
+			end
+		end
+	elseif self._counting then
 		self:_cancel()
 		if S.Session.phase == "base" then
 			for _, player in everyone do
-				toast(player, "Descida suspensa: falta alguém bater o ponto.", "info")
+				toast(player, "Descida suspensa: falta gente bater o ponto.", "info")
 			end
 		end
 	end
@@ -494,12 +507,13 @@ function Base:_cancel()
 	shareState("Countdown", 0)
 end
 
-function Base:_count()
+function Base:_count(seconds: number)
 	self._ticket += 1
 	self._counting = true
 	local ticket = self._ticket
 	task.spawn(function()
-		for left = COUNTDOWN, 1, -1 do
+		for left = seconds, 1, -1 do
+			self._left = left
 			shareState("Countdown", left)
 			task.wait(1)
 			if self._ticket ~= ticket then

@@ -79,6 +79,11 @@ function BotBrain:wait(seconds)
 end
 
 function BotBrain:update()
+	-- preso e sem ninguém: debate-se (com a pressa de cada um)
+	local cage = self.S.Capture:of(self:player())
+	if cage and cage.solo and cage.phase == "hold" and self.rng:chance(0.55 + 0.45 * (self.crew.options.skill or 0.8)) then
+		self.bot:send("Struggle")
+	end
 	if self:clock() < self.wake then
 		return
 	end

@@ -22,6 +22,8 @@ local Sfx = require(script.Parent.Parent.Sfx)
 
 local RESCUE_TIME = 2.2 -- cinemática de soltura
 local RELEASE_TIME = 0.6 -- captura anulada: corte rápido
+local STRUGGLE_TIME = 13 -- segundos para se soltar quando não há ninguém de pé
+local STRUGGLE_NEED = 34 -- puxões
 local IMMUNE_AFTER = 9 -- segundos de respiro depois de solto
 local FLOOR_SEARCH = 10
 
@@ -38,6 +40,9 @@ local function now(): number
 end
 
 function Capture:start()
+	Net.on("Struggle", function(player: Player)
+		self:struggle(player)
+	end)
 	S.Crew.StatusChanged:Connect(function(member: Api.CrewMember, status: string, _previous: string)
 		if status == "left" then
 			local state = self._states[member.player]
@@ -49,6 +54,20 @@ function Capture:start()
 			self:_ensureSomeone()
 		end
 	end)
+end
+
+-- Cada puxão conta; o limite de frequência da mensagem impede que um programa faça isso num instante.
+function Capture:struggle(player: Player)
+	local state = self._states[player]
+	if not state or not state.solo or state.phase ~= "hold" then
+		return
+	end
+	state.struggle += 1
+	player:SetAttribute("Struggle", state.struggle / STRUGGLE_NEED)
+	if state.struggle >= STRUGGLE_NEED then
+		player:SetAttribute("Struggle", 0)
+		self:rescue(player, {})
+	end
 end
 
 function Capture:of(player: Player): Api.CaptureState?
@@ -142,7 +161,11 @@ function Capture:_afterGrab(state: any)
 		return
 	end
 	if othersActive(state.player) == 0 then
-		self:_returnLast(state)
+		-- ninguém virá: resta se debater. Consegue, solta-se ali mesmo; não consegue, acorda na recepção
+		state.phase = "hold"
+		state.solo, state.struggle = true, 0
+		state.deadline = now() + STRUGGLE_TIME
+		send(state, "hold", STRUGGLE_TIME, { left = STRUGGLE_TIME, solo = true })
 		return
 	end
 	if state.last then
@@ -356,7 +379,11 @@ function Capture:tick(_exp: Api.Expedition, _dt: number)
 	local clock = now()
 	for player, state in table.clone(self._states) :: { [Player]: any } do
 		if state.phase == "hold" and clock >= state.deadline then
-			self:kill(player)
+			if state.solo then
+				self:_returnLast(state)
+			else
+				self:kill(player)
+			end
 		end
 	end
 end

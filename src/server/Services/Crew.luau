@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Balance = require(Shared.Config.Balance)
 local Net = require(Shared.Net)
+local PropDefs: any = require(Shared.Gen.PropDefs)
 local Signal = require(Shared.Util.Signal)
 local Types = require(Shared.Types)
 local Api = require(script.Parent.Parent.Api)
@@ -25,7 +26,10 @@ local RUN_FACTOR = 1.22 -- acima de andar * isto, é corrida, diga o cliente o q
 local CROUCH_FACTOR = 1.35 -- acima de agachar * isto, não está agachado
 local MAX_STEP_SPEED = Balance.Move.run * 1.6 -- acima disto foi teleporte, não conta na distância percorrida
 
+local EYE, CHEST = 5, 5.4 -- alturas a partir do piso: olhos da pessoa, peito de quem é observado
 local HIDE_MIN = 0.9 -- segundos antes de o movimento contar como pedido para sair
+local LYING_HEIGHT = 0.7 -- do piso ao centro do corpo deitado
+local STREAM_TIMEOUT = 12
 local HIDE_PUSH = 0.3 -- quanto tempo é preciso empurrar para sair
 local HIDE_EXIT = 3.2 -- studs à frente do esconderijo
 local HIDE_DISTANCE = 7
@@ -82,6 +86,12 @@ local function newStats(): Api.PersonalStats
 end
 
 -- ===== mensagens =====
+local function aliveBody(player: Player): boolean
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return rootOf(player) ~= nil and humanoid ~= nil and humanoid.Health > 0
+end
+
 function Crew:init()
 	Net.on("Look", function(player: Player, direction: Vector3)
 		local member = self._byPlayer[player]
@@ -99,6 +109,15 @@ function Crew:init()
 		local hiding = self._hiding[player]
 		if hiding and stance ~= "crouch" and Workspace:GetServerTimeNow() - hiding.since > HIDE_MIN then
 			self:leaveHide(player)
+		end
+	end)
+	Net.on("SpectateTarget", function(player: Player, userId: number)
+		local watch = self._watch[player]
+		local target = Players:GetPlayerByUserId(userId)
+		local member = if target then self._byPlayer[target] else nil
+		if watch and target and member and (member.status == "active" or member.status == "captured") then
+			watch.focus = target
+			self:_refocus(player)
 		end
 	end)
 	Net.on("SpectatorSignal", function(player: Player)
@@ -214,7 +233,7 @@ function Crew:_arrive(member: Api.CrewMember, index: number)
 	local player = member.player
 	local exp = self._exp
 	task.spawn(function()
-		if not rootOf(player) then
+		if not aliveBody(player) then
 			local ok, err = pcall(function()
 				player:LoadCharacterAsync()
 			end)
@@ -232,6 +251,15 @@ function Crew:_arrive(member: Api.CrewMember, index: number)
 end
 
 function Crew:onExpedition(exp: Api.Expedition)
+	-- a recepção fica a 4000 studs da base: começa a chegar ao aparelho durante a descida, não depois dela
+	for index, member in self._members do
+		local goal = self:arrival(index).Position
+		task.spawn(function()
+			pcall(function()
+				member.player:RequestStreamAroundAsync(goal, STREAM_TIMEOUT)
+			end)
+		end)
+	end
 	for _, spot in spotsOf(exp, "hide") do
 		self:_buildHide(exp, spot)
 	end
@@ -293,6 +321,8 @@ function Crew:_collapse(exp: Api.Expedition, member: Api.CrewMember)
 			return
 		end
 		self:losePresence(player)
+		-- o que carregava fica onde caiu: desistir do corpo não é atalho para casa
+		S.Inventory:dropAll(player, member.position)
 		pcall(function()
 			player:LoadCharacterAsync()
 		end)
@@ -355,9 +385,11 @@ function Crew:anyoneSees(position: Vector3, angle: number, range: number): { Pla
 		if member.status == "active" and member.roomId > 0 then
 			local delta = flat(position - member.position)
 			local distance = delta.Magnitude
-			local look = flat(member.look)
+			local look = member.look
+			-- do olho da pessoa ao peito do alvo, em três dimensões: olhar para o chão é uma defesa de verdade
+			local gaze = delta + Vector3.new(0, CHEST - EYE + position.Y - (member.position.Y - STAND), 0)
 			if distance <= range and look.Magnitude > 0.05 then
-				if distance < 1 or look.Unit:Dot(delta.Unit) >= limit then
+				if distance < 1 or look.Unit:Dot(gaze.Unit) >= limit then
 					local eye = exp.world:toLocal(member.position)
 					if exp.nav:sees(eye.X, eye.Z, target.X, target.Z, closed) then
 						table.insert(out, member.player)
@@ -586,7 +618,26 @@ function Crew:enterHide(player: Player, spotId: number)
 	end
 	self._occupied[spotId] = player
 	self._hiding[player] = { spotId = spotId, since = Workspace:GetServerTimeNow(), push = 0 }
-	self:freeze(player, exp.world:spotCFrame(spotId))
+	local propId = exp.layout.spots[spotId].propId
+	local place = exp.world:spotCFrame(spotId)
+	local lying = hideName(if propId then exp.layout.props[propId].kind else "") ~= "Armário"
+	self:freeze(player, place)
+	local character = player.Character
+	if lying and character then
+		-- deitado embaixo do leito, ao comprido, rosto para o lado de fora
+		local floor = place.Position.Y
+			- (
+				place.Position.Y
+				- exp.world:toWorld(Vector3.new(0, exp.nav:floorAt(exp.layout.spots[spotId].x, exp.layout.spots[spotId].z), 0)).Y
+			)
+		character:PivotTo(
+			CFrame.new(place.Position.X, floor + LYING_HEIGHT, place.Position.Z) * place.Rotation * CFrame.Angles(math.rad(90), 0, 0)
+		)
+	end
+	player:SetAttribute("HideKind", if lying then "leito" else "armario")
+	player:SetAttribute("HidePlace", place)
+	local def = if propId then PropDefs[exp.layout.props[propId].kind] else nil
+	player:SetAttribute("HideDepth", if def then def.d / 2 else 1)
 	player:SetAttribute("Hidden", true)
 	Sfx.at("gaveta", member.position, { volume = 0.35, range = 40 })
 	local handle = self._hideHandles[spotId]

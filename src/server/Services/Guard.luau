@@ -190,8 +190,33 @@ function Guard:_check(player: Player, dt: number)
 		end
 		return
 	end
+	if self:_throughWall(player, last, position) then
+		self:_pullBack(player, track, root)
+		self:flag(player, "parede", PULLBACK_WEIGHT)
+		return
+	end
 	track.last = position
 	track.valid = root.CFrame
+end
+
+-- Entrou numa sala cujas portas estão todas trancadas (ou que nem parece ter porta)? Só atravessando parede.
+function Guard:_throughWall(_player: Player, from: Vector3, to: Vector3): boolean
+	local exp = S.Session.exp
+	if not exp then
+		return false
+	end
+	local a, b = exp.world:toLocal(from), exp.world:toLocal(to)
+	local before, after = exp.nav:roomAt(a.X, a.Z), exp.nav:roomAt(b.X, b.Z)
+	if after == 0 or after == before then
+		return false
+	end
+	local doors = exp.nav:doorsOf(after)
+	for _, id in doors do
+		if not S.Doors:isLocked(id) then
+			return false
+		end
+	end
+	return #doors > 0
 end
 
 function Guard:tick(_exp: Api.Expedition, dt: number)

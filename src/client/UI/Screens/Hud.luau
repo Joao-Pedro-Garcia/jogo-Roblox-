@@ -315,11 +315,13 @@ local function build(host: any, _data: any, ctx: any): any
 	if expeditions < 2 then
 		notes = {
 			"Papéis dizem quem, onde e o quê. Tudo que lerem vai para a prancheta: {Clipboard}.",
-			"Fiquem com alguma coisa na mão. Qualquer coisa. Os bolsos trocam de 1 a 6.",
+			"Fiquem com alguma coisa na mão. Qualquer coisa. "
+				.. (if C.Input.device == "touch" then "Toque num bolso para trocar." else "Os bolsos trocam de 1 a 6."),
 			"{Run} corre e faz barulho. {Crouch} agacha e não faz. Os dois têm quem escute.",
 			"Os objetos valem vales lá em cima. Cada um que sai deixa um vazio aqui embaixo.",
 			"{Radio} abre o rádio. Chamem uns aos outros pelo nome.",
-			"São duas saídas. Quando acharem que basta, provavelmente já passou da hora.",
+			"Quem corre perto dele, ele atende. Se ele parar e olhar para você, afaste-se ANDANDO.",
+			"São duas saídas. A oficial só abre com uma lacuna preenchida ou uma tarefa feita. Quando acharem que basta, provavelmente já passou da hora.",
 		}
 	end
 	trove:spawn(function()
@@ -424,8 +426,15 @@ local function build(host: any, _data: any, ctx: any): any
 		for _, item in (C.CaptureView :: any):list() do
 			if item.userId == player.UserId then
 				mine = true
-				waitText.Text = WAIT[item.kind] or "Espere."
-				waitFill.Size = UDim2.fromScale(math.clamp(item.left / Creatures[item.kind].hold, 0, 1), 1)
+				if item.solo then
+					local key = if C.Input.device == "touch" then "Toque sem parar" else `Aperte {C.Input:label("UsePrimary")} sem parar`
+					local pulled = player:GetAttribute("Struggle")
+					waitText.Text = `Não há ninguém para ajudar. {key}! · {math.ceil(item.left)} s`
+					waitFill.Size = UDim2.fromScale(math.clamp(if type(pulled) == "number" then pulled else 0, 0, 1), 1)
+				else
+					waitText.Text = WAIT[item.kind] or "Espere."
+					waitFill.Size = UDim2.fromScale(math.clamp(item.left / Creatures[item.kind].hold, 0, 1), 1)
+				end
 				continue
 			end
 			local who = Players:GetPlayerByUserId(item.userId)

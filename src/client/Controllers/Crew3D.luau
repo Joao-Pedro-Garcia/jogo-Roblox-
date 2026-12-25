@@ -185,6 +185,7 @@ local function nameplate(mate: Mate)
 	end
 	local tag = Instance.new("BillboardGui")
 	tag.Name = "Cracha"
+	tag.ResetOnSpawn = false -- o crachá é do colega: não some quando EU renasço
 	tag.Adornee = head :: BasePart
 	tag.Size = UDim2.fromOffset(170, 26)
 	tag.StudsOffsetWorldSpace = Vector3.new(0, 1.7, 0)

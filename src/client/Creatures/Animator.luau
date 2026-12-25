@@ -636,6 +636,14 @@ Kinds.plantonista = {
 			c.dirL, c.dirR = V3(0, 0.9, -0.5), V3(0, 0.9, -0.5)
 			c.palmL, c.palmR = V3(0, 0.2, -1), V3(0, 0.2, -1)
 			c.grip, c.look, c.pitch = 14, 0.4, 10
+		elseif state == "alert" then
+			-- a cabeça vira antes do corpo; endireita-se, enorme, e a mão larga a maca
+			local rise = settle(t, 0.7, 3)
+			c.lean, c.hip, c.look, c.pitch = -6 * rise, 0.25 * rise, 1, -8 * rise
+			c.railR = 1 - ramp(t, 0.35, 0.9)
+			c.handR, c.dirR, c.palmR = V3(1.5, 5.2, -2.2), V3(0.1, 0.2, -1), V3(-0.4, -0.6, -0.5)
+			c.grip = 26
+			c.roll = 9 * ramp(t, 0.2, 0.8)
 		elseif state == "badge" then
 			-- aproxima o rosto do crachá, inclina para um lado, para o outro
 			local near = settle(t, 0.5, 2.6)

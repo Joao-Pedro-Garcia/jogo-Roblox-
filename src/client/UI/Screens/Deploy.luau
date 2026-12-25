@@ -135,11 +135,25 @@ return {
 						text = `As respostas vão na prancheta ({C.Input:label("Clipboard")}). Não saia com as mãos vazias.`,
 						LayoutOrder = 4,
 					})
-					trove:delay(7.5, function()
+					local entered = false
+					local function enter()
+						if entered then
+							return
+						end
+						entered = true
 						C.UI:fade(1, 0)
 						ctx.close()
 						C.UI:fade(0, 1.6)
-					end)
+					end
+					Components.button({
+						text = "Entrar",
+						style = "crt",
+						LayoutOrder = 5,
+						Size = UDim2.fromOffset(200, Components.tap(44)),
+						onActivate = enter,
+						Parent = column,
+					})
+					trove:delay(9, enter)
 				elseif next and next.kind ~= "arrived" then
 					ctx.close()
 					C.UI:open("Deploy", next)

@@ -85,7 +85,7 @@ export type CaptureView = {
 	active: (self: CaptureView) -> boolean,
 	victim: (self: CaptureView) -> boolean, -- sou eu quem está preso?
 	victimOf: (self: CaptureView, creatureId: string) -> boolean,
-	list: (self: CaptureView) -> { { userId: number, kind: string, position: Vector3, left: number } },
+	list: (self: CaptureView) -> { { userId: number, kind: string, position: Vector3, left: number, solo: boolean } },
 }
 export type UI = {
 	-- telas: "Menu" "Hud" "Reader" "Clipboard" "Radio" "Results" "Map" "Requisition" "Counter" "Workshop" "Collection" "Wardrobe"

@@ -32,6 +32,7 @@ Plantonista.states = {}
 
 local LOOK_EVERY = 0.25
 local TOO_CLOSE = 11 -- mesmo andando, a esta distância ele atende
+local ALERT_TIME = 1.5 -- aviso obrigatório antes de investir
 local RUNNING = 12.5 -- studs/s
 local ITINERARY = 7
 local HEARD = 9 -- ruído percebido que o faz desviar da ronda
@@ -118,11 +119,12 @@ function Plantonista:sense(dt: number)
 				self:_respect(member)
 				return
 			end
-			if state ~= "chase" and self:grant(member.player) then
+			if state ~= "chase" and state ~= "alert" and self:grant(member.player) then
+				-- nunca agarra de surpresa: primeiro para, vira e balança as chaves. É a hora de se afastar andando
 				self:target(member.player)
-				self.nav.force = true
-				self:set("chase")
-				self:say("plantonista_investe")
+				self.nav:stop()
+				self:set("alert")
+				self:say("plantonista_chaves")
 				return
 			end
 		end
@@ -222,6 +224,36 @@ Plantonista.states.investigate = function(self: any, dt: number)
 	if result == "arrived" or result == "blocked" or self.t > 25 then
 		self.interest = 0
 		self:set("inspect")
+	end
+end
+
+Plantonista.states.alert = function(self: any, dt: number)
+	local member = if self.aim then S.Crew:member(self.aim) else nil
+	if not member or not self:reachable(self.aim) then
+		self:target(nil)
+		self:set("round")
+		return
+	end
+	self.nav:face(member.position, dt)
+	if self.t < ALERT_TIME then
+		return
+	end
+	local entry = self:about(self.aim)
+	if S.Crew:hidden(self.aim) then
+		self.lead = entry.last
+		self:target(nil)
+		self:set("investigate")
+	elseif member.speed > RUNNING or (self:distance(member) <= TOO_CLOSE + 1 and self:clear(self.c.position, member.position)) then
+		entry.seenAt, entry.last = Brain.now(), member.position
+		self.nav.force = true
+		self:set("chase")
+		self:say("plantonista_investe")
+	else
+		-- afastou-se sem correr: comportamento exemplar
+		self:spare(self.aim, SPARE_AFTER)
+		self:escaped(self.aim)
+		self:target(nil)
+		self:set("round")
 	end
 end
 

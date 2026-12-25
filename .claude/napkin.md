@@ -33,6 +33,9 @@
 2. **[2026-12-25] Geração tem de ser determinística**
    Do instead: `Util/Rng` com `fork(rotulo)`; nunca `math.random` em `Shared/Gen`.
 
+3. **[2026-12-25] O simulador é permissivo: não pega altura de nascimento, ResetOnSpawn, câmera nem streaming**
+   Do instead: imaginar o motor real, escrever o caso em `tests/critica.spec.luau` e marcar como "não testado no Studio" no relatório.
+
 ## User Directives
 1. **[2026-12-25] Usuário é leigo em Studio e fala português; quer o jogo inteiro pronto para abrir quando conectar o Studio**
    Do instead: entregar `.rbxl` pronto, passos curtos em português, sem jargão.

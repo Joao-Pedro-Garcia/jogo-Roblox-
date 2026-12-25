@@ -274,7 +274,12 @@ function Rewards.compute(input: Input): (Types.ResultPayload, { [number]: Grant 
 	end
 	local perfect = blanks == 3
 	local finale = input.finale and followed
-	local teamPay = (blanks * R.payBlank + input.tasksDone * R.payTask + (if perfect then R.payPerfectReport else 0)) * multiplier
+	local teamPay = (
+		blanks * R.payBlank
+		+ input.tasksDone * R.payTask
+		+ (if perfect then R.payPerfectReport else 0)
+		+ R.payHazard * math.clamp(input.vacancyPeak, 0, 100) / 100
+	) * multiplier
 	local teamXp = blanks * R.xpBlank
 		+ input.tasksDone * R.xpTask
 		+ input.documents * R.xpDocument

@@ -35,7 +35,7 @@ local Balance = {
 		sealing = 1080, -- "fechamento": alarme, última chamada
 		hardLimit = 1260, -- quem ficou, ficou
 		results = 25,
-		lateJoin = 180, -- reforço pode entrar até aqui
+		lateJoin = 540, -- reforço pode entrar até aqui
 	},
 
 	Presence = 3,
@@ -111,6 +111,7 @@ local Balance = {
 		payBlank = 90,
 		payTask = 55,
 		payPerfectReport = 160,
+		payHazard = 90, -- adicional de insalubridade: cheio com Vacância 100. Ficar mais tempo é escolha, e paga
 		lostShare = 0.35, -- fração do saque da equipe paga a quem não voltou
 		emptyHandedShare = 0.5,
 	},

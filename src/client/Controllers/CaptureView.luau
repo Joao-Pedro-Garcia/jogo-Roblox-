@@ -6,7 +6,6 @@
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -16,6 +15,7 @@ local Progress = require(Shared.Config.Progress)
 local Trove = require(Shared.Util.Trove)
 local Client = script.Parent.Parent
 local C = require(Client.Registry)
+local Glance = require(Client.Senses.Glance)
 local Screen = require(Client.Senses.Screen)
 local Victim = require(Client.Creatures.Victim)
 
@@ -53,6 +53,7 @@ function CaptureView:list(): { any }
 				kind = run.event.kind,
 				position = run.ctx.base.Position,
 				left = math.max(0, (run.event.left or 0) - run.t),
+				solo = run.event.solo == true,
 			})
 		end
 	end
@@ -185,8 +186,7 @@ function CaptureView:_eye(run: any, dt: number): CFrame
 	-- presa, mas ainda dona dos olhos: o olhar cede alguns graus e volta
 	local limit = part and part.look
 	if limit then
-		local delta = UserInputService:GetMouseDelta()
-		local look = run.look - Vector2.new(delta.X, delta.Y) * 0.12 * C.State.settings.sensitivity
+		local look = run.look - Glance.read(dt, C.State.settings.sensitivity) * 0.6
 		look = Vector2.new(math.clamp(look.X, -limit[1], limit[1]), math.clamp(look.Y, -limit[2], limit[2]))
 		run.look = look:Lerp(Vector2.zero, 1 - math.exp(-0.9 * dt))
 		frame *= CFrame.Angles(0, math.rad(run.look.X), 0) * CFrame.Angles(math.rad(run.look.Y), 0, 0)
@@ -241,6 +241,9 @@ function CaptureView:_finish(userId: number)
 end
 
 function CaptureView:_run(run: any, dt: number)
+	if run.me then
+		Glance.hold(true)
+	end
 	local ctx, part = run.ctx, run.part
 	run.t = math.max(0, Workspace:GetServerTimeNow() - run.t0)
 	local t = run.t
@@ -307,6 +310,20 @@ function CaptureView:clear()
 end
 
 function CaptureView:start()
+	-- sozinho, ninguém virá: cada aperto é um puxão. Toque em qualquer lugar também vale
+	local function pull()
+		local run = self._runs[player.UserId]
+		if run and run.phase == "hold" and run.event.solo then
+			Net.send("Struggle")
+			C.CameraFx:shake(0.12, 0.18)
+		end
+	end
+	C.Input.Began:Connect(function(action: string)
+		if action == "UsePrimary" or action == "Run" then
+			pull()
+		end
+	end)
+	game:GetService("UserInputService").TouchTap:Connect(pull)
 	Net.listen("Capture", function(event: any)
 		self:_event(event)
 	end)

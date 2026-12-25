@@ -150,6 +150,24 @@ function Extraction:_refresh(exit: Exit)
 end
 
 -- ===== chamar =====
+-- A oficial é da Curadoria, e ela não assina formulário em branco. A de emergência não pergunta nada (e cobra caro).
+function Extraction:_owed(exit: Exit): string?
+	if not exit.plan.official then
+		return nil
+	end
+	for _, value in S.Investigation.report do
+		if value then
+			return nil
+		end
+	end
+	for _, plan in (self._exp :: Api.Expedition).layout.tasks do
+		if S.Tasks:isDone(plan.id) then
+			return nil
+		end
+	end
+	return "A Curadoria não assina formulário em branco. Preencham uma lacuna ou concluam uma tarefa."
+end
+
 function Extraction:_call(exit: Exit, slow: number, player: Player?)
 	local exp = self._exp
 	if not exp or (exit.state ~= "locked" and exit.state ~= "ready") then
@@ -305,7 +323,12 @@ function Extraction:_wire(exp: Api.Expedition, exit: Exit)
 		return if spot then Common.anchor(exp, spot.id, "Saida_" .. tag) else nil
 	end
 	local function here(player: Player): (boolean, string?)
-		return Common.sameRoom(exp, player, exit.plan.roomId)
+		local inside, reason = Common.sameRoom(exp, player, exit.plan.roomId)
+		if not inside then
+			return false, reason
+		end
+		local owed = if exit.state == "locked" or exit.state == "ready" then self:_owed(exit) else nil
+		return owed == nil, owed
 	end
 	local panel = at("panel")
 	if panel then

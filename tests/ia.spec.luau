@@ -159,6 +159,31 @@ return function(outer)
 		errors(t, w)
 	end)
 
+	t.test("plantonista: avisa antes; quem se afasta andando é deixado em paz", function()
+		local w = setup("plantonista")
+		local hall = room(w, function(r) return r.kind == "corridor" and math.max(r.rect.x1 - r.rect.x0, r.rect.z1 - r.rect.z0) >= 8 end)
+		local r = w.exp.layout.rooms[hall].rect
+		local alongX = r.x1 - r.x0 > r.z1 - r.z0
+		local mid = if alongX then (r.z0 - 1 + r.z1) * 2.5 else (r.x0 - 1 + r.x1) * 2.5
+		local function at(u) return w.exp.world:toWorld(if alongX then Vector3.new(u, 0, mid) else Vector3.new(mid, 0, u)) end
+		local base = (if alongX then r.x0 else r.z0) * 5
+		for i = 2, 3 do put(w, w.bots[i], center(w, room(w, big, i * 4))) end
+		put(w, w.bots[1], at(base + 11))
+		w.sim:spawnServer(function() w.S.Creatures:spawn("plantonista", at(base + 4)) end)
+		w.sim:run(1.2)
+		local brain = w.S.Creatures._list[1].brain
+		local toward = at(base + 11) - at(base + 4)
+		brain.c.facing = toward.Unit
+		brain.nav:place(at(base + 4), toward.Unit)
+		brain:set("round")
+		t.ok(w.sim:runUntil(function() return brain.c.state == "alert" end, 8), "não avisou: " .. brain.c.state)
+		t.eq(status(w, w.bots[1]), "active", "agarrou sem aviso")
+		w.bots[1]:followPath({ at(base + 34) }, { run = false })
+		w.sim:run(6)
+		t.eq(status(w, w.bots[1]), "active", "pegou quem se afastou andando")
+		errors(t, w)
+	end)
+
 	-- ===== OBSERVADO =====
 	local function observado()
 		local w = setup("observado")
@@ -201,7 +226,7 @@ return function(outer)
 		local w, from, to = observado()
 		w.sim:runUntil(function()
 			local away = from - to
-			w.bots[1]:look(Vector3.new(away.X, -3, away.Z))
+			w.bots[1]:look(Vector3.new(-away.X, -30, -away.Z)) -- de frente para ele, olhos no chão
 			return status(w, w.bots[1]) == "captured"
 		end, 45)
 		t.eq(status(w, w.bots[1]), "active")

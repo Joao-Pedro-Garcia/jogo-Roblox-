@@ -138,7 +138,7 @@ function Results.build(host: Frame, data: any, ctx: any): any
 		{ "TEMPO", Format.clock(data.duration or 0) },
 		{ "TAREFAS", `{data.tasksDone or 0} de {data.tasksTotal or 0}` },
 		{ "DOCUMENTOS", tostring(data.documents or 0) },
-		{ "MAIOR VACÂNCIA", `{math.floor((data.vacancyPeak or 0) + 0.5)}` },
+		{ "MAIOR VACÂNCIA", `{math.floor((data.vacancyPeak or 0) + 0.5)} · adicional pago` },
 		{ "ACERVO RECOLHIDO", Format.vales(data.teamValue or 0) },
 	}
 	for index, cell in cells do

@@ -26,6 +26,10 @@ function Spectator:cycle(direction: number)
 	if count > 1 then
 		self.index = (self.index - 1 + direction) % count + 1
 		self._smooth = nil
+		local who = self:current()
+		if who then
+			Net.send("SpectateTarget", who.UserId) -- o servidor traz o cenário e o sinal para perto dele
+		end
 		C.UI:open("Spectator", { target = self:current(), count = count })
 	end
 end
