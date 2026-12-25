@@ -45,6 +45,15 @@ local EYE = 6.4 -- acima disto um móvel tapa o que está pendurado atrás
 local PASSAGE = 2.7 -- largura mínima para uma pessoa atravessar com folga
 local SURFACE_EPSILON = 0.35
 local TARGET = 0.21 -- ocupação de chão buscada (o aceito é 18% a 45%)
+local SPARSE = 0.15 -- abaixo disto a sala parece vazia
+local FILLERS: { [string]: { string } } = {
+	maquinas = { "bobina_cabo", "tambor_oleo", "caixa_papelao" },
+	subsolo = { "engradado", "tambor_oleo", "entulho" },
+	arquivo = { "carrinho_livros", "caixa_papelao", "fichario_madeira" },
+	escritorio = { "caixa_papelao", "banco_madeira", "arquivo_aco" },
+	administracao = { "poltrona", "aparador", "caixa_papelao" },
+	manutencao = { "tambor_oleo", "caixa_papelao", "banco_madeira" },
+}
 local LIGHT_SPACING = 13
 local POSTER_Y = 3.4
 local BIGLOOT_SIZE = 3.2
@@ -74,7 +83,8 @@ local SLOTS: { [string]: { { number } } } = {
 	arquivo_aberto = { { 0, 0.8 } },
 	balcao_consulta = { { -2, 0 }, { -0.3, 0 }, { 1.2, 0.1 } },
 	escaninho = { { -1.4, -0.4 }, { 0.2, -0.4 }, { 1.5, -0.4 } },
-	pia_copa = { { 0.4, 0 }, { 1.8, 0 } },
+	pia_copa = { { 0.4, 0 }, { 1.8, 0 }, { -0.7, 0.1 } },
+	fogao = { { 0, 0.2 } },
 	banco_madeira = { { -1.7, 0 }, { 0, 0 }, { 1.7, 0 } },
 	engradado = { { 0, 0 }, { -0.9, 0.4 } },
 	caixa_papelao = { { 0, 0 } },
@@ -505,6 +515,11 @@ function Compose.finish(f)
 	end
 	if provides.corner and k:count("corner") < provides.corner then
 		f:corner()
+	end
+	-- sala grande com muitas portas perde parede: completa pelo meio, sem fechar passagem
+	if Compose.density(k) < SPARSE then
+		Compose.fill(f, { "back", "left", "right", "front" }, FILLERS[k.room.sector] or { "caixa_papelao" }, SPARSE)
+		Compose.scatter(f, FILLERS[k.room.sector] or { "caixa_papelao" }, SPARSE)
 	end
 end
 

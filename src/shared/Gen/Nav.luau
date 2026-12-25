@@ -125,7 +125,9 @@ function Nav.maskOf(layout: Types.Layout, room: Types.Room, props: { Types.Prop 
 		end
 		local rad = math.rad(prop.rot)
 		local c, s = math.cos(rad), math.sin(rad)
-		local hw, hd = def.w / 2, def.d / 2
+		-- objeto de medida variável (o abismo do Vão) traz o tamanho em data
+		local own: any = if type(prop.data) == "table" and prop.data.w then prop.data else def
+		local hw, hd = own.w / 2, own.d / 2
 		local reachX = math.abs(c) * hw + math.abs(s) * hd + COMFORT
 		local reachZ = math.abs(s) * hw + math.abs(c) * hd + COMFORT
 		local px, pz = prop.x - x0, prop.z - z0

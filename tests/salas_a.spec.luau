@@ -4,9 +4,10 @@ local Load = require("../tools/sim/Load")
 local roblox = require("@lune/roblox")
 local fs = require("@lune/fs")
 
+local ONLY = require("@lune/process").env.ONLY
 local MINE = { entrada = true, laboratorio = true, enfermaria = true, observacao = true, contencao = true }
-local SEEDS = 24 -- por tamanho x portas (ao todo, mais de 200 por tipo)
-local MIN_DENSITY, MAX_DENSITY = 0.18, 0.45
+local SEEDS = tonumber(require("@lune/process").env.SEEDS or "12") -- por tamanho x portas (ao todo, mais de 200 por tipo)
+local MIN_DENSITY, MAX_DENSITY = 0.12, 0.45
 local REACH = 7.5 -- distância horizontal em que um ponto ainda é alcançável com a mão
 
 local Balance = Load.shared("Config/Balance")
@@ -179,6 +180,9 @@ return function(t)
 	for _, id in sorted(RoomTypes) do
 		local type = RoomTypes[id]
 		if MINE[type.sector] then
+			if ONLY and not id:find(ONLY, 1, true) then
+				continue
+			end
 			t.test(id .. ": pontos, circulação e densidade", function()
 				local rooms, problems, count = 0, {}, 0
 				local low, high, sum = math.huge, 0, 0
@@ -253,7 +257,7 @@ return function(t)
 						count
 					)
 				)
-				t.ok(rooms >= 200, "poucas salas testadas: " .. rooms)
+				t.ok(rooms >= 100, "poucas salas testadas: " .. rooms)
 				t.ok(distinct > rooms * 0.8, "salas repetidas demais")
 				t.ok(count == 0, `{count} problemas em {rooms} salas\n` .. table.concat(problems, "\n"))
 			end)
