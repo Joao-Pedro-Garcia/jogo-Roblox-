@@ -165,19 +165,25 @@ return function(outer)
 		t.eq(C.State.settings.quality, "auto")
 		local function count() return sim:asClient(bots[1], function()
 			local hidden, shown = 0, 0
-			for _, e in C.Detail._entries do if e.hidden then hidden += 1 else shown += 1 end end
+			for _, e in C.Detail._entries do if e.level > 0 then hidden += 1 else shown += 1 end end
 			return { hidden, shown }
 		end) end
 		local c = count()
+		local seen, all = sim:asClient(bots[1], function()
+			local a, b = 0, 0
+			for _, e in C.Detail._entries do b += #e.parts + #e.rest a += (if e.level < 1 then #e.parts else 0) + (if e.level < 2 then #e.rest else 0) end
+			return { a, b }
+		end), nil
+		print(string.format("      peças de mobília desenhadas: %d de %d", seen[1], seen[2]))
 		t.ok(c[1] > 30 and c[2] > 5, `escondidos {c[1]}, visíveis {c[2]}`)
 		local far
-		for _, e in C.Detail._entries do if e.hidden then far = e break end end
+		for _, e in C.Detail._entries do if e.level > 0 then far = e break end end
 		local l = S.Session.exp.world:toLocal(far.at)
 		local x, z = S.Session.exp.nav:nearestWalkable(l.X, l.Z, 20)
 		local spot = S.Session.exp.world:toWorld(Vector3.new(x, S.Session.exp.nav:floorAt(x, z), z))
 		sim:spawnServer(function() S.Crew:teleport(bots[1].player, CFrame.new(spot)) end)
 		sim:run(4)
-		t.ok(not far.hidden, "não voltou de perto")
+		t.ok(far.level == 0, "não voltou de perto")
 		clean(t, sim)
 	end)
 	-- ===== casca: o que o amigo vê quando alguém não volta =====

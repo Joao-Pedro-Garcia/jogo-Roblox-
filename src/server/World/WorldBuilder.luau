@@ -174,6 +174,17 @@ function WorldBuilder.build(layout: Types.Layout, origin: CFrame, builders: any,
 		folder:SetAttribute("Label", room.label)
 		local r = room.rect
 		folder:SetAttribute("Size", Vector3.new((r.x1 - r.x0 + 1) * Balance.TILE, room.height, (r.z1 - r.z0 + 1) * Balance.TILE))
+		-- a planta que o aparelho usa para saber o que está atrás de paredes
+		local links = {}
+		for _, id in room.doors do
+			local door = layout.doors[id]
+			table.insert(links, tostring(if door.a == room.id then door.b else door.a))
+		end
+		folder:SetAttribute("Links", table.concat(links, ","))
+		folder:SetAttribute(
+			"Center",
+			handle.origin:PointToWorldSpace(Vector3.new((r.x0 - 1 + r.x1) / 2 * Balance.TILE, room.floorY, (r.z0 - 1 + r.z1) / 2 * Balance.TILE))
+		)
 		make.folders[room.id] = folder
 	end
 	local doorFolder = make:folder("Portas")

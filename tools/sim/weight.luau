@@ -21,31 +21,39 @@ for _, p in sim.K.workspace.Expedicao:GetDescendants() do
 		if v < 0.05 then small += 1 end
 	end
 end
-local fine = {}
-for _, p in sim.K.workspace.Expedicao:GetDescendants() do
-	if p:IsA("BasePart") then
-		local z, prop = p.Size, false
-		local q = p.Parent
-		while q and q ~= sim.K.workspace do if q:GetAttribute("Kind") then prop = true break end q = q.Parent end
-		if prop and math.max(z.X, z.Y, z.Z) < 1.5 and z.X * z.Y * z.Z < 0.5 and #p:GetChildren() == 0 then fine[tostring(p.Position)] = true end
+-- o que o cliente desenha de cada sala (mesmas regras de Controllers/Detail)
+local props, structure = {}, #at
+for id, model in exp.world.props do
+	local e = { room = exp.layout.props[id].roomId, at = model:GetPivot().Position, small = 0, rest = 0 }
+	for _, p in model:GetDescendants() do
+		if p:IsA("BasePart") then
+			structure -= 1
+			local z = p.Size
+			if math.max(z.X, z.Y, z.Z) < 1.5 and z.X * z.Y * z.Z < 0.5 and #p:GetChildren() == 0 then e.small += 1 elseif p.Transparency < 1 then e.rest += 1 end
+		end
 	end
+	table.insert(props, e)
 end
-local worst, sum, n = {}, {}, 0
-for _, r in exp.layout.rooms do
-	local c = exp.world:toWorld(Vector3.new((r.rect.x0 - 1 + r.rect.x1) * 2.5, r.floorY + 4, (r.rect.z0 - 1 + r.rect.z1) * 2.5))
-	n += 1
-	for _, radius in { 48, 64, 96, 128 } do
-		local count = 0
-		for _, p in at do if (p - c).Magnitude < radius then count += 1 end end
-		if radius == 96 then for level, near in { baixa = 32, media = 56, alta = 110 } do
-			local seen = 0
-			for _, p in at do local d = (p - c).Magnitude if d < radius and not (fine[tostring(p)] and d > near) then seen += 1 end end
-			sum[level] = (sum[level] or 0) + seen
-		end end
-		worst[radius] = math.max(worst[radius] or 0, count)
-		sum[radius] = (sum[radius] or 0) + count
+print(a[1], #at, "peças,", structure, "de estrutura;", shadows, "com sombra")
+for _, q in { { "baixa", 32, 3 }, { "média", 56, 3 }, { "alta", 110, 4 } } do
+	local sum, worst, n = 0, 0, 0
+	for id, r in exp.layout.rooms do
+		local c = exp.world:toWorld(Vector3.new((r.rect.x0 - 1 + r.rect.x1) * 2.5, r.floorY + 4, (r.rect.z0 - 1 + r.rect.z1) * 2.5))
+		local hops, queue, head = { [id] = 0 }, { id }, 1
+		while queue[head] do
+			for _, d in exp.layout.rooms[queue[head]].doors do
+				local door = exp.layout.doors[d]
+				local other = if door.a == queue[head] then door.b else door.a
+				if not hops[other] then hops[other] = hops[queue[head]] + 1 table.insert(queue, other) end
+			end
+			head += 1
+		end
+		local seen = 0
+		for _, e in props do
+			local d = (e.at - c).Magnitude
+			if not ((hops[e.room] or 0) >= q[3] and d > 26) then seen += e.rest + (if d > q[2] then 0 else e.small) end
+		end
+		n += 1 sum += seen worst = math.max(worst, seen)
 	end
+	print(string.format("   qualidade %s: mobília desenhada, média %d, pior sala %d", q[1], sum / n, worst))
 end
-print(a[1], #at, "peças;", shadows, "com sombra;", small, "minúsculas")
-for _, radius in { 48, 64, 96, 128 } do print(string.format("   raio %d: média %d, pior %d", radius, sum[radius] / n, worst[radius])) end
-print(string.format("   a menos de 96 studs, visíveis: tudo %d | alta %d | média %d | baixa %d", sum[96] / n, sum.alta / n, sum.media / n, sum.baixa / n))

@@ -31,7 +31,7 @@ local CREDITS = {
 	{ "Letras", "Special Elite, Oswald, Highway, Kalam e Roboto, do acervo do Roblox" },
 	{
 		"Aviso de conteúdo",
-		"Terror psicológico, escuridão, perseguição e sustos leves. Há luzes piscantes e clarões: use “Reduzir clarões” para trocá-los por mudanças lentas. Sem sangue explícito.",
+		"Terror psicológico, escuridão, perseguição e sustos leves. Há luzes piscantes e clarões: use “Reduzir clarões” para trocá-los por mudanças lentas. Nas mortes, o corpo se parte como louça oca: nunca há sangue. Em Ajustes, “Cenas mais leves” desliga isso.",
 	},
 	{
 		"Aviso de ficção",
