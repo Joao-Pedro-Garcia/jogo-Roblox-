@@ -521,6 +521,7 @@ function Doors.build(make: Make.Make, door: Types.Door, folder: Instance): Model
 	local outer, inner, at = Doors.sides(make, door)
 	local model = Instance.new("Model")
 	model.Name = "Porta_" .. door.id
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	model:SetAttribute("DoorId", door.id)
 	model:SetAttribute("Kind", door.kind)
 	model:SetAttribute("Open", door.kind == "open")

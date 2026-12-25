@@ -90,6 +90,8 @@ local function buildProp(make: Make.Make, prop: Types.Prop, builders: any, palet
 		end
 	end
 	local done = model :: Model
+	-- chega inteiro ao cliente: porta, manivela e relógio precisam de todas as peças para animar
+	done.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	done:SetAttribute("PropId", prop.id)
 	done:SetAttribute("Kind", prop.kind)
 	return done

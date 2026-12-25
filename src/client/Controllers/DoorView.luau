@@ -94,6 +94,8 @@ local function addDoor(model: Instance)
 		end
 		for _, known in door.leaves do
 			if known.part == part then
+				-- a mesma folha voltou pelo streaming, na posição fechada do servidor: repõe a abertura atual
+				placeDoor(door)
 				return
 			end
 		end
@@ -152,6 +154,12 @@ local function addMachine(model: Instance)
 	local function piece(part: Instance)
 		if not part:IsA("BasePart") then
 			return
+		end
+		for _, known in machine.pieces do
+			if known.part == part then
+				placePiece(known)
+				return
+			end
 		end
 		local slide, turn, spin = vector(part:GetAttribute("Slide")), vector(part:GetAttribute("Turn")), vector(part:GetAttribute("Spin"))
 		if not slide and not turn and not spin then
