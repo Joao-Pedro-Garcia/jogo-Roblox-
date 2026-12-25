@@ -32,7 +32,7 @@ Controle de videogame também funciona.
 
 ## O som
 
-O jogo tem **178 sons próprios** em `assets/audio`, feitos por programa, sem direitos de terceiros. O Roblox só toca áudio enviado
+O jogo tem **180 sons próprios** em `assets/audio`, feitos por programa, sem direitos de terceiros. O Roblox só toca áudio enviado
 pela sua conta. Enquanto eles não forem enviados, o jogo usa um plano B com os poucos sons embutidos: funciona, mas assusta bem menos.
 Passo a passo em [`docs/ENVIO_DE_ASSETS.md`](docs/ENVIO_DE_ASSETS.md).
 

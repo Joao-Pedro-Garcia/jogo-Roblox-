@@ -36,6 +36,11 @@
 3. **[2026-12-25] O simulador é permissivo: não pega altura de nascimento, ResetOnSpawn, câmera nem streaming**
    Do instead: imaginar o motor real, escrever o caso em `tests/critica.spec.luau` e marcar como "não testado no Studio" no relatório.
 
+4. **[2026-12-25] Teste de cena de captura tem de olhar pelos olhos do AMIGO, quadro a quadro, inclusive depois do fim**
+   Do instead: usar `visible()` em `tests/critica.spec.luau` e `tools/visual/deaths.sh`; o corpo real só se esconde por `Creatures/Veil`.
+5. **[2026-12-25] Variáveis de shell não passam de uma chamada para outra: nunca `rm $VAR/*`**
+   Do instead: caminho literal ou script com `set -u`.
+
 ## User Directives
 1. **[2026-12-25] Usuário é leigo em Studio e fala português; quer o jogo inteiro pronto para abrir quando conectar o Studio**
    Do instead: entregar `.rbxl` pronto, passos curtos em português, sem jargão.
@@ -45,3 +50,4 @@
    Do instead: classificar cada sistema em testado / não testado / parcial / bloqueado.
 4. **[2026-12-25] Só recursos grátis; nada de geração paga; Sketchfab apenas CC0/CC-BY com crédito**
    Do instead: modelar no Blender por script e com peças nativas.
+- **[2026-12-25] Quer mortes com membros arrancados à vista do amigo, mas liberado para todas as idades**: casca oca, nunca sangue, osso ou carne.

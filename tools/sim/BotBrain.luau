@@ -472,6 +472,23 @@ function BotBrain:placementDone(placement)
 	return taken ~= nil and taken[placement.id] == true
 end
 
+-- bolsos cheios e uma peça essencial por buscar: larga o que valer menos para a tarefa, como qualquer pessoa faria
+function BotBrain:makeRoom()
+	if self:freeSlot() then
+		return
+	end
+	local essential = { lanterna = true, radio = true, fusivel = true, chave_porta = true }
+	for pass = 1, 2 do
+		for index, slot in self.S.Inventory:snapshot(self:player()).slots do
+			if slot and (not essential[slot.id] or (pass == 2 and slot.id == "radio")) then
+				self.bot:send("DropItem", index)
+				self:wait(0.5)
+				return
+			end
+		end
+	end
+end
+
 function BotBrain:collectSomething()
 	local exp, here = self:exp(), self:position()
 	self.crew.taken = self.crew.taken or {}
@@ -655,6 +672,13 @@ function BotBrain:atPoint(point, options)
 	end
 	local exp = self:exp()
 	local model = spot.propId and exp.world.props[spot.propId]
+	-- primeiro o próprio mecanismo; objeto largado ao lado dele não pode roubar o aperto
+	local own = model and self:usePrompt(function(prompt)
+		return (not options or not options.match or options.match(prompt)) and (prompt:IsDescendantOf(model) or prompt.Parent == model)
+	end, 10)
+	if own then
+		return true
+	end
 	return self:usePrompt(function(prompt)
 		local parent = prompt.Parent
 		if options and options.match and not options.match(prompt) then
@@ -766,6 +790,7 @@ function BotBrain:task_energia(plan)
 	-- fusíveis ainda por achar: a busca normal dá prioridade a eles
 	for _, placement in self:exp().layout.placements do
 		if placement.category == "fuse" and not self:placementDone(placement) then
+			self:makeRoom()
 			return self:collectSomething()
 		end
 	end

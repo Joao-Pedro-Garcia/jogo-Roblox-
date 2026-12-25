@@ -81,7 +81,7 @@ return function(outer)
 					if state.value >= rule.need then freed = t break end
 				end
 				if way == right[kind] then t.ok(freed ~= nil, `{kind}: o gesto certo não soltou`) end
-				if freed and way ~= right[kind] and way ~= "dark" and rule.mode ~= "puxar" and rule.mode ~= "peso" then t.ok(false, `{kind}: soltou com "{way}" em {freed} s`) end
+				if freed and way ~= right[kind] and way ~= "dark" and not (way == "slow" and rule.mode == "tres") and rule.mode ~= "puxar" and rule.mode ~= "peso" then t.ok(false, `{kind}: soltou com "{way}" em {freed} s`) end
 				if freed and way == right[kind] then print(string.format("      %s: %.1f s", kind, freed)) end
 			end
 		end

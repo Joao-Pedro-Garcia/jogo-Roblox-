@@ -1,6 +1,6 @@
 # Enviar os sons para a sua conta
 
-São 178 arquivos `.ogg` em `assets/audio`. Leva uns 15 minutos, quase tudo esperando.
+São 180 arquivos `.ogg` em `assets/audio`. Leva uns 15 minutos, quase tudo esperando.
 
 **Limites do Roblox:** a quantidade de áudios por mês depende da conta (contas com identidade verificada têm limite bem maior).
 O programa envia primeiro as criaturas e as músicas; se a cota acabar, rode de novo no mês seguinte e ele continua de onde parou.

@@ -241,3 +241,9 @@ RobotoMono (terminal).
 - Sem ninguém de pé para ajudar, a vítima se debate por 13 s: solta-se ali mesmo ou acorda na recepção.
 - A saída oficial exige uma lacuna preenchida ou uma tarefa feita; a de emergência não pergunta nada.
 - Adicional de insalubridade: quanto maior a Vacância que a equipe suportou, maior o pagamento.
+
+## Segunda rodada (25/12)
+- Mortes em **casca oca**: membros arrancados à vista do amigo, sem sangue, osso ou carne. `Balance.Dismantle` desliga para todos; "Cenas mais leves", por pessoa.
+- **Ocorrência do dia** (`Config/Occurrences`): seis regras, só para equipes em que todos já fizeram 2 expedições.
+- **Soltar-se sozinho** (`Config/Struggle`): seis gestos com um botão, com folga para reflexo e rede.
+- Mobília a três portas de distância não é desenhada (`Controllers/Detail`).
