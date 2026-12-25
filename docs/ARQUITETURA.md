@@ -54,8 +54,10 @@ k:farSide() -> side                            parede oposta à porta principal
 ## Construtor 3D (`Server/World`)
 - `WorldBuilder.build` = estrutura (pisos, paredes com barrado, forro, batentes, portas, luzes, placas, linhas no chão, cobogós) + objetos.
 - **Construtor de objeto**: `Server/World/Props/<Arquivo>.luau` devolve `{ [kind] = function(b: Kitbash.Builder) end }`, com o ajudante
-  `Server/World/Kitbash.luau`: `b:part{ size, at, rot?, material, color, shape?, transparency?, collide?, light? }` em coordenadas do
-  objeto (origem no centro da base, frente -Z). Um objeto típico usa 4–18 peças; só um volume simples colide.
+  `Shared/Models/Kitbash.luau` (`b:box/cyl/ball/wedge/collider/label/light`) em coordenadas do objeto (origem no centro da base, frente -Z).
+  Um objeto típico usa 4–18 peças; só um volume simples colide (`b:collider()`).
+- **Objetos de mão/saque/papéis**: `Shared/Models/ItemModels.luau` → `ItemModels.build(id, cframe) -> Model` (id de Config.Items, Config.Artifacts
+  ou `doc_form|doc_memo|doc_handwritten|doc_tape|doc_photo|doc_terminal|poster_rule`). Usado no servidor (chão) e no cliente (mãos).
 - Cor/material: usar `b.palette` (tintas da instalação) e desgaste por `b.rng`.
 
 ## Atributos (estado replicado)
@@ -85,6 +87,57 @@ Servidor manda `Net.fireAll("Capture", CaptureEvent)`; todos os clientes tocam a
 `grab` → `hold` (cativo, com `left` segundos) → `rescue` ou `death`.
 `data` por criatura — plantonista: `{ route = {Vector3...}, speed, bed = CFrame }`; observado: `{ wall = CFrame }`; arquivista: `{ drawer = CFrame, initials }`;
 acompanhante: `{ route = {Vector3...}, speed, corner = CFrame }`; inquilino: `{ door = CFrame, ceiling = Vector3 }`; surdina: `{}`.
+
+## Mecanismos animados (genérico)
+Model com tag `Mecanismo` e atributo `Active` (bool, alternado pelo servidor). Peças móveis dentro dele têm atributos:
+`Slide` (Vector3, deslocamento local quando ativo), `Turn` (Vector3, graus quando ativo), `Spin` (Vector3, graus/s enquanto ativo),
+`Time` (s, padrão 0.4), `Pivot` (Vector3, centro de giro relativo à peça). O cliente (`DoorView`) anima. Vale para válvula, disjuntor,
+alavanca, portão, porta de elevador, ventilador, rolo de fita. Opcional `Level` (0..1) para posição intermediária.
+
+## Tarefas: `TaskPlan` (gerador → servidor)
+`points[i] = { role, spotId, roomId }`; o objeto físico é o prop do spot (`spot.propId`).
+- `energia`: papéis `fusebox` x1, `breaker` x2; `data = { fuses = 2, window = 20 }`; 2 placements `fuse`/`fusivel` em salas acessíveis.
+- `relogios`: `clock` x3; `data = { target = case.time, start = { "HH:MM" x3 }, options = { 4 horários } }`.
+- `transmissao`: `console`, `meter`; `data = { period = 45 }` (frequência sorteada em tempo de jogo, "87.4" a "107.9").
+- `valvulas`: `valve` x3; `data = { colors = { por ponto }, order = { cores na ordem } }`; cores: `vermelho|amarelo|azul|verde`.
+- `amostra`: `deadman`, `sample`; `data = { artifact = id }`.
+- `inventario`: `item` x5; `data = { items = { { tag, name } x5 }, wrong = índice }`.
+Documentos de tarefa entram como `Placement` de categoria `evidence` com `ref = "task_<id>"` e texto em `data.document`.
+
+## Prancheta (mensagem `Clipboard`)
+```
+{ case = { number, candidates, places, entities }, report = { who, where, what },
+  evidence = { { id, kind, title, body, style, speaks } }, documents = { { id, title, style, category } }, rules = { ["3"] = true },
+  tasks = { { id, name, brief, coop, progress, done } },
+  exits = { { id, name, brief, state, eta, official, known, maxWeight } } }
+```
+Nunca enviar `case.answer`, `excludes*`, `data.wrong`, `data.order` nem a posição de coisas não achadas.
+
+## Percepção (`Perceive`, só para um jogador)
+`passos` {seconds} passos atrás · `alguem_a_mais` {cframe, seconds} silhueta no grupo · `placas` {on, radius} placas e linhas do chão mentem ·
+`sussurro` {} o próprio nome · `respiro` {} · `porta` {position} batida · `relogio` {seconds} relógios ao contrário · `sombra` {position} ·
+`vazio` {seconds} a cor drena.
+## Efeitos (`Fx`)
+`dust` `sparks` `steam` `flash` `flare` `paper` `ink` `smoke` `shock` `lightBurst` `drip` `glass` — sempre com `cframe` ou `position` em data.
+## Som pelo servidor
+`local Sfx = require(script.Parent.Parent.Sfx)`; `Sfx.at("porta_abrir", parte|Vector3, { volume, speed, range })`; `Sfx.to(player, nome)`.
+
+## Base
+`Server/World/BaseModel.luau` → `BaseModel.build(origin) -> { model, spawns = { CFrame }, stations = { Map, Requisition, Counter, Workshop,
+Collection, Wardrobe, PunchClock, Monitor = BasePart }, setExpansion(id, on), setDecor(id), setTrophies({ids}), setNames({nomes}) }`.
+Interagir numa estação faz o servidor mandar `OpenScreen(tela)` com o mesmo nome (PunchClock alterna Ready).
+
+## Mensagens que cada serviço trata (`Net.on`)
+Session: RequestState, ReturnToBase · Base: Ready, SelectFacility, SetLoadout, BaseAction · Profiles: Setting · Crew: Look, Stance, SpectatorSignal ·
+Inventory: HandSelect, DropItem · Equipment: UseItem · Radio: RadioSend · Investigation: Report · Tasks: TaskInput.
+Crew também tem `enlist(exp, players)` e `enlistLate(player)`.
+
+## Conteúdo (`Shared/Content`, puro)
+- `CaseMaker.make(rng, facilityId, sectors: {string}, creatures: {string}) -> Types.Case` — evidências com `excludes*` que levam a UMA resposta.
+- `Documents` → `{ [id] = { id, title, body, style, category = "lore"|"recording"|"photo", facility?, sectors?, chapter, order } }`;
+  documentos de sala secreta usam o id de `Config.Secrets[..].doc`.
+- `TaskDocs.make(taskId, plan, rng, case) -> { title, body, style }?`
+- `Rules[1..10] = { text, note }` · `Lines` (Curadoria, alto-falante, rádio falso, dicas) · `Bestiary[kind]`.
 
 ## Verificação
 - `tools/check.sh` — StyLua, Selene, luau-lsp (tipos com a API real do Roblox).

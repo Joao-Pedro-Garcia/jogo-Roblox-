@@ -115,7 +115,8 @@ Net.Outbound = {
 	TaskPanel = true, -- ({ taskId, stepId, ui, data }) abre painel de relógio/frequência/etc.
 	Results = true, -- (Types.ResultPayload)
 	Cutscene = true, -- (kind, data) descida, extração, final
-	Spectate = true, -- (dados de espectador)
+	Spectate = true, -- ({ active: bool, targets: { UserId } })
+	OpenScreen = true, -- (screen, data) a estação da base (ou o servidor) abre uma tela
 }
 
 local FOLDER = "Remotes"
