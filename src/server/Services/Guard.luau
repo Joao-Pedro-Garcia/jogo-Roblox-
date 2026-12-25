@@ -46,6 +46,7 @@ type Track = {
 }
 type Record = { suspicion: number, at: number, strikes: { number }, what: { [string]: number } }
 
+local WALL_DOUBT, MAX_DOUBT = 1.6, 3 -- duas travessias seguidas, ou três segundos fora da planta
 local Guard: any = {
 	rate = 0.5,
 	_tracks = {} :: { [Player]: Track },
@@ -161,7 +162,9 @@ function Guard:_check(player: Player, dt: number)
 	if position ~= position then
 		return -- NaN enviado pela física do cliente: a próxima leitura decide
 	end
+	track.doubt = track.doubt or 0
 	if root.Anchored then
+		track.doubt = 0
 		-- escondido ou capturado: quem manda na posição é o servidor
 		track.last, track.valid, track.credit = position, nil, BURST
 		return
@@ -190,33 +193,52 @@ function Guard:_check(player: Player, dt: number)
 		end
 		return
 	end
-	if self:_throughWall(player, last, position) then
+	local crossed = self:_throughWall(last, position, track, dt)
+	if crossed then
 		self:_pullBack(player, track, root)
 		self:flag(player, "parede", PULLBACK_WEIGHT)
 		return
 	end
 	track.last = position
-	track.valid = root.CFrame
+	if track.doubt == 0 then
+		track.valid = root.CFrame -- sob dúvida o último lugar bom não avança: é para lá que se volta
+	end
 end
 
--- Entrou numa sala cujas portas estão todas trancadas (ou que nem parece ter porta)? Só atravessando parede.
-function Guard:_throughWall(_player: Player, from: Vector3, to: Vector3): boolean
+--[[ Atravessou parede? Três sinais, do certo ao provável:
+	  * entrou numa sala com todas as portas trancadas: volta na hora;
+	  * passou direto entre salas que não têm porta em comum, ou está fora da planta: vira dúvida, que cresce com o tempo e some sozinha.
+	Uma esquina cortada num engasgo de rede gera uma dúvida e nada mais. ]]
+function Guard:_throughWall(from: Vector3, to: Vector3, track: any, dt: number): boolean
 	local exp = S.Session.exp
+	track.doubt = track.doubt or 0
 	if not exp then
 		return false
 	end
 	local a, b = exp.world:toLocal(from), exp.world:toLocal(to)
 	local before, after = exp.nav:roomAt(a.X, a.Z), exp.nav:roomAt(b.X, b.Z)
-	if after == 0 or after == before then
-		return false
-	end
-	local doors = exp.nav:doorsOf(after)
-	for _, id in doors do
-		if not S.Doors:isLocked(id) then
-			return false
+	if after == 0 then
+		track.doubt += dt
+	elseif after ~= before and before ~= 0 then
+		local locked, joined = true, false
+		for _, id in exp.nav:doorsOf(after) do
+			local door = exp.layout.doors[id]
+			locked = locked and S.Doors:isLocked(id)
+			joined = joined or door.a == before or door.b == before
 		end
+		if locked and #exp.nav:doorsOf(after) > 0 then
+			track.doubt = 0
+			return true
+		end
+		track.doubt = if joined then 0 else track.doubt + WALL_DOUBT
+	else
+		track.doubt = math.max(0, track.doubt - dt * 0.4)
 	end
-	return #doors > 0
+	if track.doubt > MAX_DOUBT then
+		track.doubt = 0
+		return true
+	end
+	return false
 end
 
 function Guard:tick(_exp: Api.Expedition, dt: number)

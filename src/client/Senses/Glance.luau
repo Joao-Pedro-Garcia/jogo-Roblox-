@@ -24,13 +24,13 @@ UserInputService.InputChanged:Connect(function(input: InputObject)
 	end
 end)
 
--- x = virar para a direita, y = para baixo
+-- x = virar para a direita, y = para baixo. O mouse já chega com a sensibilidade do ajuste (Input aplica no motor)
 function Glance.read(dt: number, sensitivity: number): Vector2
 	local mouse = UserInputService:GetMouseDelta()
 	local finger = touched
 	touched = Vector2.zero
 	local pad = if stick.Magnitude > DEAD then stick * PAD * dt else Vector2.zero
-	return (Vector2.new(mouse.X, mouse.Y) * MOUSE + finger * TOUCH) * sensitivity + pad
+	return Vector2.new(mouse.X, mouse.Y) * MOUSE + finger * TOUCH * sensitivity + pad
 end
 
 -- o mouse só informa movimento quando está preso no centro

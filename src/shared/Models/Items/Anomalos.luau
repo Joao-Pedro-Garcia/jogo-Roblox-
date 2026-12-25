@@ -107,8 +107,8 @@ return {
 			b:box({ 0.94, 0.24, 0.9 }, { 0, 0.14, 0 }, "SmoothPlastic", { 34, 32, 32 })
 			b:wedge({ 0.86, 0.32, 0.72 }, { 0, 0.4, 0.02 }, "SmoothPlastic", { 34, 32, 32 })
 			b:cyl(0.52, 0.05, { 0, 0.42, -0.16 }, "Metal", BRASS, { rot = { -24, 0, 0 } })
-			-- disco de carne pálida: ninguém disca, ele atende
-			b:cyl(0.42, 0.06, { 0, 0.43, -0.17 }, "SmoothPlastic", { 214, 186, 164 }, { rot = { -24, 0, 0 }, shadow = false })
+			-- disco de cera: ninguém disca, ele atende
+			b:cyl(0.42, 0.06, { 0, 0.43, -0.17 }, "SmoothPlastic", { 206, 204, 190 }, { rot = { -24, 0, 0 }, shadow = false })
 			for index, spec in
 				{
 					{ { 0.86, 0.12, 0.18 }, { 0, 0.74, 0.24 } },

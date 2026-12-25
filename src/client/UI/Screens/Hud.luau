@@ -310,29 +310,106 @@ local function build(host: any, _data: any, ctx: any): any
 		Size = UDim2.fromOffset(if compact then 270 else 360, 0),
 		Parent = host,
 	})
-	local notes: { string } = {}
+	-- cada nota espera a situação dela; `limit` = segundos em que aparece de qualquer jeito
+	local notes: { { line: string, limit: number, when: (elapsed: number) -> boolean } } = {}
 	local noteAt = -99
 	local expeditions = C.State.profile and C.State.profile.stats and C.State.profile.stats.expeditions or 0
+	local function vacancy(): number
+		local state = ReplicatedStorage:FindFirstChild("State")
+		local value = state and state:GetAttribute("Vacancy")
+		return if type(value) == "number" then value else 0
+	end
+	local function alone(): boolean
+		local me = player.Character and player.Character.PrimaryPart
+		if not me or #Players:GetPlayers() < 2 then
+			return false
+		end
+		for _, other in Players:GetPlayers() do
+			local root = other ~= player and other.Character and other.Character.PrimaryPart
+			if root and (root.Position - me.Position).Magnitude < 45 then
+				return false
+			end
+		end
+		return true
+	end
+	local function carrying(): number
+		local count = 0
+		for _, stack in C.State.inventory.slots do
+			if stack then
+				count += 1
+			end
+		end
+		return count
+	end
 	if expeditions < 2 then
+		local began = carrying()
 		notes = {
-			"Papéis dizem quem, onde e o quê. Tudo que lerem vai para a prancheta: {Clipboard}.",
-			"Fiquem com alguma coisa na mão. Qualquer coisa. "
-				.. (if C.Input.device == "touch" then "Toque num bolso para trocar." else "Os bolsos trocam de 1 a 6."),
-			"{Run} corre e faz barulho. {Crouch} agacha e não faz. Os dois têm quem escute.",
-			"Os objetos valem vales lá em cima. Cada um que sai deixa um vazio aqui embaixo.",
-			"{Radio} abre o rádio. Chamem uns aos outros pelo nome.",
-			"Quem corre perto dele, ele atende. Se ele parar e olhar para você, afaste-se ANDANDO.",
-			"São duas saídas. A oficial só abre com uma lacuna preenchida ou uma tarefa feita. Quando acharem que basta, provavelmente já passou da hora.",
+			{
+				line = "Papéis dizem quem, onde e o quê. Tudo que lerem vai para a prancheta: {Clipboard}.",
+				limit = 9,
+				when = function()
+					return false
+				end,
+			},
+			{
+				line = "Fiquem com alguma coisa na mão. Qualquer coisa. "
+					.. (if C.Input.device == "touch" then "Toque num bolso para trocar." else "Os bolsos trocam de 1 a 6."),
+				limit = 70,
+				when = function()
+					return player:GetAttribute("Hand") == nil or player:GetAttribute("Hand") == ""
+				end,
+			},
+			{
+				line = "{Run} corre e faz barulho. {Crouch} agacha e não faz. Os dois têm quem escute.",
+				limit = 60,
+				when = function()
+					local root = player.Character and player.Character.PrimaryPart
+					return root ~= nil and root.AssemblyLinearVelocity.Magnitude > 13
+				end,
+			},
+			{
+				line = "Isso vale vales lá em cima. E cada objeto que sai deixa um vazio aqui embaixo.",
+				limit = 200,
+				when = function()
+					return carrying() > began
+				end,
+			},
+			{ line = "{Radio} abre o rádio. Chamem uns aos outros pelo nome.", limit = 220, when = alone },
+			{
+				line = "Se algo grande parar e olhar para você, não corra: afaste-se ANDANDO.",
+				limit = 130,
+				when = function()
+					return vacancy() >= 14
+				end,
+			},
+			{
+				line = "São duas saídas. A oficial só abre com uma lacuna preenchida ou uma tarefa feita.",
+				limit = 260,
+				when = function()
+					return vacancy() >= 30
+				end,
+			},
 		}
 	end
 	trove:spawn(function()
-		task.wait(9)
-		for _, line in notes do
-			note.Text = (string.gsub(line, "{(%w+)}", function(action: string)
-				return C.Input:label(action)
-			end))
-			noteAt = os.clock()
-			task.wait(16)
+		local clock = 0
+		while #notes > 0 do
+			task.wait(1)
+			clock += 1
+			if os.clock() - noteAt >= 18 and clock >= 9 then
+				for index, item in notes do
+					if clock >= item.limit or item.when(clock) then
+						note.Text = (
+							string.gsub(item.line, "{(%w+)}", function(action: string)
+								return C.Input:label(action)
+							end)
+						)
+						noteAt = os.clock()
+						table.remove(notes, index)
+						break
+					end
+				end
+			end
 		end
 	end)
 

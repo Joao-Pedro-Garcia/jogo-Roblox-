@@ -1,6 +1,6 @@
 --!strict
 --[[
-	Victim — o corpo de quem foi capturado, encenado no cliente. Copia a aparência real da pessoa e guarda o corpo original.
+	Victim — o corpo de quem foi capturado, encenado no cliente. Copia a aparência real da pessoa; esconder o corpo original é com o Veil.
 	Cada peça é posta por cinemática direta lendo os Motor6D da cópia: serve para R15 e R6, sem animation ids.
 	    victim:pose(raiz, { RightShoulder = CFrame.Angles(...) , Neck = ... })
 	Nomes usados pelas cenas são os do R15; no R6 os equivalentes são traduzidos e o que não existe é ignorado.
@@ -169,6 +169,10 @@ function Victim.new(character: Model, parent: Instance): any?
 			or item:IsA("Animator")
 			or item:IsA("ProximityPrompt")
 			or item:IsA("Light")
+			or item:IsA("ParticleEmitter")
+			or item:IsA("Trail")
+			or item:IsA("Beam")
+			or item:IsA("BillboardGui")
 		then
 			item:Destroy()
 		elseif item:IsA("Humanoid") then
@@ -179,6 +183,8 @@ function Victim.new(character: Model, parent: Instance): any?
 		elseif item:IsA("BasePart") then
 			item.Anchored = true
 			item.CanCollide, item.CanQuery, item.CanTouch = false, false, false
+			item.LocalTransparencyModifier = 0
+		elseif item:IsA("Decal") then
 			item.LocalTransparencyModifier = 0
 		end
 	end
@@ -191,7 +197,6 @@ function Victim.new(character: Model, parent: Instance): any?
 		size = {} :: { [BasePart]: Vector3 },
 		scaled = 1,
 		flat = 0,
-		hidden = {} :: { [BasePart]: boolean },
 		alive = true,
 	}, Victim)
 	-- ordem pai → filho a partir da raiz
@@ -234,26 +239,7 @@ function Victim.new(character: Model, parent: Instance): any?
 		end
 	end
 	copy.Parent = parent
-	self:_hideOriginal()
 	return self
-end
-
-function Victim:_hideOriginal()
-	for _, item in self.character:GetDescendants() do
-		if item:IsA("BasePart") then
-			item.LocalTransparencyModifier = 1
-			self.hidden[item] = true
-		end
-	end
-end
-
--- o corpo real pode ser refeito por outros sistemas a cada quadro: mantém guardado enquanto a cena existe
-function Victim:keepHidden()
-	for item in self.hidden do
-		if item.Parent and item.LocalTransparencyModifier < 1 then
-			item.LocalTransparencyModifier = 1
-		end
-	end
 end
 
 --[[ `root` = CFrame do HumanoidRootPart; `scale` encolhe tudo (gaveta); `flat` 0..1 achata no eixo Z (retrato). ]]
@@ -312,6 +298,26 @@ function Victim:pose(root: CFrame, pose: Pose, scale: number?, flat: number?)
 	Workspace:BulkMoveTo(parts, targets, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
+-- roupa em camadas é uma malha só, moldada ao corpo inteiro: presa ao tronco, esticaria atrás do braço que voa
+function Victim:_dropLayers()
+	if self.layersGone then
+		return
+	end
+	self.layersGone = true
+	for _, wrap in self.model:GetDescendants() do
+		local part = if wrap:IsA("WrapLayer") then wrap.Parent else nil
+		if part and part:IsA("BasePart") then
+			for index = #self.extras, 1, -1 do
+				if self.extras[index].part == part then
+					table.remove(self.extras, index)
+				end
+			end
+			self.size[part] = nil
+			part:Destroy()
+		end
+	end
+end
+
 --[[ Arranca um membro ("LeftShoulder", "RightHip"...) inteiro, do encaixe para baixo. Devolve a peça solta (Shell), já com o vão nas duas pontas,
 	ou nil se este corpo não tem esse encaixe. Precisa de ao menos uma pose antes. ]]
 function Victim:detach(name: string, toss: Vector3, born: number, floor: number): any?
@@ -329,6 +335,7 @@ function Victim:detach(name: string, toss: Vector3, born: number, floor: number)
 	if not first then
 		return nil
 	end
+	self:_dropLayers()
 	local top = first.part
 	local taken: { [BasePart]: boolean } = { [top] = true }
 	local order, extras = {}, {}
@@ -376,7 +383,9 @@ function Victim:detach(name: string, toss: Vector3, born: number, floor: number)
 		else Vector3.new(joint.X, -parent.Size.Y / 2, 0)
 	local face = if string.find(name, "Shoulder") then CFrame.new(side) * CFrame.Angles(0, 0, math.rad(90)) else CFrame.new(side)
 	for _, item in Shell.socket(radius, self.model) do
-		self.size[item.part] = item.part.Size
+		local full = item.part.Size
+		self.size[item.part] = full
+		item.part.Size = (Vector3.new(full.X, full.Y, full.Z * (1 - 0.94 * self.flat)) * self.scaled):Max(Vector3.new(0.02, 0.02, 0.02))
 		item.part.LocalTransparencyModifier = self.faded or 0
 		table.insert(self.extras, { part = item.part, to = parent, offset = face * item.offset })
 	end
@@ -397,10 +406,12 @@ function Victim:tint(color: Color3, amount: number)
 		for part in self.size do
 			self.colors[part] = part.Color
 		end
-		-- textura de roupa não aceita tinta: some com ela e o corpo vira silhueta fotográfica
+		-- textura de roupa não aceita tinta: guarda e o corpo vira silhueta fotográfica
+		self.clothes = {}
 		for _, item in self.model:GetDescendants() do
 			if item:IsA("Clothing") or item:IsA("ShirtGraphic") then
-				item:Destroy()
+				table.insert(self.clothes, { item = item, parent = item.Parent })
+				item.Parent = nil
 			end
 		end
 	end
@@ -409,10 +420,26 @@ function Victim:tint(color: Color3, amount: number)
 	end
 end
 
+-- de volta às cores e às roupas da pessoa, de uma vez: nunca há um instante de corpo sem roupa
+function Victim:untint()
+	for part, base in self.colors or {} do
+		part.Color = base
+	end
+	for _, entry in self.clothes or {} do
+		entry.item.Parent = entry.parent
+	end
+	self.colors, self.clothes = nil, nil
+end
+
 function Victim:fade(transparency: number)
 	self.faded = transparency
 	for part in self.size do
 		part.LocalTransparencyModifier = transparency
+		for _, face in part:GetChildren() do -- rosto clássico e estampas não seguem a peça sozinhos
+			if face:IsA("Decal") then
+				face.LocalTransparencyModifier = transparency
+			end
+		end
 	end
 end
 
@@ -421,18 +448,12 @@ function Victim:headAt(): Vector3
 	return if head then (head :: BasePart).Position else self.root.Position + Vector3.new(0, 1.5, 0)
 end
 
--- `keep`: deixa a cópia no mundo (o retrato na parede) e só devolve o corpo original
+-- `keep`: deixa a cópia no mundo (o retrato na parede)
 function Victim:destroy(keep: boolean?)
 	if not self.alive then
 		return
 	end
 	self.alive = false
-	for item in self.hidden do
-		if item.Parent then
-			item.LocalTransparencyModifier = 0
-		end
-	end
-	table.clear(self.hidden)
 	if not keep and self.pieces then
 		-- ficam só os membros no chão; as roupas da cópia continuam valendo para eles
 		for part in self.size do

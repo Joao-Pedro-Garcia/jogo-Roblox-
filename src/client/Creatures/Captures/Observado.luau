@@ -124,7 +124,11 @@ return {
 		},
 		body = function(ctx: any, t: number)
 			if ctx.victim then
-				ctx.victim:tint(GREY, 0.82 * (1 - ramp(t, 0.3, 1.8)))
+				if t < 0.3 then
+					ctx.victim:tint(GREY, 0.82)
+				else
+					ctx.victim:untint() -- as cores e as roupas voltam de uma vez, com o papel rasgando
+				end
 			end
 			local out = ramp(t, 0.1, 1.2)
 			return onWall(ctx):Lerp(Kit.up(ctx.base, Kit.HIP), out), Victim.blend(P.portrait, P.stand, out), 1, 1 - out

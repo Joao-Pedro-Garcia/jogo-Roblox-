@@ -183,7 +183,9 @@ function WorldBuilder.build(layout: Types.Layout, origin: CFrame, builders: any,
 		folder:SetAttribute("Links", table.concat(links, ","))
 		folder:SetAttribute(
 			"Center",
-			handle.origin:PointToWorldSpace(Vector3.new((r.x0 - 1 + r.x1) / 2 * Balance.TILE, room.floorY, (r.z0 - 1 + r.z1) / 2 * Balance.TILE))
+			handle.origin:PointToWorldSpace(
+				Vector3.new((r.x0 - 1 + r.x1) / 2 * Balance.TILE, room.floorY, (r.z0 - 1 + r.z1) / 2 * Balance.TILE)
+			)
 		)
 		make.folders[room.id] = folder
 	end

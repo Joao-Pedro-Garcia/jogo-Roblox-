@@ -186,6 +186,122 @@ return function(outer)
 		t.ok(far.level == 0, "não voltou de perto")
 		clean(t, sim)
 	end)
+	t.test("soltar-se com reflexo e rede de gente", function()
+		local Struggle = require("../tools/sim/Load").shared("Config/Struggle")
+		local rng = require("@lune/roblox") and math.random
+		math.randomseed(7)
+		for kind, rule in Struggle.Of do
+			local won, total = 0, 300
+			for _ = 1, total do
+				local react, lag, rate = 0.2 + rng() * 0.2, 0.06 + rng() * 0.12, 3.5 + rng() * 2
+				local state, queue, last, batch = { value = 0 }, {}, -10, 0
+				local free = false
+				for step = 1, math.floor(Struggle.Time / 0.05) do
+					local t = step * 0.05
+					local seen = t - react
+					local press = false
+					if rule.mode == "calma" then press = t - last >= rule.gap + rng() * 0.25
+					elseif rule.mode == "escuro" then press = seen > 0 and Struggle.dark(rule, seen) and t - last >= 1 / rate
+					elseif rule.mode == "tres" then
+						if batch >= 3 and t - last >= rule.gap + rng() * 0.2 then batch = 0 end
+						press = batch < 3 and t - last >= 1 / rate
+					elseif rule.mode ~= "parado" then press = t - last >= 1 / rate end
+					if press then last = t batch += 1 table.insert(queue, t + lag * (0.8 + rng() * 0.4)) end
+					while queue[1] and queue[1] <= t do table.remove(queue, 1) Struggle.pull(rule, state, t) if state.value >= rule.need then free = true end end
+					Struggle.rest(rule, state, 0.05)
+					if free or state.value >= rule.need then free = true break end
+				end
+				if free then won += 1 end
+			end
+			print(string.format("      %s: %d%% se soltam", kind, won * 100 / total))
+			t.ok(won / total >= 0.85, kind .. " exige reflexo de robô")
+		end
+	end)
+	-- o que o AMIGO vê, quadro a quadro
+	local METHOD = { surdina = "_seize", plantonista = "_admit", observado = "_develop", arquivista = "_file", acompanhante = "_lead", inquilino = "_pull" }
+	local function taken(kind, setup)
+		local sim, S, bots = base(2, 2)
+		descend(sim, S, bots, 5)
+		local me, friend = bots[1], bots[2]
+		sim:spawnServer(function() local d = sim.env.Instance.new("Decal") d.Name = "face" d.Parent = me.player.Character.Head end)
+		if setup then setup(sim, S, me, friend) end
+		local at = me:position()
+		sim:spawnServer(function() S.Creatures:spawn(kind, at + Vector3.new(5, -3, 0)) end)
+		sim:run(1)
+		local brain, member = S.Creatures._list[1].brain, S.Crew:member(me.player)
+		if kind == "inquilino" then brain.room = member.roomId end
+		sim:spawnServer(function() brain[METHOD[kind]](brain, member) end)
+		return sim, S, me, friend
+	end
+	local function visible(sim, bot, me) return sim:asClient(bot, function()
+		local head = me.player.Character and me.player.Character:FindFirstChild("Head")
+		if not head then return 0 end
+		return math.max(1 - head.LocalTransparencyModifier, head:FindFirstChild("face") and 1 - head.face.LocalTransparencyModifier or 0)
+	end) end
+	for _, kind in { "surdina", "observado", "plantonista" } do
+		t.test("corpo único " .. kind .. ": o morto nunca reaparece, o resgatado volta", function()
+			for _, ending in { "kill", "rescue" } do
+				local sim, S, me, friend = taken(kind)
+				t.ok(sim:runUntil(function() local s = S.Capture:of(me.player) return s and s.phase == "hold" end, 14))
+				sim:run(1)
+				t.eq(visible(sim, friend, me), 0, "corpo ou rosto à mostra na espera")
+				local body = me.player.Character
+				sim:spawnServer(function() S.Capture[ending](S.Capture, me.player, { friend.player }) end)
+				for _ = 1, 70 do
+					sim:run(0.1)
+					if ending == "kill" and me.player.Character == body then t.eq(visible(sim, friend, me), 0, "o morto reapareceu") end
+				end
+				if ending == "rescue" then t.eq(visible(sim, friend, me), 1, "resgatado continua invisível") end
+				clean(t, sim)
+			end
+		end)
+	end
+	t.test("corpo trocado e corpo que chega tarde: cena refeita, sem duplicata", function()
+		local sim, S, me, friend = taken("surdina")
+		sim:runUntil(function() local s = S.Capture:of(me.player) return s and s.phase == "hold" end, 14)
+		sim:run(1)
+		sim:spawnServer(function() me.player.Character.Humanoid.Health = 0 end)
+		sim:run(5)
+		t.ok(S.Capture:of(me.player), "escapou caindo")
+		t.eq(visible(sim, friend, me), 0, "o corpo novo aparece de pé")
+		t.ok(sim:asClient(friend, function() return friend.C.CaptureView._runs[me.player.UserId].ctx.victim ~= nil end), "sem cópia")
+		t.ok(sim:asClient(me, function() return me.C.CameraFx:active() end), "a vítima perdeu a cena")
+		clean(t, sim)
+	end)
+	t.test("a seta segue a maca", function()
+		local sim, S, me, friend = taken("plantonista")
+		sim:runUntil(function() local s = S.Capture:of(me.player) return s and s.phase == "hold" end, 14)
+		for _ = 1, 10 do
+			sim:run(1)
+			local state = S.Capture:of(me.player)
+			if not state then break end
+			local shown = sim:asClient(friend, function() local l = friend.C.CaptureView:list()[1] return l and l.position end)
+			if shown then t.ok((shown - state.cframe.Position).Magnitude < 12, "seta longe: " .. (shown - state.cframe.Position).Magnitude) end
+		end
+		clean(t, sim)
+	end)
+	t.test("chamada: parar com reflexo de gente não é falta; novatos não têm ocorrência", function()
+		local sim, S, bots = base(1)
+		t.eq(S.Occurrence:seasoned(), true, "sem equipe")
+		local exp = descend(sim, S, bots, 5)
+		t.eq(S.Occurrence:seasoned(), false)
+		t.ok(S.Occurrence.current == nil, "novato com ocorrência")
+		S.Occurrence.current = { id = "chamada", bonus = 0, first = 0, every = { 999, 999 } }
+		S.Occurrence._at, S.Occurrence._warned, S.Occurrence.happened = 1e9, true, 0
+		local from, steps = bots[1]:position(), {}
+		for i = 1, 12 do table.insert(steps, from + Vector3.new(if i % 2 == 1 then 6 else 0, 0, 0)) end
+		bots[1]:followPath(steps, { run = true })
+		sim:run(2)
+		S.Vacancy.value = 40
+		sim:spawnServer(function() S.Occurrence._at = 0 end)
+		sim:run(0.6)
+		bots[1]:followPath({}, {})
+		local root = bots[1]:root() root.CFrame = root.CFrame
+		sim:run(9)
+		t.ok(S.Vacancy.value < 38, "quem parou em 0,6 s levou falta: " .. S.Vacancy.value)
+		local _ = exp
+		clean(t, sim)
+	end)
 	-- ===== casca: o que o amigo vê quando alguém não volta =====
 	for _, kind in { "surdina", "plantonista", "observado", "arquivista", "acompanhante", "inquilino" } do
 		t.test("casca " .. kind .. ": membros ocos caem, ficam no chão e a vítima original não reaparece", function()

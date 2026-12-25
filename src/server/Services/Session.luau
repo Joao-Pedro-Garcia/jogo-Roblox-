@@ -64,6 +64,9 @@ function Session:sendState(player: Player)
 		inventory = S.Inventory:snapshot(player),
 		clipboard = if exp then S.Investigation:clipboard() else nil,
 	})
+	if exp then
+		(S.Capture :: any):tell(player)
+	end
 end
 
 function Session:playerAdded(player: Player)

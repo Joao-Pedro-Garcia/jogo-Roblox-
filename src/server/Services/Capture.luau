@@ -105,6 +105,27 @@ local function send(state: any, phase: string, duration: number, extra: { [strin
 	Net.fireAll("Capture", event)
 end
 
+-- quem chega no meio precisa saber quem já está preso
+function Capture:tell(player: Player)
+	for _, state in self._states do
+		if state.phase == "hold" then
+			local left = math.max(0, state.deadline - now())
+			Net.fire(player, "Capture", {
+				phase = "hold",
+				kind = state.spec.creature,
+				creatureId = state.spec.creatureId,
+				victim = state.member.userId,
+				t0 = now(),
+				duration = left,
+				left = left,
+				cframe = state.cframe,
+				data = state.eventData,
+				solo = state.solo,
+			})
+		end
+	end
+end
+
 local function othersActive(player: Player): number
 	local count = 0
 	for _, member in S.Crew:active() do

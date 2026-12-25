@@ -216,6 +216,10 @@ local function flashesText(): string
 	return `Reduzir clarões: {if C.State.settings.reduceFlashes then "SIM" else "NÃO"}`
 end
 
+local function scenesText(): string
+	return `Cenas mais leves: {if C.State.settings.lightScenes then "SIM" else "NÃO"}`
+end
+
 local function compose(host: any, ctx: any, trove: Parts.Trove): any
 	local viewport = Components.viewport()
 	local room = Components.room()
@@ -351,7 +355,7 @@ local function compose(host: any, ctx: any, trove: Parts.Trove): any
 			style = "label",
 			size = Text.small,
 			color = Color.inkSoft,
-			text = "Contém terror, sustos leves e luzes piscantes.",
+			text = "Contém terror, sustos, luzes piscantes e corpos que se partem como louça, sem sangue.",
 			LayoutOrder = 10,
 			Parent = list,
 		})
@@ -366,9 +370,21 @@ local function compose(host: any, ctx: any, trove: Parts.Trove): any
 			end,
 			Parent = list,
 		})
+		local scenes = Components.button({
+			Name = "CenasLeves",
+			text = scenesText(),
+			size = Text.small,
+			Size = UDim2.new(1, 0, 0, Components.tap(36)),
+			LayoutOrder = 12,
+			onActivate = function()
+				C.State:setSetting("lightScenes", not C.State.settings.lightScenes)
+			end,
+			Parent = list,
+		})
 		trove:add(C.State.Changed:Connect(function(key: string)
 			if key == "settings" and flashes.Parent then
 				Components.setText(flashes, flashesText())
+				Components.setText(scenes, scenesText())
 			end
 		end))
 		return main

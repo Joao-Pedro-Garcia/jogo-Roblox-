@@ -14,6 +14,7 @@ local function open(id, n)
 	sim:startClient(bots[1], { device = "keyboard", viewport = roblox.Vector2.new(1280, 720) })
 	sim:run(1)
 	local S = sim.server.S
+	S.Occurrence.seasoned = function() return true end
 	S.Occurrence.pick = function() return if id then Config.List[id] else nil end
 	local pl = {}
 	for _, b in bots do table.insert(pl, b.player) end

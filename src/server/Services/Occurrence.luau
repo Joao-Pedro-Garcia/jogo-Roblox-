@@ -14,9 +14,10 @@ local S = require(script.Parent.Parent.Services)
 local Sfx = require(script.Parent.Parent.Sfx)
 
 local WARNING = 9 -- segundos entre o aviso e o acontecimento
-local COUNT_TIME = 6 -- duração da chamada
+local COUNT_TIME = 7 -- duração da chamada
 local STILL = 1.4 -- studs/s: abaixo disto a pessoa está parada
-local GRACE = 0.8 -- reflexo humano e atraso de rede no começo da contagem
+local GRACE = 2 -- reflexo, rede e a velocidade medida, que leva quase um segundo para baixar
+local VETERAN = 2 -- expedições antes de a rotina ganhar surpresas
 local ABSENCE, PRESENT = 4, -5 -- Vacância por falta; e quando todos respondem
 local OUTAGE = 22
 
@@ -28,6 +29,17 @@ function Occurrence:pick(seed: number): Config.Occurrence?
 		return nil
 	end
 	return Config.List[rng:pick(Config.Order)]
+end
+
+-- com gente nova na equipe, dia comum: as regras do jogo já são novidade bastante
+function Occurrence:seasoned(): boolean
+	for _, member in S.Crew:all() do
+		local profile = S.Profiles:get(member.player)
+		if not profile or (profile.stats.expeditions or 0) < VETERAN then
+			return false
+		end
+	end
+	return true
 end
 
 function Occurrence:is(id: string): boolean
@@ -164,7 +176,7 @@ end
 
 function Occurrence:onExpedition(exp: Api.Expedition)
 	self._exp, self._count, self._warned, self.happened = exp, nil, false, 0
-	self.current = if exp.finale then nil else self:pick(exp.seed)
+	self.current = if exp.finale or not self:seasoned() then nil else self:pick(exp.seed)
 	self._at = if self.current then self.current.first else math.huge
 	local state = ReplicatedStorage:FindFirstChild("State")
 	if state then

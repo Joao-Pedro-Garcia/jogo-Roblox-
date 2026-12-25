@@ -21,11 +21,22 @@ local NEVER_NEAR = 26 -- studs: mais perto que isto a mobília nunca some, seja 
 -- level: 0 = inteiro, 1 = sem miudezas, 2 = sumido
 type Entry = { model: Model, parts: { BasePart }, rest: { BasePart }, room: number, at: Vector3, level: number }
 
-local Detail: any = { _entries = {} :: { Entry }, _index = {} :: { [Model]: Entry }, _next = 1, _wait = {} :: { { model: Model, at: number } }, _rooms = {} :: { [number]: any }, _hops = {} :: { [number]: number }, _here = -1 }
+local Detail: any = {
+	_entries = {} :: { Entry },
+	_index = {} :: { [Model]: Entry },
+	_next = 1,
+	_wait = {} :: { { model: Model, at: number } },
+	_rooms = {} :: { [number]: any },
+	_hops = {} :: { [number]: number },
+	_here = -1,
+}
 
 local function small(part: BasePart): boolean
 	local size = part.Size
-	return math.max(size.X, size.Y, size.Z) < LONG and size.X * size.Y * size.Z < BULK and part.Transparency < 1 and #part:GetChildren() == 0
+	return math.max(size.X, size.Y, size.Z) < LONG
+		and size.X * size.Y * size.Z < BULK
+		and part.Transparency < 1
+		and #part:GetChildren() == 0
 end
 
 function Detail:_register(model: Model)
@@ -45,8 +56,14 @@ function Detail:_register(model: Model)
 	end
 	local folder = model.Parent :: Instance
 	local id = folder:GetAttribute("RoomId")
-	local entry: Entry =
-		{ model = model, parts = parts, rest = rest, room = if type(id) == "number" then id else 0, at = model:GetPivot().Position, level = 0 }
+	local entry: Entry = {
+		model = model,
+		parts = parts,
+		rest = rest,
+		room = if type(id) == "number" then id else 0,
+		at = model:GetPivot().Position,
+		level = 0,
+	}
 	self._index[model] = entry
 	table.insert(self._entries, entry)
 end
@@ -102,7 +119,8 @@ function Detail:_survey(eye: Vector3)
 end
 
 function Detail:_watchRoom(folder: Instance)
-	local id, center, size, links = folder:GetAttribute("RoomId"), folder:GetAttribute("Center"), folder:GetAttribute("Size"), folder:GetAttribute("Links")
+	local id, center, size, links =
+		folder:GetAttribute("RoomId"), folder:GetAttribute("Center"), folder:GetAttribute("Size"), folder:GetAttribute("Links")
 	if type(id) == "number" and typeof(center) == "Vector3" and typeof(size) == "Vector3" and type(links) == "string" then
 		local list = {}
 		for other in string.gmatch(links, "%d+") do

@@ -20,10 +20,12 @@ local Glance = require(Client.Senses.Glance)
 local Screen = require(Client.Senses.Screen)
 local Victim = require(Client.Creatures.Victim)
 local Shell = require(Client.Creatures.Shell)
+local Veil = require(Client.Creatures.Veil)
 local Balance = require(Shared.Config.Balance)
 
 local player = Players.LocalPlayer
-local WITNESS = 120 -- studs: além disso a cena não é montada
+local WITNESS = 150 -- studs: além disso o corpo não é encenado (e passa a ser quando alguém se aproxima)
+local FELT = 90 -- até onde a captura mexe com a visão de quem está perto
 local REMAINS = 6 -- corpos desfeitos que ficam no mapa; o mais velho some
 local LATE = 1.2 -- acontecimentos mais velhos que isto não tocam (quem entrou no meio)
 local FILES = {
@@ -55,7 +57,7 @@ function CaptureView:list(): { any }
 			table.insert(out, {
 				userId = userId,
 				kind = run.event.kind,
-				position = run.ctx.base.Position,
+				position = self:_whereabouts(run),
 				left = math.max(0, (run.event.left or 0) - run.t),
 				solo = run.event.solo == true,
 				t = run.t,
@@ -65,6 +67,21 @@ function CaptureView:list(): { any }
 		end
 	end
 	return out
+end
+
+-- onde a pessoa está AGORA: levada, ela anda com a criatura, e o evento só diz de onde saiu
+function CaptureView:_whereabouts(run: any): Vector3
+	local ctx = run.ctx
+	if run.phase == "hold" and ctx.data.route and not ctx.data.arrived and ctx.creatureAlive() then
+		return ctx.creature().Position
+	end
+	return ctx.base.Position
+end
+
+local function resetAllowed(allowed: boolean)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("ResetButtonCallback", allowed)
+	end)
 end
 
 local function keepFolder(): Instance
@@ -188,24 +205,64 @@ function CaptureView:_begin(event: any): any
 			if run.curtain then
 				C.UI:fade(0, 1.2)
 			end
+			resetAllowed(true)
+		end
+		if victim then
+			if run.phase == "death" then
+				Veil.farewell(victim)
+			else
+				Veil.release(victim)
+			end
 		end
 	end)
-	local character = victim and victim.Character
-	if character then
-		ctx.victim = Victim.new(character, props)
-	end
+	run.player = victim
 	self._runs[event.victim] = run
+	self:_embody(run)
 	if me then
 		C.UI:close()
 		C.Movement:lock("captura", true)
 		C.Viewmodel:setHidden("captura", true)
-		C.CameraFx:cinematic(function(_t: number, dt: number): CFrame
-			return self:_eye(run, dt)
-		end, 0.28)
+		self:_film(run)
+		resetAllowed(false)
 	else
-		C.Perception:distort(0.35)
+		local near = 1 - (Workspace.CurrentCamera.CFrame.Position - ctx.base.Position).Magnitude / FELT
+		if near > 0 then
+			C.Perception:distort(0.35 * math.min(1, near * 2))
+		end
 	end
 	return run
+end
+
+function CaptureView:_film(run: any)
+	C.CameraFx:cinematic(function(_t: number, dt: number): CFrame
+		return self:_eye(run, dt)
+	end, 0.28)
+end
+
+-- Garante que a cópia existe e é do corpo atual. O corpo pode chegar depois (streaming, reforço) ou ser trocado no meio (queda).
+function CaptureView:_embody(run: any)
+	local ctx, who = run.ctx, run.player
+	if not who or (ctx.victim and ctx.victim.pieces) then
+		return
+	end
+	local character = who.Character
+	if character == run.character then
+		return
+	end
+	local far = not run.me and (Workspace.CurrentCamera.CFrame.Position - self:_whereabouts(run)).Magnitude > WITNESS
+	if not character or far or not character:FindFirstChild("HumanoidRootPart") or not character:FindFirstChild("Head") then
+		return
+	end
+	if ctx.victim then
+		ctx.victim:destroy()
+	end
+	ctx.victim = Victim.new(character, ctx.props)
+	local first = run.character == nil
+	run.character, run.faded = character, nil
+	Veil.hide(who)
+	if run.me and not first then
+		self:_film(run) -- o corpo novo devolveu a câmera ao jogo: retoma a cena
+	end
 end
 
 function CaptureView:_eye(run: any, dt: number): CFrame
@@ -231,11 +288,6 @@ function CaptureView:_event(event: any)
 	if not run then
 		if event.phase == "rescue" then
 			return
-		end
-		local camera = Workspace.CurrentCamera
-		local distance = (camera.CFrame.Position - event.cframe.Position).Magnitude
-		if event.victim ~= player.UserId and distance > WITNESS and event.phase == "grab" then
-			-- longe demais para ver; o HUD e o rádio contam. Se virar "hold" e a pessoa se aproximar, a cena já está lá
 		end
 		run = self:_begin(event)
 	end
@@ -323,6 +375,7 @@ function CaptureView:_run(run: any, dt: number)
 	if run.me then
 		Glance.hold(true)
 	end
+	self:_embody(run)
 	local ctx, part = run.ctx, run.part
 	run.t = math.max(0, Workspace:GetServerTimeNow() - run.t0)
 	local t = run.t
@@ -361,7 +414,6 @@ function CaptureView:_run(run: any, dt: number)
 				ctx.victim:pose(root, pose, scale, flat)
 			end
 		end
-		ctx.victim:keepHidden()
 	end
 	if run.muffleGoal then
 		local step = dt * run.muffleRate
@@ -377,6 +429,7 @@ function CaptureView:_run(run: any, dt: number)
 end
 
 function CaptureView:render(dt: number)
+	Veil.step()
 	for userId, run in table.clone(self._runs) :: { [number]: any } do
 		local ok, err = pcall(self._run, self, run, dt)
 		if not ok then

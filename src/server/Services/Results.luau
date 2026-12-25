@@ -50,14 +50,11 @@ local function haulOf(member: Api.CrewMember): { Rewards.Haul }
 	local inventory: any = S.Inventory
 	local out = {}
 	for _, stack in inventory:extractedItems(member.player) :: { Types.ItemStack } do
-		table.insert(
-			out,
-			{
-				uid = stack.uid,
-				id = stack.id,
-				value = math.floor(inventory:valueOf(stack) * (if (S :: any).Occurrence:is("inventario_vivo") then COUNTED_VALUE else 1)),
-			}
-		)
+		table.insert(out, {
+			uid = stack.uid,
+			id = stack.id,
+			value = math.floor(inventory:valueOf(stack) * (if (S :: any).Occurrence:is("inventario_vivo") then COUNTED_VALUE else 1)),
+		})
 	end
 	return out
 end

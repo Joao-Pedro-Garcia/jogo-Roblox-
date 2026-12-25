@@ -19,6 +19,9 @@ local function mode(kind: string, need: number, text: string, extra: { [string]:
 	return out
 end
 
+local FORGIVE = 0.45 -- segundos de luz em que um puxão atrasado não custa nada
+local SLOP = 0.75 -- a pausa exigida é menor que a mostrada: a rede encurta intervalos
+
 local Struggle = {}
 Struggle.Time = 16 -- segundos até acordar na recepção
 
@@ -49,11 +52,15 @@ end
 function Struggle.pull(rule: Mode, state: any, t: number)
 	local since = t - (state.last or -10)
 	if rule.mode == "calma" then
-		state.value += if since >= rule.gap then 1 else -1.5
+		state.value += if since >= rule.gap * SLOP then 1 else -1.5
 	elseif rule.mode == "escuro" then
-		state.value += if Struggle.dark(rule, t) then 1 else -2
+		if Struggle.dark(rule, t) then
+			state.value += 1
+		elseif t % rule.period > FORGIVE then
+			state.value -= 2 -- logo que acende ainda é reflexo ou rede, não descuido
+		end
 	elseif rule.mode == "tres" then
-		if since >= rule.gap then
+		if since >= rule.gap * SLOP then
 			state.batch = 0
 		end
 		state.batch = (state.batch or 0) + 1
