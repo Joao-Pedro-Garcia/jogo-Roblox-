@@ -9,6 +9,7 @@ local Registry = {
 		"Audio",
 		"Fx",
 		"Lights",
+		"Detail",
 		"CameraFx",
 		"Movement",
 		"Viewmodel",

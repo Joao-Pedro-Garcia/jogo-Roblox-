@@ -157,6 +157,29 @@ return function(outer)
 		t.ok((bots[1]:position() - goal).Magnitude > 5, "ficou na sala trancada")
 		local _ = before
 	end)
+	t.test("miudezas somem de longe, voltam de perto; ajuste Automática vale", function()
+		local sim, S, bots = base(1, 1)
+		descend(sim, S, bots, 5)
+		sim:run(6)
+		local C = bots[1].C
+		t.eq(C.State.settings.quality, "auto")
+		local function count() return sim:asClient(bots[1], function()
+			local hidden, shown = 0, 0
+			for _, e in C.Detail._entries do if e.hidden then hidden += 1 else shown += 1 end end
+			return { hidden, shown }
+		end) end
+		local c = count()
+		t.ok(c[1] > 30 and c[2] > 5, `escondidos {c[1]}, visíveis {c[2]}`)
+		local far
+		for _, e in C.Detail._entries do if e.hidden then far = e break end end
+		local l = S.Session.exp.world:toLocal(far.at)
+		local x, z = S.Session.exp.nav:nearestWalkable(l.X, l.Z, 20)
+		local spot = S.Session.exp.world:toWorld(Vector3.new(x, S.Session.exp.nav:floorAt(x, z), z))
+		sim:spawnServer(function() S.Crew:teleport(bots[1].player, CFrame.new(spot)) end)
+		sim:run(4)
+		t.ok(not far.hidden, "não voltou de perto")
+		clean(t, sim)
+	end)
 	-- ===== casca: o que o amigo vê quando alguém não volta =====
 	for _, kind in { "surdina", "plantonista", "observado", "arquivista", "acompanhante", "inquilino" } do
 		t.test("casca " .. kind .. ": membros ocos caem, ficam no chão e a vítima original não reaparece", function()

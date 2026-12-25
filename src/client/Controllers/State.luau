@@ -34,7 +34,7 @@ local SETTINGS: { [string]: { default: any, min: number?, max: number?, options:
 	sensitivity = { default = 1, min = 0.2, max = 3 },
 	headBob = { default = 1, min = 0, max = 1 },
 	captions = { default = true },
-	quality = { default = "medium", options = { "low", "medium", "high" } },
+	quality = { default = "auto", options = { "auto", "low", "medium", "high" } },
 	reduceFlashes = { default = false },
 	lightScenes = { default = false },
 	volume = { default = 0.8, min = 0, max = 1 },
