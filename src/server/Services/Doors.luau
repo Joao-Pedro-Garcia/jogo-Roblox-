@@ -184,6 +184,9 @@ function Doors:close(id: number, by: Player?, slam: boolean?): boolean
 	end
 	state.open = false
 	state.busy = os.clock()
+	if state.model then
+		state.model:SetAttribute("Slam", slam == true)
+	end
 	sync(state)
 	local kind = state.def.kind
 	local sound = if slam

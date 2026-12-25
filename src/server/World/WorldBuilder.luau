@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Kitbash: any = require(Shared.Models.Kitbash)
 local PropDefs: any = require(Shared.Gen.PropDefs)
 local Types = require(Shared.Types)
+local Balance = require(Shared.Config.Balance)
 local Structure = script.Parent.Structure
 local Make = require(Structure.Make)
 local Grid = require(Structure.Grid)
@@ -164,6 +165,8 @@ function WorldBuilder.build(layout: Types.Layout, origin: CFrame, builders: any,
 		folder:SetAttribute("Sector", room.sector)
 		folder:SetAttribute("TypeId", room.typeId)
 		folder:SetAttribute("Label", room.label)
+		local r = room.rect
+		folder:SetAttribute("Size", Vector3.new((r.x1 - r.x0 + 1) * Balance.TILE, room.height, (r.z1 - r.z0 + 1) * Balance.TILE))
 		make.folders[room.id] = folder
 	end
 	local doorFolder = make:folder("Portas")

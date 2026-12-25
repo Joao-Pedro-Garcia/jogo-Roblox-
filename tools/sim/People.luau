@@ -103,6 +103,7 @@ return function(K, Values, options)
 		UserId = function(self, value) self.__state.userId = value end,
 	}
 	methods.Player = {
+		Move = function(self, direction) self.__state.move = direction end,
 		LoadCharacter = load,
 		LoadCharacterAsync = function(self)
 			K.latency(0.1)

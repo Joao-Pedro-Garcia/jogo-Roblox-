@@ -123,6 +123,7 @@ Inquilino.states.travel = function(self: any, dt: number)
 		end
 	end
 	self.room = self.next
+	self.c.root:SetAttribute("Data", self.room)
 	self.nav:place(target, self.c.facing)
 	for _, doorId in self.exp.nav:doorsOf(self.room) do
 		S.Doors:close(doorId, nil, false)

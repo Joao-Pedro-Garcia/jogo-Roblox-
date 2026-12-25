@@ -1,0 +1,323 @@
+--!strict
+--[[
+	CaptureView — toca a cena de captura no tempo do servidor. A mesma linha do tempo roda em todos os clientes a partir de `t0`:
+	a vítima vê em primeira pessoa; quem está perto vê o corpo dela (Creatures/Victim) e a criatura no lugar de verdade.
+	A cena em si está em Creatures/Captures/<Criatura>; aqui ficam relógio, câmera, corpo, cortina, som abafado e limpeza.
+]]
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Creatures = require(Shared.Config.Creatures)
+local Net = require(Shared.Net)
+local Progress = require(Shared.Config.Progress)
+local Trove = require(Shared.Util.Trove)
+local Client = script.Parent.Parent
+local C = require(Client.Registry)
+local Screen = require(Client.Senses.Screen)
+local Victim = require(Client.Creatures.Victim)
+
+local player = Players.LocalPlayer
+local WITNESS = 120 -- studs: além disso a cena não é montada
+local LATE = 1.2 -- acontecimentos mais velhos que isto não tocam (quem entrou no meio)
+local FILES = {
+	surdina = "Surdina",
+	plantonista = "Plantonista",
+	observado = "Observado",
+	arquivista = "Arquivista",
+	acompanhante = "Acompanhante",
+	inquilino = "Inquilino",
+}
+
+local CaptureView: any = { _runs = {} :: { [number]: any } }
+
+function CaptureView:active(): boolean
+	return next(self._runs) ~= nil
+end
+function CaptureView:victim(): boolean
+	return self._runs[player.UserId] ~= nil
+end
+-- sou eu quem está com esta criatura?
+function CaptureView:victimOf(creatureId: string): boolean
+	local run = self._runs[player.UserId]
+	return run ~= nil and run.event.creatureId == creatureId
+end
+function CaptureView:list(): { any }
+	local out = {}
+	for userId, run in self._runs do
+		if run.phase == "hold" then
+			table.insert(out, {
+				userId = userId,
+				kind = run.event.kind,
+				position = run.ctx.base.Position,
+				left = math.max(0, (run.event.left or 0) - run.t),
+			})
+		end
+	end
+	return out
+end
+
+local function keepFolder(): Instance
+	local map = Workspace:FindFirstChild("Expedicao") or Workspace
+	local folder = map:FindFirstChild("MarcasDeCaptura")
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "MarcasDeCaptura"
+		folder.Parent = map
+	end
+	return folder :: Instance
+end
+
+function CaptureView:_begin(event: any): any
+	local victim = Players:GetPlayerByUserId(event.victim)
+	local me = event.victim == player.UserId
+	local trove = Trove.new()
+	local props = Instance.new("Folder")
+	props.Name = "CenaDeCaptura"
+	props.Parent = Workspace
+	trove:add(props)
+	local uniform = victim and victim:GetAttribute("Uniform")
+	local cosmetic = Progress.Cosmetics[if type(uniform) == "string" then uniform else "uni_padrao"] or Progress.Cosmetics.uni_padrao
+	local run: any = { event = event, me = me, trove = trove, phase = "", t = 0, fired = {}, look = Vector2.zero, muffled = 0 }
+	local ctx: any = {
+		frame = event.cframe,
+		base = event.cframe,
+		data = event.data or {},
+		duration = event.duration,
+		me = me,
+		props = props,
+		keep = keepFolder(),
+		mem = {},
+		cloth = cosmetic.color,
+	}
+	function ctx.creatureAlive(): boolean
+		return C.CreatureView:frame(event.creatureId) ~= nil
+	end
+	function ctx.creature(): CFrame
+		local frame = C.CreatureView:frame(event.creatureId)
+		if frame then
+			ctx.mem.lastCreature = frame
+		end
+		return frame or ctx.mem.lastCreature or ctx.frame * CFrame.new(0, 0, -5) * CFrame.Angles(0, math.pi, 0)
+	end
+	function ctx.joint(name: string): CFrame
+		local rig = C.CreatureView:rig(event.creatureId)
+		return if rig then rig:joint(name) else ctx.creature() * CFrame.new(0, Creatures[event.kind].height * 0.75, 0)
+	end
+	function ctx.shake(amount: number, seconds: number)
+		local camera = Workspace.CurrentCamera
+		local distance = if me then 0 else (camera.CFrame.Position - ctx.base.Position).Magnitude
+		local near = math.clamp(1 - distance / 60, 0, 1)
+		C.CameraFx:shake(amount * (if me then 1 else 0.5 * near), seconds)
+	end
+	function ctx.muffle(amount: number, seconds: number)
+		run.muffleGoal, run.muffleRate = amount, 1 / math.max(seconds, 0.05)
+	end
+	function ctx.flash()
+		if me and C.State.settings.reduceFlashes ~= true then
+			Screen.flash(1, 0.9)
+		elseif me then
+			C.UI:fade(0.6, 0.15)
+			task.delay(0.3, function()
+				C.UI:fade(0, 0.5)
+			end)
+		end
+	end
+	-- cortina só para a vítima
+	function ctx.fade(target: number, seconds: number)
+		if me then
+			run.curtain = target > 0
+			C.UI:fade(target, seconds)
+		end
+	end
+	function ctx.grade(drain: number, contrast: number)
+		if me then
+			Screen.set("captura", { saturation = -drain, contrast = contrast, vignette = 0.35 * drain } :: any)
+		end
+	end
+	run.ctx = ctx
+	run.scene = (require :: any)(Client.Creatures.Captures[FILES[event.kind]])
+	run.trove:add(function()
+		if ctx.victim then
+			ctx.victim:destroy(run.leaveBody)
+			if run.leaveBody and ctx.victim.model.Parent then
+				ctx.victim.model.Parent = ctx.keep
+			end
+			ctx.victim = nil
+		end
+		C.Audio:muffle("captura" .. event.victim, 0)
+		if me then
+			Screen.set("captura", nil)
+			C.Movement:lock("captura", false)
+			C.Viewmodel:setHidden("captura", false)
+			if C.CameraFx:active() then
+				C.CameraFx:cinematic(nil, 0.35)
+			end
+			if run.curtain then
+				C.UI:fade(0, 1.2)
+			end
+		end
+	end)
+	local character = victim and victim.Character
+	if character then
+		ctx.victim = Victim.new(character, props)
+	end
+	self._runs[event.victim] = run
+	if me then
+		C.UI:close()
+		C.Movement:lock("captura", true)
+		C.Viewmodel:setHidden("captura", true)
+		C.CameraFx:cinematic(function(_t: number, dt: number): CFrame
+			return self:_eye(run, dt)
+		end, 0.28)
+	else
+		C.Perception:distort(0.35)
+	end
+	return run
+end
+
+function CaptureView:_eye(run: any, dt: number): CFrame
+	local part = run.part
+	local frame = if part and part.eye then part.eye(run.ctx, run.t) else run.eye or run.ctx.base * CFrame.new(0, 4.9, 0)
+	run.eye = frame
+	-- presa, mas ainda dona dos olhos: o olhar cede alguns graus e volta
+	local limit = part and part.look
+	if limit then
+		local delta = UserInputService:GetMouseDelta()
+		local look = run.look - Vector2.new(delta.X, delta.Y) * 0.12 * C.State.settings.sensitivity
+		look = Vector2.new(math.clamp(look.X, -limit[1], limit[1]), math.clamp(look.Y, -limit[2], limit[2]))
+		run.look = look:Lerp(Vector2.zero, 1 - math.exp(-0.9 * dt))
+		frame *= CFrame.Angles(0, math.rad(run.look.X), 0) * CFrame.Angles(math.rad(run.look.Y), 0, 0)
+	end
+	return frame
+end
+
+function CaptureView:_event(event: any)
+	if type(event) ~= "table" or not Creatures[event.kind] then
+		return
+	end
+	local run = self._runs[event.victim]
+	if not run then
+		if event.phase == "rescue" then
+			return
+		end
+		local camera = Workspace.CurrentCamera
+		local distance = (camera.CFrame.Position - event.cframe.Position).Magnitude
+		if event.victim ~= player.UserId and distance > WITNESS and event.phase == "grab" then
+			-- longe demais para ver; o HUD e o rádio contam. Se virar "hold" e a pessoa se aproximar, a cena já está lá
+		end
+		run = self:_begin(event)
+	end
+	local ctx = run.ctx
+	run.event, run.phase = event, event.phase
+	ctx.base = event.cframe
+	ctx.duration = event.duration
+	if event.phase == "hold" and event.data then
+		ctx.data = event.data
+	elseif event.data then
+		for key, value in event.data do
+			ctx.data[key] = value
+		end
+	end
+	ctx.mem.from, ctx.mem.eye = run.bodyRoot, run.eye
+	run.part = run.scene[event.phase]
+	run.t0, run.t = event.t0, 0
+	run.fired = {}
+	run.leaveBody = event.phase == "death" and run.part.keepBody == true
+	if event.phase == "rescue" and run.me then
+		run.curtain = false
+		C.UI:fade(0, 0.2)
+	end
+end
+
+function CaptureView:_finish(userId: number)
+	local run = self._runs[userId]
+	if run then
+		self._runs[userId] = nil
+		run.trove:clean()
+	end
+end
+
+function CaptureView:_run(run: any, dt: number)
+	local ctx, part = run.ctx, run.part
+	run.t = math.max(0, Workspace:GetServerTimeNow() - run.t0)
+	local t = run.t
+	for index, beat in part.beats or {} do
+		if not run.fired[index] and t >= beat[1] then
+			run.fired[index] = true
+			if t - beat[1] < LATE then
+				local ok, err = pcall(beat[2], ctx)
+				if not ok then
+					warn(`[Captura] {run.event.kind}/{run.phase}: {err}`)
+				end
+			end
+		end
+	end
+	if part.step then
+		part.step(ctx, t, dt)
+	end
+	if ctx.victim then
+		local fade = if part.fadeBody then part.fadeBody(t) else 0
+		-- em primeira pessoa o próprio corpo não aparece
+		if run.me then
+			fade = 1
+		end
+		if fade ~= run.faded then
+			run.faded = fade
+			ctx.victim:fade(fade)
+		end
+		if part.body then
+			local root, pose, scale, flat = part.body(ctx, t)
+			run.bodyRoot = root
+			if fade < 1 then
+				ctx.victim:pose(root, pose, scale, flat)
+			end
+		end
+		ctx.victim:keepHidden()
+	end
+	if run.muffleGoal then
+		local step = dt * run.muffleRate
+		run.muffled += math.clamp(run.muffleGoal - run.muffled, -step, step)
+		local distance = if run.me then 0 else (Workspace.CurrentCamera.CFrame.Position - ctx.base.Position).Magnitude
+		C.Audio:muffle("captura" .. run.event.victim, run.muffled * math.clamp(1.4 - distance / 80, 0, 1))
+	end
+	if (run.phase == "rescue" or run.phase == "death") and t >= run.event.duration + 0.15 then
+		self:_finish(run.event.victim)
+	elseif run.phase == "grab" and t > run.event.duration + 4 then
+		self:_finish(run.event.victim) -- o servidor sumiu com a captura sem avisar
+	end
+end
+
+function CaptureView:render(dt: number)
+	for userId, run in table.clone(self._runs) :: { [number]: any } do
+		local ok, err = pcall(self._run, self, run, dt)
+		if not ok then
+			warn(`[Captura] {run.event.kind}/{run.phase}: {err}`)
+			self:_finish(userId)
+		end
+	end
+end
+
+function CaptureView:clear()
+	for userId in table.clone(self._runs) :: { [number]: any } do
+		self:_finish(userId)
+	end
+end
+
+function CaptureView:start()
+	Net.listen("Capture", function(event: any)
+		self:_event(event)
+	end)
+	C.State.Changed:Connect(function(key: string)
+		if key == "phase" and not C.State:inExpedition() then
+			self:clear()
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(who: Player)
+		self:_finish(who.UserId)
+	end)
+end
+
+return CaptureView
