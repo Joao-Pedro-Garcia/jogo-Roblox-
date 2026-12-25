@@ -15,7 +15,7 @@ local S = require(script.Parent.Parent.Parent.Services)
 local Api = require(script.Parent.Parent.Parent.Api)
 
 local PEDAL_RADIUS = 2.2
-local MIN_WEIGHT = 3
+local MIN_WEIGHT = 2
 local SAMPLE_TIME = 1.6
 local PLACE_TIME = 0.6
 local INSIDE_OPEN = 6 -- segundos de folga pelo botão interno

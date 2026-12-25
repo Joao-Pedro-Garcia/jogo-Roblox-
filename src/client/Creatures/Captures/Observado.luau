@@ -13,7 +13,7 @@ local DEVELOP = 1.1 -- instante do clarão
 
 local function onWall(ctx: any): CFrame
 	local wall: CFrame = ctx.data.wall or ctx.base
-	return wall * CFrame.new(0, 3.35, -0.16)
+	return wall * CFrame.new(0, 3.35, -0.24)
 end
 
 local function frame(ctx: any, amount: number)

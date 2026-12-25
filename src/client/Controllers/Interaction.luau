@@ -32,7 +32,10 @@ end
 function Interaction:_show(prompt: ProximityPrompt, inputType: Enum.ProximityPromptInputType)
 	self:_hide(prompt)
 	local target = adornee(prompt)
-	if not target or C.CameraFx:active() then
+	if not target or C.CameraFx:active() or (player.Character and prompt:IsDescendantOf(player.Character)) then
+		return
+	end
+	if prompt:GetAttribute("NeedsHand") and not C.State:hand() then
 		return
 	end
 	local touch = inputType == Enum.ProximityPromptInputType.Touch
@@ -195,7 +198,29 @@ function Interaction:render(_dt: number)
 	end
 end
 
+-- "Dar objeto" fica no corpo de cada pessoa. No próprio corpo ele só atrapalharia, tapando a etiqueta do que está na frente.
+local function muteOwn(character: Model)
+	local function mute(item: Instance)
+		if item:IsA("ProximityPrompt") then
+			item.Enabled = false
+			item:GetPropertyChangedSignal("Enabled"):Connect(function()
+				if item.Enabled then
+					item.Enabled = false
+				end
+			end)
+		end
+	end
+	character.DescendantAdded:Connect(mute)
+	for _, item in character:GetDescendants() do
+		mute(item)
+	end
+end
+
 function Interaction:start()
+	player.CharacterAdded:Connect(muteOwn)
+	if player.Character then
+		muteOwn(player.Character)
+	end
 	ProximityPromptService.PromptShown:Connect(function(prompt: ProximityPrompt, inputType: Enum.ProximityPromptInputType)
 		if prompt.Style == Enum.ProximityPromptStyle.Custom then
 			self:_show(prompt, inputType)

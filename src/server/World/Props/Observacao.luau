@@ -76,8 +76,8 @@ function Props.console_observacao(b)
 	b:box({ 6, 2.4, 1.9 }, { 0, 1.2, 0.3 }, "Metal", b:wear({ 104, 112, 106 }))
 	b:box({ 6, 0.14, 1.9 }, { 0, 2.62, -0.2 }, "Metal", b.palette.metalDark, { rot = { -9, 0, 0 } })
 	b:box({ 6, 1.4, 0.7 }, { 0, 3.45, 0.85 }, "Metal", b:wear({ 104, 112, 106 }))
-	local reading = b:box({ 1.9, 0.9, 0.06 }, { -1.7, 3.5, 0.48 }, "SmoothPlastic", Kit.SCREEN, { name = "Leitura", query = true, shadow = false })
-	b:label(reading, "Front", b.prop.text or "— —", { font = "RobotoMono", color = Kit.AMBER, lightInfluence = 0.1, brightness = 1.4 })
+	local reading = b:box({ 1.9, 0.9, 0.06 }, { -1.7, 3.5, 0.48 }, "SmoothPlastic", Kit.SCREEN, { name = "Visor", query = true, shadow = false })
+	b:label(reading, "Front", b.prop.text or "— —", { font = "RobotoMono", color = Kit.AMBER, lightInfluence = 0.1, brightness = 1.4 }).Name = "Leitura"
 	for index = 0, 9 do
 		b:cyl(0.2, 0.14, { -2.6 + index * 0.55, 2.76, -0.5 + (index % 2) * 0.4 }, "SmoothPlastic", if index == 4 then RED elseif index % 3 == 0 then IVORY else INK, { rot = { -9, 0, 0 }, shadow = false })
 	end
@@ -90,8 +90,8 @@ function Props.medidor_frequencia(b)
 	b:collider()
 	b:box({ 2.4, 3.6, 1.8 }, { 0, 1.8, 0 }, "Metal", b:wear({ 92, 108, 100 }))
 	b:box({ 2.6, 1.7, 1.9 }, { 0, 4.5, 0 }, "Metal", b.palette.metalDark)
-	local reading = b:box({ 2, 0.9, 0.06 }, { 0, 4.65, -0.97 }, "SmoothPlastic", Kit.SCREEN, { name = "Leitura", query = true, shadow = false })
-	b:label(reading, "Front", b.prop.text or "— —", { font = "RobotoMono", color = Kit.AMBER, lightInfluence = 0.1, brightness = 1.4 })
+	local reading = b:box({ 2, 0.9, 0.06 }, { 0, 4.65, -0.97 }, "SmoothPlastic", Kit.SCREEN, { name = "Visor", query = true, shadow = false })
+	b:label(reading, "Front", b.prop.text or "— —", { font = "RobotoMono", color = Kit.AMBER, lightInfluence = 0.1, brightness = 1.4 }).Name = "Leitura"
 	b:cyl(0.5, 0.14, { -0.6, 3.1, -0.95 }, "SmoothPlastic", INK, { axis = "z", shadow = false })
 	b:cyl(0.5, 0.14, { 0.6, 3.1, -0.95 }, "SmoothPlastic", INK, { axis = "z", shadow = false })
 	local plate = b:box({ 1.8, 0.36, 0.04 }, { 0, 2.4, -0.92 }, "SmoothPlastic", IVORY, QUIET)

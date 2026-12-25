@@ -102,6 +102,7 @@ return function(K, Values, options)
 		end,
 		UserId = function(self, value) self.__state.userId = value end,
 	}
+	methods.ReplicatedFirst = { RemoveDefaultLoadingScreen = function() end }
 	methods.Player = {
 		Move = function(self, direction) self.__state.move = direction end,
 		LoadCharacter = load,

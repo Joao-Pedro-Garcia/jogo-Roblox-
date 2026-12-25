@@ -128,7 +128,7 @@ for i in pick:
     for o in list(sc.collection.objects):
         if o is not cam: bpy.data.objects.remove(o)
     eye = Vector(v["eye"]); E = AX @ eye.to_4d(); T = AX @ Vector(v.get("target", (0, 0, 0))).to_4d()
-    build([p for p in parts if (Vector(p["cf"][:3]) - eye).length - max(p["size"]) / 2 < 75], "m"); texts(eye)
+    build([p for p in parts if (Vector(p["cf"][:3]) - eye).length - max(p["size"]) / 2 < 75 and not (".Vitima" not in p["path"] and "Workspace.Bento" in p["path"]) and not ("Workspace.Ana" in p["path"])], "m"); texts(eye)
     if v.get("cam"): cam.matrix_world = mat(v["cam"])
     else: cam.location = E.to_3d(); cam.rotation_euler = (T.to_3d() - E.to_3d()).to_track_quat("-Z", "Y").to_euler()
     cam.data.angle = math.radians(v.get("fov", 72)); cam.data.clip_end = 400; cam.data.clip_start = 0.05

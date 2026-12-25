@@ -633,6 +633,7 @@ function Inventory:_refreshGiveHandle(member: Api.CrewMember)
 	end
 	local handle = S.Interact:add(root, {
 		action = "DAR OBJETO",
+		secondary = true, -- a tecla principal continua sendo do que está em volta
 		object = label,
 		secondary = true,
 		distance = GIVE_DISTANCE,

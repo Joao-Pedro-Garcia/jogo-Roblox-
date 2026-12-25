@@ -231,7 +231,7 @@ end
 function BotBrain:usePrompt(filter, radius, quiet)
 	local best, bestDistance
 	for _, prompt in self.bot:prompts(radius or 9) do
-		if prompt.ActionText ~= "ESCONDER-SE" and filter(prompt) then
+		if prompt.ActionText ~= "ESCONDER-SE" and not prompt:IsDescendantOf(self:player().Character or prompt) and filter(prompt) then
 			local parent = prompt.Parent
 			local where = if parent:IsA("Attachment")
 				then parent.WorldPosition
@@ -508,7 +508,8 @@ function BotBrain:collectSomething()
 		return true
 	end
 	self.state = "buscando " .. best.category
-	if not self:goto(position, { arrive = 5 }) then
+	local stand = self:standFor(spot)
+	if not self:goto(stand or position, { arrive = if stand then 3 else 5 }) then
 		self:postpone(key, 40)
 		return true
 	end
@@ -588,6 +589,22 @@ function BotBrain:fillReport()
 	return false
 end
 
+-- lugar de pé, do lado certo da parede, mais perto do ponto
+function BotBrain:standFor(spot)
+	local exp = self:exp()
+	local best, bx, bz = math.huge, nil, nil
+	for dx = -6, 6, 1.25 do
+		for dz = -6, 6, 1.25 do
+			local x, z = spot.x + dx, spot.z + dz
+			local cost = dx * dx + dz * dz
+			if cost < best and exp.nav:roomAt(x, z) == spot.roomId and exp.nav:walkable(x, z) then
+				best, bx, bz = cost, x, z
+			end
+		end
+	end
+	return bx and exp.world:toWorld(Vector3.new(bx, exp.nav:floorAt(bx, bz) + 3, bz))
+end
+
 -- ===== tarefas =====
 function BotBrain:pointPosition(point)
 	local exp = self:exp()
@@ -595,9 +612,35 @@ function BotBrain:pointPosition(point)
 	return exp.world:toWorld(Vector3.new(spot.x, spot.y, spot.z)), spot
 end
 
+-- vai direto buscar uma coisa (papel da tarefa, fusível), abrindo lugar no bolso se for preciso
+function BotBrain:fetch(match)
+	local exp = self:exp()
+	for _, placement in exp.layout.placements do
+		local key = "f" .. placement.id
+		if match(placement) and not self:placementDone(placement) and (self.blocked[key] or 0) < self:clock() then
+			self.blocked[key] = self:clock() + 60 -- sala trancada: tenta outro antes de voltar
+			if not PAPERS[placement.category] and not self:freeSlot() then
+				self.bot:send("DropItem", #self.S.Inventory:snapshot(self:player()).slots)
+				self:wait(0.4)
+			end
+			local spot = exp.layout.spots[placement.spotId]
+			local position = exp.world:toWorld(Vector3.new(spot.x, spot.y, spot.z))
+			if self:goto(self:standFor(spot) or position, { arrive = 3, timeout = 60 }) then
+				self:usePrompt(function(prompt)
+					return (self.crew.sim.K.promptPosition(prompt) - position).Magnitude < 2.5
+				end, 10)
+				self:wait(0.6)
+			end
+			return true
+		end
+	end
+	return false
+end
+
 function BotBrain:atPoint(point, options)
 	local position, spot = self:pointPosition(point)
-	if not self:goto(position, { arrive = 5.5, timeout = 60 }) then
+	local stand = self:standFor(spot)
+	if not (stand and self:goto(stand, { arrive = 3, timeout = 45 })) and not self:goto(position, { arrive = 5.5, timeout = 30 }) then
 		return false
 	end
 	local exp = self:exp()
@@ -629,6 +672,19 @@ end
 
 function BotBrain:workOnTask()
 	local exp = self:exp()
+	-- modo de teste: só uma tarefa importa
+	local focus = self.crew.options.focus
+	if focus then
+		for _, plan in exp.layout.tasks do
+			if plan.id == focus and not self.S.Tasks:isDone(focus) then
+				self.taskRole = self.index or 1
+				self.state = "tarefa " .. focus
+				self["task_" .. focus](self, plan)
+				self:wait(0.3)
+				return true
+			end
+		end
+	end
 	for _, plan in exp.layout.tasks do
 		if not self.S.Tasks:isDone(plan.id) and self:claimTask(plan) then
 			self.state = "tarefa " .. plan.id
@@ -704,6 +760,10 @@ function BotBrain:task_energia(plan)
 		end
 	end
 	if self:taskProgress("energia"):find("fus") then
+		if self.crew.options.focus then
+			if self:deliver() then return true end
+			if self:fetch(function(p) return p.category == "fuse" end) then return true end
+		end
 		return self:collectSomething() or self:wander() -- espera quem está trazendo
 	end
 	local breakers = {}
@@ -782,6 +842,7 @@ function BotBrain:task_valvulas(plan)
 		return self:collectSomething() or self:wander()
 	end
 	if not self:evidenceText("task_valvulas") then
+		if self.crew.options.focus and self:fetch(function(p) return p.ref == "task_valvulas" end) then return true end
 		return self:collectSomething()
 	end
 	for _, color in plan.data.order do
@@ -799,6 +860,7 @@ function BotBrain:task_inventario(plan)
 		return self:collectSomething() or self:wander()
 	end
 	if not self:evidenceText("task_inventario") then
+		if self.crew.options.focus and self:fetch(function(p) return p.ref == "task_inventario" end) then return true end
 		return self:collectSomething()
 	end
 	local point = plan.points[plan.data.wrong]
@@ -844,9 +906,16 @@ function BotBrain:task_amostra(plan)
 		return false
 	elseif alone then
 		-- sozinho: calço ou objeto pesado no pedal
-		self:holdSomething("calco")
+		local heavy
+		for slot, stack in self.S.Inventory:snapshot(self:player()).slots do
+			if stack and (stack.id == "calco" or self.S.Inventory:weightOf(stack) >= 2) then heavy = slot end
+		end
+		if not heavy then
+			return self:fetch(function(p) return p.category == "valuable" and self.S.Inventory:weightOf({ id = p.ref }) >= 2 end)
+		end
+		self.bot:send("HandSelect", heavy)
 		self:wait(0.3)
-		if not self:atPoint(pedal) then
+		if not self:atPoint(pedal, { match = function(prompt) return prompt.ActionText == "PRENDER" end }) then
 			return false
 		end
 	end

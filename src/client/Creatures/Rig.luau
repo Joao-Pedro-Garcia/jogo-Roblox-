@@ -103,6 +103,30 @@ local function native(segment: any): (BasePart, CFrame)
 	return part, offset
 end
 
+-- repouso de cada junta no espaço da raiz (a malha é cortada por ele) e a junta de cada segmento
+local function layoutOf(rig: any): ({ [string]: CFrame }, { [string]: string })
+	local rest: { [string]: CFrame }, jointOf: { [string]: string } = {}, {}
+	for index, name in rig.names do
+		local above = rig.parent[index]
+		rest[name] = if above > 0 then rest[rig.names[above]] * rig.rest[index] else rig.rest[index]
+	end
+	for _, segment in rig.segments do
+		jointOf[segment.name] = rig.names[segment.joint]
+	end
+	return rest, jointOf
+end
+
+-- monta as malhas durante a descida, uma criatura por vez, para nenhuma aparecer "de peças" na frente do jogador
+function Rig.preload()
+	task.spawn(function()
+		for kind, file in FILES do
+			local rest, jointOf = layoutOf(Rig.compile(kind))
+			MeshLoader.request(file, rest, jointOf, function() end)
+			task.wait(0.35)
+		end
+	end)
+end
+
 function Rig.new(kind: string, seed: number, parent: Instance): any
 	local rig = Rig.compile(kind)
 	local model = Instance.new("Model")
@@ -138,16 +162,7 @@ function Rig.new(kind: string, seed: number, parent: Instance): any
 		table.insert(self.parts, part)
 	end
 	model.Parent = parent
-	-- repouso de cada junta no espaço da raiz: a malha importada é cortada por ele
-	local rest: { [string]: CFrame } = {}
-	for index, name in rig.names do
-		local above = rig.parent[index]
-		rest[name] = if above > 0 then rest[rig.names[above]] * rig.rest[index] else rig.rest[index]
-	end
-	local jointOf: { [string]: string } = {}
-	for _, segment in rig.segments do
-		jointOf[segment.name] = rig.names[segment.joint]
-	end
+	local rest, jointOf = layoutOf(rig)
 	MeshLoader.request(FILES[kind], rest, jointOf, function(set)
 		if self.alive then
 			self:_wear(set)

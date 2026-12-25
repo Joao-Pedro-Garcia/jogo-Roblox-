@@ -313,6 +313,11 @@ function CreatureView:render(dt: number)
 end
 
 function CreatureView:start()
+	C.State.Changed:Connect(function(key: string)
+		if key == "phase" and C.State.phase == "deploying" then
+			Rig.preload()
+		end
+	end)
 	CollectionService:GetInstanceAddedSignal("Criatura"):Connect(add)
 	CollectionService:GetInstanceRemovedSignal("Criatura"):Connect(remove)
 	for _, root in CollectionService:GetTagged("Criatura") do
